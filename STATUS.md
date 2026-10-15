@@ -5,7 +5,11 @@
 > 升级：2026-09-19 01:32（**M3-C pipeline 5-stage 完整端到端 PASS**：fxobj_parse.py v1 + fxobj_analyze.py v2 + fxobj_extract_ucode.py v3 + fxobj_hash_ucode.py v4 + fxobj_enrich_meta.py v4 + fxobj_pipeline.py orchestrator；174 .fxobj → **2920 shader entries → 2920 ReXGlue-ready .ucode.bin + .meta.json**；Sub-task B: xenos::ShaderType mapping **100% match**（vs_3_0=1514 → kVertex=0，ps_3_0=1407 → kPixel=1）；Sub-task C: ucode_data_hash XXH3_64 **2920 个全部算出**，2050 unique（70% dedup）；每个 .meta.json 嵌入 `ucode_data_hash_xxh3_64` + `xenos_shader_type` (name + value) + `ucode_size_dwords` = **ReXGlue Shader::Shader 4 参全部就绪**；.fxobj 真实结构确认 = Turn 10 multi-shader container，UPDB build path `&c:\Temp\UPDB\<xx>\<xx>-<xxxxxxxx>.updb` + SDK version 2.0.20680.0；README.md + M3-C-NEXT-STEPS.md 整合文档就位；M1-D 仍待 user push 跑 setup-preview.ps1）
 > 文档基线：`FH1_SWITCH_DEVELOPMENT_PLAN.md` v1.0
 > 主 Agent：Mavis 根会话（`mvs_e7ca218ecab844baa87e260dd33bb5dd`）
-> 工作区：`E:\AI\FH1_SWITCH`（非 git 仓库）
+> 工作区：`E:\AI\FH1_SWITCH` —— **已纳入 git（2026-10-16）**，私有远端
+> `https://github.com/ArakiW/fh1-switch`。入库 1,146 个源码文件（9.6 MiB）；
+> `.local/`（21.7 GB 重编译产物）、`tools/`（18.4 GB Eden 模拟器）、构建输出
+> 与从游戏提取的资产均按 `.gitignore` 排除。
+> 「客机不出帧」调查的权威现状见 **`docs/INVESTIGATION-STATUS.md`**。
 
 ## 当前摘要
 
