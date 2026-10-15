@@ -94,11 +94,9 @@ eden-test/_stale_*/
 # 提取的 GPU 微码，见下方例外规则。
 *.bin
 
-# ---- 例外：从游戏里提取出来的 GPU 微码，是本项目 fxobj-extract 的产物 ----
-# 保留：它们由本仓库自带的工具生成、压缩后很小、且丢掉就得重跑一次提取。
-# 不想要就删掉这两行（会连带少 2,920 个文件）。
-!projects/fh1-fxobj-extract/ucode/
-!projects/fh1-fxobj-extract/ucode/**/*.ucode.bin
+# 注意：曾经为 GPU 微码加过一条例外规则（!…ucode/**），已删除。
+# gitignore 里的 ! 例外优先级高于前面的 *.bin，会把 5,841 个文件顶回仓库，
+# 与「只推源码」的决定冲突。
 
 # ---- 媒体素材（FH1 游戏数据，单个体积很大且非工程代码）----
 *.fev
