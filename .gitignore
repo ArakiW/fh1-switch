@@ -16,6 +16,21 @@
 # ---- 第三方模拟器 / ROM / SD 卡镜像（18.4 GB，非本工程代码）----
 tools/
 
+# 模拟器二进制里提取出来的字符串/符号表 —— 属于 Eden，不属于本工程
+eden-test/agent-diagnostics/cli_strings.txt
+eden-test/**/*strings*.txt
+eden-test/**/*_strings.txt
+
+# ---- 大体积可再生成的转储（不是源码，重跑一次就有）----
+# eden-test/_scratch/ 下保留全部 .py/.sh/.ps1 分析脚本，
+# 只排除这些动辄十几 MB 的数据/转储文件。
+eden-test/_scratch/fh1-nm-sorted.txt
+eden-test/_scratch/_name2addrs.json
+eden-test/_scratch/*-nm-sorted.txt
+eden-test/_scratch/*name2addrs*.json
+eden-test/_scratch/segments*.json
+eden-test/_scratch/*.nrsyms
+
 # ---- 构建输出 ----
 out/
 gen/
