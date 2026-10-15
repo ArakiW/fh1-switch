@@ -42,13 +42,24 @@ eden-test/_stale_*/
 *.dll
 *.lib
 *.exe
-*.bin          # 含解密映像 dump 等数据块
 *.img
 *.iso
 *.xex
 *.xvd
 *.vxd
 *.app
+
+# 注意：下面这行原本写成 `*.bin   # 注释`。gitignore 不支持行尾注释，
+# 整行会被当作模式而永不匹配 —— 已修正。*.bin 现在会真正排除解密映像等
+# 数据块；projects/fh1-fxobj-extract/ucode/ 里的 *.ucode.bin 是从游戏里
+# 提取的 GPU 微码，见下方例外规则。
+*.bin
+
+# ---- 例外：从游戏里提取出来的 GPU 微码，是本项目 fxobj-extract 的产物 ----
+# 保留：它们由本仓库自带的工具生成、压缩后很小、且丢掉就得重跑一次提取。
+# 不想要就删掉这两行（会连带少 2,920 个文件）。
+!projects/fh1-fxobj-extract/ucode/
+!projects/fh1-fxobj-extract/ucode/**/*.ucode.bin
 
 # ---- 媒体素材（FH1 游戏数据，单个体积很大且非工程代码）----
 *.fev
