@@ -1,0 +1,61 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_16car_v16.fxobj",
+  "shader_name": "shaders_16car_v16",
+  "entry_index": 288,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 473616,
+  "ucode_size_bytes": 164,
+  "ucode_size_dwords": 41,
+  "ascii_metadata": [
+    {
+      "offset": 473112,
+      "text": "Direct"
+    },
+    {
+      "offset": 473152,
+      "text": "FresnelBiasA"
+    },
+    {
+      "offset": 473184,
+      "text": "FresnelPower"
+    },
+    {
+      "offset": 473216,
+      "text": "FresnelScale"
+    },
+    {
+      "offset": 473248,
+      "text": "Glancing"
+    },
+    {
+      "offset": 473276,
+      "text": "ShadowMaskSamp"
+    },
+    {
+      "offset": 473308,
+      "text": "StaticEnvLightmapDampner"
+    },
+    {
+      "offset": 473333,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 473360,
+      "text": "envStaticSampler"
+    },
+    {
+      "offset": 473377,
+      "text": "psFogColor"
+    },
+    {
+      "offset": 473404,
+      "text": "ps_3_0"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 17602762626712844402,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

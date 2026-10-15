@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\cockpit_mottled2.fxobj",
+  "shader_name": "cockpit_mottled2",
+  "entry_index": 1,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 12392,
+  "ucode_size_bytes": 3576,
+  "ucode_size_dwords": 894,
+  "ascii_metadata": [
+    {
+      "offset": 10847,
+      "text": "HAODark"
+    },
+    {
+      "offset": 10888,
+      "text": "AOLight"
+    },
+    {
+      "offset": 10912,
+      "text": "AOTile"
+    },
+    {
+      "offset": 10936,
+      "text": "AmbientColor"
+    },
+    {
+      "offset": 10984,
+      "text": "CloudsSampler"
+    },
+    {
+      "offset": 11016,
+      "text": "CockpitAOSampler"
+    },
+    {
+      "offset": 11033,
+      "text": "DetailTile"
+    },
+    {
+      "offset": 11044,
+      "text": "DiffuseColorMultiply"
+    },
+    {
+      "offset": 11084,
+      "text": "Glossiness"
+    },
+    {
+      "offset": 11112,
+      "text": "MinShadowValue"
+    },
+    {
+      "offset": 11144,
+      "text": "MottleDark"
+    },
+    {
+      "offset": 11155,
+      "text": "MottleLight"
+    },
+    {
+      "offset": 11167,
+      "text": "MottleTile"
+    },
+    {
+      "offset": 11196,
+      "text": "Mottled2Sampler"
+    },
+    {
+      "offset": 11212,
+      "text": "SpecularColor"
+    },
+    {
+      "offset": 11244,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 11260,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 11271,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 11316,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 12392,
+      "text": "vs_available134"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 1301581160906122927,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_ui_v16.fxobj",
+  "shader_name": "shaders_ui_v16",
+  "entry_index": 323,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 584189,
+  "ucode_size_bytes": 816,
+  "ucode_size_dwords": 204,
+  "ascii_metadata": [
+    {
+      "offset": 583476,
+      "text": "DynamicEnvLightmapDampner"
+    },
+    {
+      "offset": 583536,
+      "text": "LightmapPower"
+    },
+    {
+      "offset": 583568,
+      "text": "ShadowMaskSamp"
+    },
+    {
+      "offset": 583600,
+      "text": "StaticEnvSHLower"
+    },
+    {
+      "offset": 583636,
+      "text": "StaticEnvSHUpper"
+    },
+    {
+      "offset": 583672,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 583720,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 583731,
+      "text": "envSampler"
+    },
+    {
+      "offset": 583742,
+      "text": "envStaticSampler"
+    },
+    {
+      "offset": 583759,
+      "text": "mirrorLeftMaxX"
+    },
+    {
+      "offset": 583792,
+      "text": "mirrorLeftMinX"
+    },
+    {
+      "offset": 583807,
+      "text": "mirrorSamplerDefault"
+    },
+    {
+      "offset": 583828,
+      "text": "mirrorUsesCubeMap"
+    },
+    {
+      "offset": 583864,
+      "text": "psDynCubeLogLuvDecode"
+    },
+    {
+      "offset": 583886,
+      "text": "psFogColor"
+    },
+    {
+      "offset": 583916,
+      "text": "psLightMapColour"
+    },
+    {
+      "offset": 583933,
+      "text": "psStatCubeLogLuvDecode"
+    },
+    {
+      "offset": 583956,
+      "text": "useStaticCubeMap"
+    },
+    {
+      "offset": 583973,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 585055,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\52\\52c6671e-f64ae163.updb"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 6828643818580993884,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

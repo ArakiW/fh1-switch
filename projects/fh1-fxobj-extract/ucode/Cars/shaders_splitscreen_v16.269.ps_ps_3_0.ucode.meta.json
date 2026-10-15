@@ -1,0 +1,57 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_splitscreen_v16.fxobj",
+  "shader_name": "shaders_splitscreen_v16",
+  "entry_index": 269,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 537888,
+  "ucode_size_bytes": 188,
+  "ucode_size_dwords": 47,
+  "ascii_metadata": [
+    {
+      "offset": 538048,
+      "text": "ShadowMaskSamp"
+    },
+    {
+      "offset": 538080,
+      "text": "SpecularAmount"
+    },
+    {
+      "offset": 538128,
+      "text": "SpecularColor"
+    },
+    {
+      "offset": 538176,
+      "text": "SpecularPower"
+    },
+    {
+      "offset": 538208,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 538256,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 538284,
+      "text": "psFogColor"
+    },
+    {
+      "offset": 538312,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 538344,
+      "text": "shDirectionalColourAndLum"
+    },
+    {
+      "offset": 538388,
+      "text": "ps_3_0"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 8362447834843227065,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

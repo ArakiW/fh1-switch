@@ -1,0 +1,77 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_splitscreen_v16.fxobj",
+  "shader_name": "shaders_splitscreen_v16",
+  "entry_index": 20,
+  "type": "vs",
+  "profile": "vs_3_0",
+  "ucode_offset_in_src": 71636,
+  "ucode_size_bytes": 376,
+  "ucode_size_dwords": 94,
+  "ascii_metadata": [
+    {
+      "offset": 70119,
+      "text": "tGhostMaxDistance"
+    },
+    {
+      "offset": 70172,
+      "text": "GhostMinDistance"
+    },
+    {
+      "offset": 70208,
+      "text": "boundingBoxOffset"
+    },
+    {
+      "offset": 70260,
+      "text": "boundingBoxScale"
+    },
+    {
+      "offset": 70277,
+      "text": "damageClamps"
+    },
+    {
+      "offset": 70324,
+      "text": "matVInv"
+    },
+    {
+      "offset": 70396,
+      "text": "matWInvT"
+    },
+    {
+      "offset": 70405,
+      "text": "matWV"
+    },
+    {
+      "offset": 70476,
+      "text": "matWVP"
+    },
+    {
+      "offset": 70483,
+      "text": "pack_partPosition"
+    },
+    {
+      "offset": 70501,
+      "text": "vsUseMorph"
+    },
+    {
+      "offset": 70512,
+      "text": "vs_3_0"
+    },
+    {
+      "offset": 70766,
+      "text": "`5P;"
+    },
+    {
+      "offset": 71523,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\61\\610b93c6-4c76ab91.updb"
+    },
+    {
+      "offset": 72000,
+      "text": "DirtCylinderHeight"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 1654182353710539438,
+  "xenos_shader_type": {
+    "name": "kVertex",
+    "value": 0
+  }
+}

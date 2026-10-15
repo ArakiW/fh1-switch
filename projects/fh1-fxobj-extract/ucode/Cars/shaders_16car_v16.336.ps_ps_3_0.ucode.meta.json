@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_16car_v16.fxobj",
+  "shader_name": "shaders_16car_v16",
+  "entry_index": 336,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 560112,
+  "ucode_size_bytes": 552,
+  "ucode_size_dwords": 138,
+  "ascii_metadata": [
+    {
+      "offset": 559300,
+      "text": "CockpitSpecularAmount2"
+    },
+    {
+      "offset": 559323,
+      "text": "CockpitSpecularPower"
+    },
+    {
+      "offset": 559360,
+      "text": "CockpitSpecularPower2"
+    },
+    {
+      "offset": 559400,
+      "text": "CockpitStitchingNormalSampler"
+    },
+    {
+      "offset": 559430,
+      "text": "LightmapPower"
+    },
+    {
+      "offset": 559460,
+      "text": "MinCockpitShadow"
+    },
+    {
+      "offset": 559477,
+      "text": "MinCockpitSpecular"
+    },
+    {
+      "offset": 559512,
+      "text": "ShadowMaskSamp"
+    },
+    {
+      "offset": 559527,
+      "text": "StitchColor"
+    },
+    {
+      "offset": 559572,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 559588,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 559599,
+      "text": "psFogColor"
+    },
+    {
+      "offset": 559628,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 559676,
+      "text": "psLightMapColour"
+    },
+    {
+      "offset": 559693,
+      "text": "shDirectionalColour"
+    },
+    {
+      "offset": 559732,
+      "text": "shLightScalars"
+    },
+    {
+      "offset": 559780,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 560018,
+      "text": "`.P4"
+    },
+    {
+      "offset": 560112,
+      "text": "8( a"
+    },
+    {
+      "offset": 560124,
+      "text": "d( A?"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 8849743327823739768,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_ui_v16.fxobj",
+  "shader_name": "shaders_ui_v16",
+  "entry_index": 496,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 980912,
+  "ucode_size_bytes": 11232,
+  "ucode_size_dwords": 2808,
+  "ascii_metadata": [
+    {
+      "offset": 968064,
+      "text": "BlackColor"
+    },
+    {
+      "offset": 968108,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 968140,
+      "text": "psFogColor"
+    },
+    {
+      "offset": 968168,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 968399,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\52\\52c6671e-f64ae163.updb"
+    },
+    {
+      "offset": 968516,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 980912,
+      "text": "vs_available134"
+    },
+    {
+      "offset": 980928,
+      "text": "vs_available135"
+    },
+    {
+      "offset": 980944,
+      "text": "vs_availableRecorded117"
+    },
+    {
+      "offset": 980968,
+      "text": "vs_availableRecorded118"
+    },
+    {
+      "offset": 980992,
+      "text": "vs_availableRecorded119"
+    },
+    {
+      "offset": 981016,
+      "text": "ps_available47"
+    },
+    {
+      "offset": 981031,
+      "text": "D3DRS_DepthBias"
+    },
+    {
+      "offset": 981047,
+      "text": "D3DRS_SlopeScaleDepthBias"
+    },
+    {
+      "offset": 981073,
+      "text": "matWVP"
+    },
+    {
+      "offset": 981080,
+      "text": "matWV"
+    },
+    {
+      "offset": 981086,
+      "text": "matW"
+    },
+    {
+      "offset": 981091,
+      "text": "matWInvT"
+    },
+    {
+      "offset": 981100,
+      "text": "matVInv"
+    },
+    {
+      "offset": 981108,
+      "text": "matP"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 12979211132537264650,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\rim_carbon_fiber3.fxobj",
+  "shader_name": "rim_carbon_fiber3",
+  "entry_index": 1,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 14614,
+  "ucode_size_bytes": 4944,
+  "ucode_size_dwords": 1236,
+  "ascii_metadata": [
+    {
+      "offset": 11288,
+      "text": "DynamicEnvLightmapDampner"
+    },
+    {
+      "offset": 11314,
+      "text": "FresnelIndex"
+    },
+    {
+      "offset": 11344,
+      "text": "FresnelScalar"
+    },
+    {
+      "offset": 11358,
+      "text": "MinShadowValue"
+    },
+    {
+      "offset": 11392,
+      "text": "ReflectionColor"
+    },
+    {
+      "offset": 11408,
+      "text": "StaticEnvLightmapDampner"
+    },
+    {
+      "offset": 11433,
+      "text": "UVTile"
+    },
+    {
+      "offset": 11440,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 11456,
+      "text": "blurRimGeomTexBlend"
+    },
+    {
+      "offset": 11476,
+      "text": "blurredCubemapSampler"
+    },
+    {
+      "offset": 11498,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 11509,
+      "text": "doselfshadow"
+    },
+    {
+      "offset": 11540,
+      "text": "envSampler"
+    },
+    {
+      "offset": 11551,
+      "text": "envStaticSampler"
+    },
+    {
+      "offset": 11568,
+      "text": "psDynCubeLogLuvDecode"
+    },
+    {
+      "offset": 11590,
+      "text": "psFogColor"
+    },
+    {
+      "offset": 11620,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 11668,
+      "text": "psSelfShadowPCF"
+    },
+    {
+      "offset": 11684,
+      "text": "reflectionScaler"
+    },
+    {
+      "offset": 11701,
+      "text": "s_varianceShadowMap"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 2277816597163350379,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

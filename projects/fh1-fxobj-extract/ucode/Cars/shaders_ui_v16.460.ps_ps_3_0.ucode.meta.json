@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_ui_v16.fxobj",
+  "shader_name": "shaders_ui_v16",
+  "entry_index": 460,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 892952,
+  "ucode_size_bytes": 624,
+  "ucode_size_dwords": 156,
+  "ascii_metadata": [
+    {
+      "offset": 892212,
+      "text": "SHTransitionWidth"
+    },
+    {
+      "offset": 892248,
+      "text": "SHUpperScale"
+    },
+    {
+      "offset": 892261,
+      "text": "ShadowMaskSamp"
+    },
+    {
+      "offset": 892292,
+      "text": "SpecularAmount"
+    },
+    {
+      "offset": 892324,
+      "text": "SpecularColor"
+    },
+    {
+      "offset": 892372,
+      "text": "SpecularPower"
+    },
+    {
+      "offset": 892404,
+      "text": "UseDiffuseInsteadOfSH"
+    },
+    {
+      "offset": 892426,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 892460,
+      "text": "blurRimTexBlendAmounts"
+    },
+    {
+      "offset": 892483,
+      "text": "blurTireSampler"
+    },
+    {
+      "offset": 892499,
+      "text": "blurTireSampler2"
+    },
+    {
+      "offset": 892516,
+      "text": "blurTireSampler3"
+    },
+    {
+      "offset": 892533,
+      "text": "blurTireSampler4"
+    },
+    {
+      "offset": 892550,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 892561,
+      "text": "psFogColor"
+    },
+    {
+      "offset": 892588,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 892620,
+      "text": "psLightMapColour"
+    },
+    {
+      "offset": 892637,
+      "text": "shDirectionalColour"
+    },
+    {
+      "offset": 892657,
+      "text": "shDirectionalColourAndLum"
+    },
+    {
+      "offset": 892700,
+      "text": "ps_3_0"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 16395621907195375171,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

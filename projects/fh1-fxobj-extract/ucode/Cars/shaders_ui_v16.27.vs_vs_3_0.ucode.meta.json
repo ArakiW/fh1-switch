@@ -1,0 +1,85 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_ui_v16.fxobj",
+  "shader_name": "shaders_ui_v16",
+  "entry_index": 27,
+  "type": "vs",
+  "profile": "vs_3_0",
+  "ucode_offset_in_src": 77203,
+  "ucode_size_bytes": 572,
+  "ucode_size_dwords": 143,
+  "ascii_metadata": [
+    {
+      "offset": 76291,
+      "text": "tDirtCylinderHeight"
+    },
+    {
+      "offset": 76344,
+      "text": "DirtOffsetU"
+    },
+    {
+      "offset": 76372,
+      "text": "DirtOffsetV"
+    },
+    {
+      "offset": 76384,
+      "text": "matW"
+    },
+    {
+      "offset": 76472,
+      "text": "matWInvT"
+    },
+    {
+      "offset": 76532,
+      "text": "matWVP"
+    },
+    {
+      "offset": 76539,
+      "text": "pack_partPosition"
+    },
+    {
+      "offset": 76576,
+      "text": "shCompressionFactors"
+    },
+    {
+      "offset": 76597,
+      "text": "shCubeMapDampnerLight"
+    },
+    {
+      "offset": 76619,
+      "text": "shDirectionalLightI"
+    },
+    {
+      "offset": 76639,
+      "text": "shHemisphericalLightB"
+    },
+    {
+      "offset": 76661,
+      "text": "shHemisphericalLightG"
+    },
+    {
+      "offset": 76683,
+      "text": "shHemisphericalLightR"
+    },
+    {
+      "offset": 76705,
+      "text": "uv1CompressionFactors"
+    },
+    {
+      "offset": 76727,
+      "text": "vs_3_0"
+    },
+    {
+      "offset": 76962,
+      "text": "Z6>8v"
+    },
+    {
+      "offset": 77030,
+      "text": "`4P:"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 8965158949851694472,
+  "xenos_shader_type": {
+    "name": "kVertex",
+    "value": 0
+  }
+}

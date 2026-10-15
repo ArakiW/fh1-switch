@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_v16.fxobj",
+  "shader_name": "shaders_v16",
+  "entry_index": 474,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 977936,
+  "ucode_size_bytes": 840,
+  "ucode_size_dwords": 210,
+  "ascii_metadata": [
+    {
+      "offset": 977253,
+      "text": "ChromeUseSHLerp"
+    },
+    {
+      "offset": 977288,
+      "text": "CubeScale"
+    },
+    {
+      "offset": 977298,
+      "text": "LightmapPower"
+    },
+    {
+      "offset": 977328,
+      "text": "MinDiffuse"
+    },
+    {
+      "offset": 977339,
+      "text": "MinShadowValue"
+    },
+    {
+      "offset": 977372,
+      "text": "ShadowMaskSamp"
+    },
+    {
+      "offset": 977404,
+      "text": "UseDiffuseInsteadOfSH"
+    },
+    {
+      "offset": 977426,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 977442,
+      "text": "blurRimGeomTexBlend"
+    },
+    {
+      "offset": 977462,
+      "text": "blurRimSampler1"
+    },
+    {
+      "offset": 977478,
+      "text": "blurRimSampler2"
+    },
+    {
+      "offset": 977494,
+      "text": "blurRimSampler3"
+    },
+    {
+      "offset": 977510,
+      "text": "blurRimSampler4"
+    },
+    {
+      "offset": 977526,
+      "text": "blurRimTexBlendAmounts"
+    },
+    {
+      "offset": 977549,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 977560,
+      "text": "envSampler"
+    },
+    {
+      "offset": 977571,
+      "text": "envStaticSampler"
+    },
+    {
+      "offset": 977588,
+      "text": "psFogColor"
+    },
+    {
+      "offset": 977616,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 977664,
+      "text": "psLightMapColour"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 36358876985688212,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

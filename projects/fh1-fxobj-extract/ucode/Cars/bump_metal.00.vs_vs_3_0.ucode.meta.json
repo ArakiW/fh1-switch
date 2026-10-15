@@ -1,0 +1,77 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\bump_metal.fxobj",
+  "shader_name": "bump_metal",
+  "entry_index": 0,
+  "type": "vs",
+  "profile": "vs_3_0",
+  "ucode_offset_in_src": 9990,
+  "ucode_size_bytes": 632,
+  "ucode_size_dwords": 158,
+  "ascii_metadata": [
+    {
+      "offset": 9304,
+      "text": "c_shadowTexMtxNear"
+    },
+    {
+      "offset": 9404,
+      "text": "matW"
+    },
+    {
+      "offset": 9409,
+      "text": "matWVP"
+    },
+    {
+      "offset": 9416,
+      "text": "pack_partPosition"
+    },
+    {
+      "offset": 9468,
+      "text": "q_ModelToWorld"
+    },
+    {
+      "offset": 9483,
+      "text": "shCompressionFactors"
+    },
+    {
+      "offset": 9504,
+      "text": "shCubeMapDampnerLight"
+    },
+    {
+      "offset": 9526,
+      "text": "shDirectionalLightI"
+    },
+    {
+      "offset": 9546,
+      "text": "shHemisphericalLightB"
+    },
+    {
+      "offset": 9568,
+      "text": "shHemisphericalLightG"
+    },
+    {
+      "offset": 9590,
+      "text": "shHemisphericalLightR"
+    },
+    {
+      "offset": 9612,
+      "text": "uv1CompressionFactors"
+    },
+    {
+      "offset": 9634,
+      "text": "vs_3_0"
+    },
+    {
+      "offset": 10679,
+      "text": "&c:\\Temp\\UPDB\\bd\\bdec0593-91dcb845.updb"
+    },
+    {
+      "offset": 11132,
+      "text": "AmbientColor"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 12988215144419505629,
+  "xenos_shader_type": {
+    "name": "kVertex",
+    "value": 0
+  }
+}

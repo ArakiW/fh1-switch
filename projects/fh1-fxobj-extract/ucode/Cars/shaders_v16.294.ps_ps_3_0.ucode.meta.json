@@ -1,0 +1,73 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_v16.fxobj",
+  "shader_name": "shaders_v16",
+  "entry_index": 294,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 585488,
+  "ucode_size_bytes": 492,
+  "ucode_size_dwords": 123,
+  "ascii_metadata": [
+    {
+      "offset": 584891,
+      "text": "@DamageGlassSampler"
+    },
+    {
+      "offset": 584928,
+      "text": "FresnelIndex"
+    },
+    {
+      "offset": 584976,
+      "text": "FresnelScalar"
+    },
+    {
+      "offset": 585008,
+      "text": "GlassColor"
+    },
+    {
+      "offset": 585042,
+      "text": "\\)=u"
+    },
+    {
+      "offset": 585052,
+      "text": "GlassMaxOpacity"
+    },
+    {
+      "offset": 585068,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 585084,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 585112,
+      "text": "envSampler"
+    },
+    {
+      "offset": 585123,
+      "text": "glassdamageAmount"
+    },
+    {
+      "offset": 585160,
+      "text": "psFogColor"
+    },
+    {
+      "offset": 585188,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 585236,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 586031,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\cf\\cfe1c42d-9cd882ff.updb"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 6510151880310542583,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

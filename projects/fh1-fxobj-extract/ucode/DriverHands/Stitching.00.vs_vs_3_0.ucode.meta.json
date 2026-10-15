@@ -1,0 +1,49 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\DriverHands\\Stitching.fxobj",
+  "shader_name": "Stitching",
+  "entry_index": 0,
+  "type": "vs",
+  "profile": "vs_3_0",
+  "ucode_offset_in_src": 10395,
+  "ucode_size_bytes": 456,
+  "ucode_size_dwords": 114,
+  "ascii_metadata": [
+    {
+      "offset": 10043,
+      "text": "'d:\\shader_pdb\\cb\\cbdebdc7-2ffcda70.updb"
+    },
+    {
+      "offset": 10196,
+      "text": "matVInv"
+    },
+    {
+      "offset": 10284,
+      "text": "matW"
+    },
+    {
+      "offset": 10289,
+      "text": "matWInvT"
+    },
+    {
+      "offset": 10348,
+      "text": "matWVP"
+    },
+    {
+      "offset": 10355,
+      "text": "vs_3_0"
+    },
+    {
+      "offset": 10935,
+      "text": "'d:\\shader_pdb\\cb\\cbdebdc7-2ffcda70.updb"
+    },
+    {
+      "offset": 11068,
+      "text": "BoneMatrices"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 1428231336315433510,
+  "xenos_shader_type": {
+    "name": "kVertex",
+    "value": 0
+  }
+}

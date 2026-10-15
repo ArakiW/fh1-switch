@@ -1,0 +1,77 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\cockpit_embossed_leather.fxobj",
+  "shader_name": "cockpit_embossed_leather",
+  "entry_index": 0,
+  "type": "vs",
+  "profile": "vs_3_0",
+  "ucode_offset_in_src": 10276,
+  "ucode_size_bytes": 376,
+  "ucode_size_dwords": 94,
+  "ascii_metadata": [
+    {
+      "offset": 9516,
+      "text": "c_shadowTexMtxNear"
+    },
+    {
+      "offset": 9616,
+      "text": "matW"
+    },
+    {
+      "offset": 9621,
+      "text": "matWVP"
+    },
+    {
+      "offset": 9628,
+      "text": "pack_partPosition"
+    },
+    {
+      "offset": 9680,
+      "text": "q_ModelToWorld"
+    },
+    {
+      "offset": 9695,
+      "text": "shCompressionFactors"
+    },
+    {
+      "offset": 9716,
+      "text": "shCubeMapDampnerLight"
+    },
+    {
+      "offset": 9738,
+      "text": "shDirectionalLightI"
+    },
+    {
+      "offset": 9758,
+      "text": "shHemisphericalLightB"
+    },
+    {
+      "offset": 9780,
+      "text": "shHemisphericalLightG"
+    },
+    {
+      "offset": 9802,
+      "text": "shHemisphericalLightR"
+    },
+    {
+      "offset": 9824,
+      "text": "uv1CompressionFactors"
+    },
+    {
+      "offset": 9846,
+      "text": "uv2CompressionFactors"
+    },
+    {
+      "offset": 9868,
+      "text": "vs_3_0"
+    },
+    {
+      "offset": 10947,
+      "text": "&c:\\Temp\\UPDB\\a1\\a160e247-24b5ddd3.updb"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 3319219302089605727,
+  "xenos_shader_type": {
+    "name": "kVertex",
+    "value": 0
+  }
+}

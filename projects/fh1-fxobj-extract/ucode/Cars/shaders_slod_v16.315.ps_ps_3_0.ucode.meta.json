@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_slod_v16.fxobj",
+  "shader_name": "shaders_slod_v16",
+  "entry_index": 315,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 516448,
+  "ucode_size_bytes": 688,
+  "ucode_size_dwords": 172,
+  "ascii_metadata": [
+    {
+      "offset": 515232,
+      "text": "WindshieldReflectionScale"
+    },
+    {
+      "offset": 515258,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 515274,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 515304,
+      "text": "c_windshieldReflectionMtx"
+    },
+    {
+      "offset": 515412,
+      "text": "envBackgroundSampler"
+    },
+    {
+      "offset": 515433,
+      "text": "envSampler"
+    },
+    {
+      "offset": 515444,
+      "text": "envStaticSampler"
+    },
+    {
+      "offset": 515461,
+      "text": "psDynCubeLogLuvDecode"
+    },
+    {
+      "offset": 515500,
+      "text": "psFogColor"
+    },
+    {
+      "offset": 515528,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 515560,
+      "text": "psStatCubeLogLuvDecode"
+    },
+    {
+      "offset": 515583,
+      "text": "psUseBackgroundMap"
+    },
+    {
+      "offset": 515602,
+      "text": "reflectionScaler"
+    },
+    {
+      "offset": 515619,
+      "text": "shDirectionalColourAndLum"
+    },
+    {
+      "offset": 515664,
+      "text": "useStaticCubeMap"
+    },
+    {
+      "offset": 515681,
+      "text": "useWindshieldRefection"
+    },
+    {
+      "offset": 515704,
+      "text": "windshieldReflectionSampler"
+    },
+    {
+      "offset": 515732,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 516070,
+      "text": "`F`L"
+    },
+    {
+      "offset": 516082,
+      "text": " R`T"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 10801096685792442166,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

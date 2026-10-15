@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_v16.fxobj",
+  "shader_name": "shaders_v16",
+  "entry_index": 300,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 602021,
+  "ucode_size_bytes": 816,
+  "ucode_size_dwords": 204,
+  "ascii_metadata": [
+    {
+      "offset": 601532,
+      "text": "glassdamageAmountIndex"
+    },
+    {
+      "offset": 601572,
+      "text": "psFogColor"
+    },
+    {
+      "offset": 601600,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 601632,
+      "text": "psUseBackgroundMap"
+    },
+    {
+      "offset": 601668,
+      "text": "reflectionScaler"
+    },
+    {
+      "offset": 601685,
+      "text": "shDirectionalColourAndLum"
+    },
+    {
+      "offset": 601728,
+      "text": "useStaticCubeMap"
+    },
+    {
+      "offset": 601745,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 602010,
+      "text": "`<`BV"
+    },
+    {
+      "offset": 602887,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\cf\\cfe1c42d-9cd882ff.updb"
+    },
+    {
+      "offset": 603483,
+      "text": "LDamageGlassSampler"
+    },
+    {
+      "offset": 603520,
+      "text": "DynamicEnvLightmapDampner"
+    },
+    {
+      "offset": 603580,
+      "text": "FresnelIndex"
+    },
+    {
+      "offset": 603612,
+      "text": "FresnelScalar"
+    },
+    {
+      "offset": 603644,
+      "text": "GlassColor"
+    },
+    {
+      "offset": 603678,
+      "text": "\\)=u"
+    },
+    {
+      "offset": 603688,
+      "text": "GlassMaxOpacity"
+    },
+    {
+      "offset": 603704,
+      "text": "ShadowMaskSamp"
+    },
+    {
+      "offset": 603719,
+      "text": "SpecularAmount"
+    },
+    {
+      "offset": 603752,
+      "text": "SpecularColor"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 10248698147244471083,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

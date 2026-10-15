@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\DriverHands\\ApendagesPiping.fxobj",
+  "shader_name": "ApendagesPiping",
+  "entry_index": 4,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 26428,
+  "ucode_size_bytes": 3124,
+  "ucode_size_dwords": 781,
+  "ascii_metadata": [
+    {
+      "offset": 24704,
+      "text": "ApendagesNMLSampler"
+    },
+    {
+      "offset": 24740,
+      "text": "DiffuseColor"
+    },
+    {
+      "offset": 24788,
+      "text": "DiffuseSpecularAmt"
+    },
+    {
+      "offset": 24824,
+      "text": "NormalMapBiasAppen"
+    },
+    {
+      "offset": 24860,
+      "text": "NormalMapBiasEdge"
+    },
+    {
+      "offset": 24878,
+      "text": "NormalMapScaleAppen"
+    },
+    {
+      "offset": 24916,
+      "text": "NormalMapScaleEdge"
+    },
+    {
+      "offset": 24952,
+      "text": "ShadowMaskSamp"
+    },
+    {
+      "offset": 24967,
+      "text": "SpecPower"
+    },
+    {
+      "offset": 24996,
+      "text": "SpecularColor"
+    },
+    {
+      "offset": 25028,
+      "text": "edgeNMLSampler"
+    },
+    {
+      "offset": 25043,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 25088,
+      "text": "shDirectionalColour"
+    },
+    {
+      "offset": 25124,
+      "text": "shLightScalars"
+    },
+    {
+      "offset": 25172,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 25778,
+      "text": "+tX!"
+    },
+    {
+      "offset": 25834,
+      "text": "lE!t{u8&"
+    },
+    {
+      "offset": 26428,
+      "text": "vs_available134"
+    },
+    {
+      "offset": 26444,
+      "text": "vs_available135"
+    },
+    {
+      "offset": 26460,
+      "text": "vs_availableRecorded117"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 16879799377714963025,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

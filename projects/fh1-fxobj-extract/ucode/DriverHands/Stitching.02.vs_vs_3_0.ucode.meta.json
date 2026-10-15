@@ -1,0 +1,29 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\DriverHands\\Stitching.fxobj",
+  "shader_name": "Stitching",
+  "entry_index": 2,
+  "type": "vs",
+  "profile": "vs_3_0",
+  "ucode_offset_in_src": 18908,
+  "ucode_size_bytes": 372,
+  "ucode_size_dwords": 93,
+  "ascii_metadata": [
+    {
+      "offset": 18548,
+      "text": "matVP"
+    },
+    {
+      "offset": 18636,
+      "text": "vs_3_0"
+    },
+    {
+      "offset": 19339,
+      "text": "'d:\\shader_pdb\\cb\\cbdebdc7-2ffcda70.updb"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 12608907542477668696,
+  "xenos_shader_type": {
+    "name": "kVertex",
+    "value": 0
+  }
+}

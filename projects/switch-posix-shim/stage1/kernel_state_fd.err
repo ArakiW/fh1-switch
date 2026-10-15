@@ -1,0 +1,9 @@
+In file included from /work/sdk/include/rex/filesystem/entry.h:22,
+                 from /work/sdk/include/rex/filesystem/device.h:17,
+                 from /work/sdk/include/rex/filesystem/vfs.h:19,
+                 from /work/sdk/include/rex/system/kernel_state.h:27,
+                 from /tmp/probe_1.cc:1:
+/work/sdk/include/rex/string/buffer.h:22:10: fatal error: fmt/format.h: No such file or directory
+   22 | #include <fmt/format.h>
+      |          ^~~~~~~~~~~~~~
+compilation terminated.

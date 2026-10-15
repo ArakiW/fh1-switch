@@ -1,0 +1,61 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\DriverHands\\LRG_Logo.fxobj",
+  "shader_name": "LRG_Logo",
+  "entry_index": 3,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 20076,
+  "ucode_size_bytes": 336,
+  "ucode_size_dwords": 84,
+  "ascii_metadata": [
+    {
+      "offset": 19323,
+      "text": "'d:\\shader_pdb\\89\\8937c20c-2155413f.updb"
+    },
+    {
+      "offset": 19556,
+      "text": "DiffuseTextureScale"
+    },
+    {
+      "offset": 19608,
+      "text": "LogolNMLSampler"
+    },
+    {
+      "offset": 19640,
+      "text": "NormalMapBias"
+    },
+    {
+      "offset": 19672,
+      "text": "NormalMapScale"
+    },
+    {
+      "offset": 19704,
+      "text": "ShadowMaskSamp"
+    },
+    {
+      "offset": 19719,
+      "text": "diffuseLogoSampler"
+    },
+    {
+      "offset": 19738,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 19784,
+      "text": "shDirectionalColour"
+    },
+    {
+      "offset": 19820,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 20408,
+      "text": "!UA?"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 14435195636608608834,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

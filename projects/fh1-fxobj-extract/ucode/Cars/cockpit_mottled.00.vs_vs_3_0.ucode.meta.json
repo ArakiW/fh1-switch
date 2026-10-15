@@ -1,0 +1,77 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\cockpit_mottled.fxobj",
+  "shader_name": "cockpit_mottled",
+  "entry_index": 0,
+  "type": "vs",
+  "profile": "vs_3_0",
+  "ucode_offset_in_src": 10204,
+  "ucode_size_bytes": 400,
+  "ucode_size_dwords": 100,
+  "ascii_metadata": [
+    {
+      "offset": 9468,
+      "text": "c_shadowTexMtxNear"
+    },
+    {
+      "offset": 9568,
+      "text": "matW"
+    },
+    {
+      "offset": 9573,
+      "text": "matWVP"
+    },
+    {
+      "offset": 9580,
+      "text": "pack_partPosition"
+    },
+    {
+      "offset": 9632,
+      "text": "q_ModelToWorld"
+    },
+    {
+      "offset": 9647,
+      "text": "shCompressionFactors"
+    },
+    {
+      "offset": 9668,
+      "text": "shCubeMapDampnerLight"
+    },
+    {
+      "offset": 9690,
+      "text": "shDirectionalLightI"
+    },
+    {
+      "offset": 9710,
+      "text": "shHemisphericalLightB"
+    },
+    {
+      "offset": 9732,
+      "text": "shHemisphericalLightG"
+    },
+    {
+      "offset": 9754,
+      "text": "shHemisphericalLightR"
+    },
+    {
+      "offset": 9776,
+      "text": "uv1CompressionFactors"
+    },
+    {
+      "offset": 9798,
+      "text": "uv2CompressionFactors"
+    },
+    {
+      "offset": 9820,
+      "text": "vs_3_0"
+    },
+    {
+      "offset": 10791,
+      "text": "&c:\\Temp\\UPDB\\76\\76179f14-5777beda.updb"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 5770738252514031646,
+  "xenos_shader_type": {
+    "name": "kVertex",
+    "value": 0
+  }
+}

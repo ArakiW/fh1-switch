@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_slod_v16.fxobj",
+  "shader_name": "shaders_slod_v16",
+  "entry_index": 297,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 481568,
+  "ucode_size_bytes": 512,
+  "ucode_size_dwords": 128,
+  "ascii_metadata": [
+    {
+      "offset": 480887,
+      "text": "4DiffuseColor"
+    },
+    {
+      "offset": 480936,
+      "text": "LightmapPower"
+    },
+    {
+      "offset": 480984,
+      "text": "MinDiffuse"
+    },
+    {
+      "offset": 481012,
+      "text": "MinShadowValue"
+    },
+    {
+      "offset": 481044,
+      "text": "ShadowMaskSamp"
+    },
+    {
+      "offset": 481076,
+      "text": "SpecularAmount"
+    },
+    {
+      "offset": 481108,
+      "text": "SpecularColor"
+    },
+    {
+      "offset": 481122,
+      "text": "SpecularPower"
+    },
+    {
+      "offset": 481152,
+      "text": "UseDiffuseInsteadOfSH"
+    },
+    {
+      "offset": 481174,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 481224,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 481235,
+      "text": "psFogColor"
+    },
+    {
+      "offset": 481264,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 481296,
+      "text": "psLightMapColour"
+    },
+    {
+      "offset": 481313,
+      "text": "shDirectionalColour"
+    },
+    {
+      "offset": 481333,
+      "text": "shDirectionalColourAndLum"
+    },
+    {
+      "offset": 481376,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 481544,
+      "text": "?7$t?"
+    },
+    {
+      "offset": 481590,
+      "text": "` P&"
+    },
+    {
+      "offset": 482131,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\bd\\bdbf1dbc-087a3f94.updb"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 3411840734503408961,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\lights_glass.fxobj",
+  "shader_name": "lights_glass",
+  "entry_index": 0,
+  "type": "vs",
+  "profile": "vs_3_0",
+  "ucode_offset_in_src": 9461,
+  "ucode_size_bytes": 356,
+  "ucode_size_dwords": 89,
+  "ascii_metadata": [
+    {
+      "offset": 8847,
+      "text": "&c:\\Temp\\UPDB\\0d\\0d4f0da4-f24836d2.updb"
+    },
+    {
+      "offset": 9020,
+      "text": "matW"
+    },
+    {
+      "offset": 9108,
+      "text": "matWVP"
+    },
+    {
+      "offset": 9115,
+      "text": "pack_partPosition"
+    },
+    {
+      "offset": 9168,
+      "text": "q_ModelToWorld"
+    },
+    {
+      "offset": 9183,
+      "text": "uv1CompressionFactors"
+    },
+    {
+      "offset": 9205,
+      "text": "vs_3_0"
+    },
+    {
+      "offset": 9915,
+      "text": "&c:\\Temp\\UPDB\\0d\\0d4f0da4-f24836d2.updb"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 7730166448046867787,
+  "xenos_shader_type": {
+    "name": "kVertex",
+    "value": 0
+  }
+}

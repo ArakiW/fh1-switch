@@ -1,0 +1,89 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_slod_v16.fxobj",
+  "shader_name": "shaders_slod_v16",
+  "entry_index": 276,
+  "type": "vs",
+  "profile": "vs_3_0",
+  "ucode_offset_in_src": 419350,
+  "ucode_size_bytes": 708,
+  "ucode_size_dwords": 177,
+  "ascii_metadata": [
+    {
+      "offset": 418532,
+      "text": "SHDirectionalLowerScale"
+    },
+    {
+      "offset": 418588,
+      "text": "SHDirectionalTransition"
+    },
+    {
+      "offset": 418628,
+      "text": "SHDirectionalTransitionWidth"
+    },
+    {
+      "offset": 418676,
+      "text": "SHDirectionalUpperScale"
+    },
+    {
+      "offset": 418700,
+      "text": "c_shadowTexMtxNear"
+    },
+    {
+      "offset": 418800,
+      "text": "matW"
+    },
+    {
+      "offset": 418805,
+      "text": "matWVP"
+    },
+    {
+      "offset": 418812,
+      "text": "pack_partPosition"
+    },
+    {
+      "offset": 418864,
+      "text": "q_ModelToWorld"
+    },
+    {
+      "offset": 418879,
+      "text": "shCompressionFactors"
+    },
+    {
+      "offset": 418900,
+      "text": "shDirectionalLightI"
+    },
+    {
+      "offset": 418920,
+      "text": "shHemisphericalLightB"
+    },
+    {
+      "offset": 418942,
+      "text": "shHemisphericalLightG"
+    },
+    {
+      "offset": 418964,
+      "text": "shHemisphericalLightR"
+    },
+    {
+      "offset": 418986,
+      "text": "uv1CompressionFactors"
+    },
+    {
+      "offset": 419008,
+      "text": "uv2CompressionFactors"
+    },
+    {
+      "offset": 419030,
+      "text": "vs_3_0"
+    },
+    {
+      "offset": 420107,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\bd\\bdbf1dbc-087a3f94.updb"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 18191226977072235,
+  "xenos_shader_type": {
+    "name": "kVertex",
+    "value": 0
+  }
+}

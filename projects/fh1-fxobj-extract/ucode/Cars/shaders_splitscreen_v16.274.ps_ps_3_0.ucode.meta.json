@@ -1,0 +1,49 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_splitscreen_v16.fxobj",
+  "shader_name": "shaders_splitscreen_v16",
+  "entry_index": 274,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 542208,
+  "ucode_size_bytes": 128,
+  "ucode_size_dwords": 32,
+  "ascii_metadata": [
+    {
+      "offset": 542095,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\61\\610b93c6-4c76ab91.updb"
+    },
+    {
+      "offset": 542311,
+      "text": "<GhostColor"
+    },
+    {
+      "offset": 542356,
+      "text": "GhostFadePower"
+    },
+    {
+      "offset": 542404,
+      "text": "GhostMaxTransparency"
+    },
+    {
+      "offset": 542444,
+      "text": "GhostMinTransparency"
+    },
+    {
+      "offset": 542484,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 542516,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 542765,
+      "text": "lll "
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 9732013986957895580,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

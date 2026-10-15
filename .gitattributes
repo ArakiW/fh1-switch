@@ -1,0 +1,38 @@
+# 全部文本一律以 LF 存入仓库，并在检出时保持 LF。
+#
+# 为什么必须显式写：Windows 上 git 的 core.autocrlf 默认会把 LF 改成 CRLF，
+# 这对本项目有两处硬伤：
+#   1) docs/FH1-SESSION-*.md 是按"纯 LF、无 BOM、只追加"逐字节追加的，
+#      CRLF 会破坏那些字节数核对；
+#   2) 所有 .sh 脚本在 Linux 容器里跑（devkitpro 镜像），CRLF 会让
+#      bash 报 $'\r': command not found。
+* text=auto eol=lf
+
+*.sh   text eol=lf
+*.py   text eol=lf
+*.ps1  text eol=lf
+*.md   text eol=lf
+*.txt  text eol=lf
+*.c    text eol=lf
+*.h    text eol=lf
+*.cpp  text eol=lf
+*.hpp  text eol=lf
+*.cmake text eol=lf
+CMakeLists.txt text eol=lf
+
+# 二进制：一律不���任何行尾/文本处理
+*.nro   binary
+*.elf   binary
+*.a     binary
+*.o     binary
+*.so    binary
+*.bin   binary
+*.img   binary
+*.xex   binary
+*.fev   binary
+*.fsb   binary
+*.xds   binary
+*.png   binary
+*.jpg   binary
+*.dds   binary
+*.patch binary

@@ -1,0 +1,25 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\DropShadow.fxobj",
+  "shader_name": "DropShadow",
+  "entry_index": 2,
+  "type": "vs",
+  "profile": "vs_3_0",
+  "ucode_offset_in_src": 3160,
+  "ucode_size_bytes": 148,
+  "ucode_size_dwords": 37,
+  "ascii_metadata": [
+    {
+      "offset": 3427,
+      "text": "!c:\\updb\\7b\\7b788154-4292c377.updb"
+    },
+    {
+      "offset": 3600,
+      "text": "vs_3_0"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 10154368047018640790,
+  "xenos_shader_type": {
+    "name": "kVertex",
+    "value": 0
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_v16.fxobj",
+  "shader_name": "shaders_v16",
+  "entry_index": 425,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 887152,
+  "ucode_size_bytes": 380,
+  "ucode_size_dwords": 95,
+  "ascii_metadata": [
+    {
+      "offset": 886568,
+      "text": "Grille2Sampler"
+    },
+    {
+      "offset": 886600,
+      "text": "GrilleColor"
+    },
+    {
+      "offset": 886644,
+      "text": "LightmapPower"
+    },
+    {
+      "offset": 886692,
+      "text": "MinDiffuse"
+    },
+    {
+      "offset": 886720,
+      "text": "MinShadowValue"
+    },
+    {
+      "offset": 886752,
+      "text": "ShadowMaskSamp"
+    },
+    {
+      "offset": 886767,
+      "text": "UseDiffuseInsteadOfSH"
+    },
+    {
+      "offset": 886789,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 886824,
+      "text": "psFogColor"
+    },
+    {
+      "offset": 886852,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 886900,
+      "text": "psLightMapColour"
+    },
+    {
+      "offset": 886917,
+      "text": "shDirectionalColour"
+    },
+    {
+      "offset": 886956,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 887583,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\cf\\cfe1c42d-9cd882ff.updb"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 9676275576082999712,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

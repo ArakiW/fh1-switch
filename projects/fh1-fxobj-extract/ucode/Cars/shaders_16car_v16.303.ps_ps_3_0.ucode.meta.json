@@ -1,0 +1,93 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_16car_v16.fxobj",
+  "shader_name": "shaders_16car_v16",
+  "entry_index": 303,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 496260,
+  "ucode_size_bytes": 484,
+  "ucode_size_dwords": 121,
+  "ascii_metadata": [
+    {
+      "offset": 495415,
+      "text": "8FresnelIndex"
+    },
+    {
+      "offset": 495464,
+      "text": "FresnelScalar"
+    },
+    {
+      "offset": 495496,
+      "text": "GlassColor"
+    },
+    {
+      "offset": 495530,
+      "text": "\\)=u"
+    },
+    {
+      "offset": 495540,
+      "text": "GlassMaxOpacity"
+    },
+    {
+      "offset": 495556,
+      "text": "ShadowMaskSamp"
+    },
+    {
+      "offset": 495588,
+      "text": "SpecularAmount"
+    },
+    {
+      "offset": 495620,
+      "text": "SpecularColor"
+    },
+    {
+      "offset": 495668,
+      "text": "SpecularPower"
+    },
+    {
+      "offset": 495700,
+      "text": "StaticEnvLightmapDampner"
+    },
+    {
+      "offset": 495744,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 495760,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 495771,
+      "text": "envStaticSampler"
+    },
+    {
+      "offset": 495788,
+      "text": "psFogColor"
+    },
+    {
+      "offset": 495816,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 495848,
+      "text": "reflectionScaler"
+    },
+    {
+      "offset": 495865,
+      "text": "shDirectionalColourAndLum"
+    },
+    {
+      "offset": 495908,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 496795,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\e6\\e6fbd075-37221fb2.updb"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 12224454843446656648,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

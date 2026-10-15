@@ -1,0 +1,22 @@
+# Synthetic codegen manifest for M1-B best-effort validation.
+#
+# This is NOT Pinyon's official manifest (which requires a real FH1
+# USA dump with known SHA-256). This is a minimal manifest that
+# points ReXGlue's codegen at a synthetic Xbox-360-style ELF/XEX
+# we produce locally (in build.sh) so we can validate that the
+# ReXGlue host binary's codegen path actually works on some input
+# without requiring a copyrighted game dump.
+#
+# Goal: prove the ReXGlue host (rexglue --help, rexglue codegen, etc.)
+# is functional on Linux + a synthetic input, separate from the
+# question of "what does FH1's actual binary look like".
+
+[project]
+name = "hello_codegen_probe"
+sdk_version = "0.10.0"
+game_root = "/work/projects/hello-codegen-probe/build"
+
+[entrypoint]
+file_path = "/work/projects/hello-codegen-probe/build/default.xex"
+out_directory_path = "/work/projects/hello-codegen-probe/build/generated"
+includes = []

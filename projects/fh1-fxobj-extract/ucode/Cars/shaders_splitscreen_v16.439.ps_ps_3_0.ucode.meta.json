@@ -1,0 +1,77 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_splitscreen_v16.fxobj",
+  "shader_name": "shaders_splitscreen_v16",
+  "entry_index": 439,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 892092,
+  "ucode_size_bytes": 500,
+  "ucode_size_dwords": 125,
+  "ascii_metadata": [
+    {
+      "offset": 891468,
+      "text": "PaintScale"
+    },
+    {
+      "offset": 891512,
+      "text": "ShadowMaskSamp"
+    },
+    {
+      "offset": 891544,
+      "text": "SpecularAmount"
+    },
+    {
+      "offset": 891576,
+      "text": "SpecularColor"
+    },
+    {
+      "offset": 891624,
+      "text": "SpecularPower"
+    },
+    {
+      "offset": 891656,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 891688,
+      "text": "baseSampler"
+    },
+    {
+      "offset": 891700,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 891728,
+      "text": "caliperTintColor"
+    },
+    {
+      "offset": 891764,
+      "text": "psFogColor"
+    },
+    {
+      "offset": 891792,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 891824,
+      "text": "shDirectionalColour"
+    },
+    {
+      "offset": 891844,
+      "text": "shDirectionalColourAndLum"
+    },
+    {
+      "offset": 891888,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 892643,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\61\\610b93c6-4c76ab91.updb"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 13280445255615138311,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

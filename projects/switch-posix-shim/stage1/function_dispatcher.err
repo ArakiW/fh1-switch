@@ -1,0 +1,4 @@
+/tmp/probe.cc:1:10: fatal error: rex/runtime/function_dispatcher.h: No such file or directory
+    1 | #include <rex/runtime/function_dispatcher.h>
+      |          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+compilation terminated.

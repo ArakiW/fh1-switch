@@ -1,0 +1,57 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\DriverHands\\ApendagesSuede2.fxobj",
+  "shader_name": "ApendagesSuede2",
+  "entry_index": 3,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 20196,
+  "ucode_size_bytes": 420,
+  "ucode_size_dwords": 105,
+  "ascii_metadata": [
+    {
+      "offset": 19648,
+      "text": "AmbientAmt"
+    },
+    {
+      "offset": 19692,
+      "text": "ApendagesNMLSampler"
+    },
+    {
+      "offset": 19728,
+      "text": "ShadowMaskSamp"
+    },
+    {
+      "offset": 19743,
+      "text": "SuedeNMLSampler"
+    },
+    {
+      "offset": 19759,
+      "text": "UIColor_3756"
+    },
+    {
+      "offset": 19804,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 19852,
+      "text": "shDirectionalColour"
+    },
+    {
+      "offset": 19888,
+      "text": "shLightScalars"
+    },
+    {
+      "offset": 19936,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 20667,
+      "text": "&c:\\Temp\\UPDB\\14\\14d3de16-d27b3228.updb"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 17386055647923258177,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

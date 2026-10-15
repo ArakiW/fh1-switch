@@ -1,0 +1,61 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_slod_v16.fxobj",
+  "shader_name": "shaders_slod_v16",
+  "entry_index": 254,
+  "type": "vs",
+  "profile": "vs_3_0",
+  "ucode_offset_in_src": 384580,
+  "ucode_size_bytes": 424,
+  "ucode_size_dwords": 106,
+  "ascii_metadata": [
+    {
+      "offset": 384008,
+      "text": "TrackGeoShadowNormal_SpecAmount"
+    },
+    {
+      "offset": 384072,
+      "text": "TrackGeoShadowPoint"
+    },
+    {
+      "offset": 384124,
+      "text": "TrackSunColor_SpecGlossy"
+    },
+    {
+      "offset": 384168,
+      "text": "c_vsEyePosWS"
+    },
+    {
+      "offset": 384181,
+      "text": "matW"
+    },
+    {
+      "offset": 384268,
+      "text": "matWVP"
+    },
+    {
+      "offset": 384275,
+      "text": "pack_partPosition"
+    },
+    {
+      "offset": 384293,
+      "text": "vsLightDirWS"
+    },
+    {
+      "offset": 384324,
+      "text": "vs_3_0"
+    },
+    {
+      "offset": 385019,
+      "text": "l!-,"
+    },
+    {
+      "offset": 385099,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\bd\\bdbf1dbc-087a3f94.updb"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 3834200663733916768,
+  "xenos_shader_type": {
+    "name": "kVertex",
+    "value": 0
+  }
+}

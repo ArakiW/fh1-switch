@@ -1,0 +1,11 @@
+﻿{
+    "xex_sha256":  "4DE2FF6545088CBABC4E18080A67A85EAAFCCB292B6CBDA3630FCF53E5C8C2CA",
+    "perf_csv":  null,
+    "runtime_log":  "E:\\AI\\FH1_SWITCH\\.local\\pinyon-shift\\logs\\runtime.log",
+    "exe_sha256":  "0C021456F5B8EC50B910A1C38BBE6C38A6E22C35566DF40BD211FE98AD131171",
+    "exe":  "E:\\AI\\FH1_SWITCH\\.local\\pinyon-shift\\out\\build\\win-amd64-release\\pinyon_shift.exe",
+    "launched_at_utc":  "2026-09-19T18:25:19.071Z",
+    "game_root":  "E:\\AI\\FH1_SWITCH\\.local\\game\\base",
+    "state_root":  "E:\\AI\\FH1_SWITCH\\.local\\pinyon-shift",
+    "xex_path":  "E:\\AI\\FH1_SWITCH\\.local\\game\\base\\default.xex"
+}

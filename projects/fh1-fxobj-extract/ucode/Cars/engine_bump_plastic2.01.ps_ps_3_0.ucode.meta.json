@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\engine_bump_plastic2.fxobj",
+  "shader_name": "engine_bump_plastic2",
+  "entry_index": 1,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 13064,
+  "ucode_size_bytes": 3528,
+  "ucode_size_dwords": 882,
+  "ascii_metadata": [
+    {
+      "offset": 11208,
+      "text": "AODark"
+    },
+    {
+      "offset": 11248,
+      "text": "AOLight"
+    },
+    {
+      "offset": 11272,
+      "text": "AmbientColor"
+    },
+    {
+      "offset": 11320,
+      "text": "BlurredCubeMapBias"
+    },
+    {
+      "offset": 11339,
+      "text": "BumpScale"
+    },
+    {
+      "offset": 11368,
+      "text": "BumpTile"
+    },
+    {
+      "offset": 11396,
+      "text": "EngineAOSampler"
+    },
+    {
+      "offset": 11428,
+      "text": "EngineDiffuseSampler"
+    },
+    {
+      "offset": 11449,
+      "text": "MinShadowValue"
+    },
+    {
+      "offset": 11480,
+      "text": "Plastic2NormalSampler"
+    },
+    {
+      "offset": 11502,
+      "text": "ReflectionColor"
+    },
+    {
+      "offset": 11536,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 11552,
+      "text": "blurredCubemapSampler"
+    },
+    {
+      "offset": 11574,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 11585,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 11632,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 12441,
+      "text": "llBB~"
+    },
+    {
+      "offset": 13064,
+      "text": "vs_available134"
+    },
+    {
+      "offset": 13080,
+      "text": "vs_available135"
+    },
+    {
+      "offset": 13096,
+      "text": "vs_availableRecorded117"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 6692582677799242260,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

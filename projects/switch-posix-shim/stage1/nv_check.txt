@@ -1,0 +1,169 @@
+=== libnx.a ===
+  0000000000000000 T nvIoctl
+  0000000000000000 T nvIoctl2
+  0000000000000000 T nvIoctl3
+  0000000000000000 T nvAddressSpaceAlloc
+  0000000000000000 T nvAddressSpaceAllocFixed
+  0000000000000000 T nvAddressSpaceClose
+  0000000000000000 T nvAddressSpaceCreate
+  0000000000000000 T nvAddressSpaceFree
+  0000000000000000 T nvAddressSpaceMap
+  0000000000000000 T nvAddressSpaceMapFixed
+  0000000000000000 T nvAddressSpaceModify
+  0000000000000000 T nvAddressSpaceUnmap
+  0000000000000000 T nvFenceExit
+  0000000000000000 T nvFenceGetFd
+  0000000000000000 T nvFenceInit
+  0000000000000000 T nvFenceWait
+  0000000000000000 T nvGpuExit
+  0000000000000000 T nvGpuGetCharacteristics
+  0000000000000000 T nvGpuGetTimestamp
+  0000000000000000 T nvGpuGetTpcMasks
+  0000000000000000 T nvGpuGetZcullCtxSize
+  0000000000000000 T nvGpuGetZcullInfo
+  0000000000000000 T nvGpuInit
+  0000000000000000 T nvGpuZbcAddColor
+  0000000000000000 T nvGpuZbcAddDepth
+  0000000000000000 T nvGpuZbcGetActiveSlotMask
+  0000000000000000 T nvGpuChannelAppendEntry
+  0000000000000000 T nvGpuChannelClose
+  0000000000000000 T nvGpuChannelCreate
+  0000000000000000 T nvGpuChannelGetErrorInfo
+  0000000000000000 T nvGpuChannelGetErrorNotification
+  0000000000000000 T nvGpuChannelKickoff
+  0000000000000000 T nvGpuChannelZcullBind
+  0000000000000000 T nvMapClose
+  0000000000000000 T nvMapCreate
+  0000000000000000 T nvMapExit
+  0000000000000000 T nvMapGetFd
+  0000000000000000 T nvMapInit
+  0000000000000000 T nvMapLoadRemote
+  0000000000000000 T errorApplicationCreate
+  0000000000000000 T errorApplicationShow
+=== libc.a ===
+=== libdeko3dd.a (its own undefs) ===
+  
+  __aarch64_read_tp
+  aligned_alloc
+  armDCacheFlush
+  cmd_bind_common.o:
+  codesegmgr.o:
+  dk_cmdbuf.o:
+  dk_device.o:
+  dk_fence.o:
+  dk_image.o:
+  dk_memblock.o:
+  dk_queue.o:
+  dk_shader.o:
+  dk_swapchain.o:
+  dk_variable.o:
+  errorApplicationCreate
+  errorApplicationShow
+  exit
+  fprintf
+  free
+  __getreent
+  gpu_3d_base.o:
+  gpu_3d_ibo.o:
+  gpu_3d_ms.o:
+  gpu_3d_state.o:
+  gpu_3d_vbo.o:
+  gpu_3d_zcull.o:
+  gpu_base.o:
+  gpu_compute.o:
+  gpu_error.o:
+  gpu_transfer.o:
+  image_formats.o:
+  memcpy
+  memset
+  mutexLock
+  mutexUnlock
+  nvAddressSpaceAlloc
+  nvAddressSpaceClose
+  nvAddressSpaceCreate
+  nvAddressSpaceFree
+  nvAddressSpaceMap
+  nvAddressSpaceMapFixed
+  nvAddressSpaceModify
+  nvAddressSpaceUnmap
+  nvExit
+  nvFenceExit
+  nvFenceInit
+  nvFenceWait
+  nvGpuChannelAppendEntry
+  nvGpuChannelClose
+  nvGpuChannelCreate
+  nvGpuChannelGetErrorInfo
+  nvGpuChannelGetErrorNotification
+  nvGpuChannelKickoff
+  nvGpuChannelZcullBind
+  nvGpuExit
+  nvGpuGetCharacteristics
+  nvGpuGetTimestamp
+  nvGpuGetZcullCtxSize
+  nvGpuGetZcullInfo
+  nvGpuInit
+  nvInitialize
+  nvMapClose
+  nvMapCreate
+  nvMapExit
+  nvMapInit
+  nvMultiFenceWait
+  nwindowConfigureBuffer
+  nwindowDequeueBuffer
+  nwindowIsValid
+  nwindowQueueBuffer
+  nwindowReleaseBuffers
+  nwindowSetCrop
+  nwindowSetDimensions
+  nwindowSetSwapInterval
+  nwindowSetTransform
+  __nx_applet_exit_mode
+  powf
+  queue_compute.o:
+  queue_workbuf.o:
+  tic_generate.o:
+  tsc_generate.o:
+  vsnprintf
+  _ZN2dk6detail10CodeSegMgr10allocSpaceEjRm
+  _ZN2dk6detail10CodeSegMgr10initializeEv
+  _ZN2dk6detail10CodeSegMgr7cleanupEv
+  _ZN2dk6detail10CodeSegMgr9freeSpaceEmj
+  _ZN2dk6detail10RaiseErrorE8DkResultPKc
+  _ZN2dk6detail10WarningMsgEPKcz
+  _ZN2dk6detail12Blit2DEngineEPNS0_6CmdBufERKNS0_9ImageInfoES5_RKNS0_10BlitParamsEiijj
+  _ZN2dk6detail12ComputeQueue10bindShaderEPKNS0_20CtrlCmdComputeShaderE
+  _ZN2dk6detail12ComputeQueue12bindConstbufEjmj
+  _ZN2dk6detail12ComputeQueue17initComputeEngineEv
+  _ZN2dk6detail12ComputeQueue7initQmdEv
+  _ZN2dk6detail12ComputeQueue8dispatchEjjjm
+  _ZN2dk6detail12QueueWorkBufC1ERK12DkQueueMaker
+  _ZN2dk6detail14BlitCopyEngineEPNS0_6CmdBufERKNS0_9ImageInfoES5_RKNS0_10BlitParamsEjj
+  _ZN2dk6detail18SetContextForDebugEPKNS0_6DeviceEPKc
+  _ZN2dk6detail5Fence4waitEi
+  _ZN2dk6detail5Queue10checkErrorEv
+  _ZN2dk6detail5Queue11signalFenceERNS0_5FenceEb
+  _ZN2dk6detail5Queue12setupEnginesEv
+  _ZN2dk6detail5Queue13setupTransferEv
+  _ZN2dk6detail5Queue15postSubmitFlushEv
+  _ZN2dk6detail5Queue5flushEv
+  _ZN2dk6detail5Queue9waitFenceERNS0_5FenceE
+  _ZN2dk6detail6CmdBuf13appendCtrlCmdEm
+  _ZN2dk6detail6CmdBuf13requestCmdMemEj
+  _ZN2dk6detail6CmdBuf20appendRawGpfifoEntryEmjj
+  _ZN2dk6detail6CmdBuf9addMemoryEPNS0_8MemBlockEjj
+  _ZN2dk6detail6CmdBufD1Ev
+  _ZN2dk6detail6Device13returnQueueIdEj
+  _ZN2dk6detail6Device14reserveQueueIdEv
+  _ZN2dk6detail6Device16checkQueueErrorsEv
+  _ZN2dk6detail6Device20calcZcullStorageInfoERNS0_16ZcullStorageInfoEjjj13DkImageFormat8DkMsMode
+  _ZN2dk6detail7ObjBasedlEPv
+  _ZN2dk6detail7ObjBasenwEmPNS0_6DeviceE
+  _ZN2dk6detail8MemBlock10initializeEjPvj
+  _ZN2dk6detail8MemBlock18getGpuAddrForImageEjj6NvKind
+  _ZN2dk6detail8MemBlock7destroyEv
+  _ZN2dk6detail9ImageInfo13fromImageViewEPK11DkImageViewj
+  _ZN7maxwell12formatTraitsE
+  _ZN7maxwell19pickImageMemoryKindERKNS_12FormatTraitsEjbb
+  _ZNK2dk6detail7ObjBase7freeMemEPv
+  _ZNK2dk6detail7ObjBase8allocMemEmm

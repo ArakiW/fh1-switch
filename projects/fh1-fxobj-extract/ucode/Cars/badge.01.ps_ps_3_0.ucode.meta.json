@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\badge.fxobj",
+  "shader_name": "badge",
+  "entry_index": 1,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 13525,
+  "ucode_size_bytes": 5556,
+  "ucode_size_dwords": 1389,
+  "ascii_metadata": [
+    {
+      "offset": 11644,
+      "text": "DiffuseColorMultiply"
+    },
+    {
+      "offset": 11684,
+      "text": "DynamicEnvLightmapDampner"
+    },
+    {
+      "offset": 11728,
+      "text": "FresnelIndex"
+    },
+    {
+      "offset": 11760,
+      "text": "FresnelScalar"
+    },
+    {
+      "offset": 11774,
+      "text": "MinDiffuse"
+    },
+    {
+      "offset": 11785,
+      "text": "MinShadowValue"
+    },
+    {
+      "offset": 11816,
+      "text": "SHLowerScale"
+    },
+    {
+      "offset": 11829,
+      "text": "SHTransition"
+    },
+    {
+      "offset": 11860,
+      "text": "SHTransitionWidth"
+    },
+    {
+      "offset": 11896,
+      "text": "SHUpperScale"
+    },
+    {
+      "offset": 11909,
+      "text": "UseDiffuseInsteadOfSH"
+    },
+    {
+      "offset": 11931,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 11947,
+      "text": "baseSampler"
+    },
+    {
+      "offset": 11976,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 11987,
+      "text": "envSampler"
+    },
+    {
+      "offset": 11998,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 12044,
+      "text": "reflectionScaler"
+    },
+    {
+      "offset": 12061,
+      "text": "shDirectionalColour"
+    },
+    {
+      "offset": 12100,
+      "text": "trackLightmapSampler"
+    },
+    {
+      "offset": 12121,
+      "text": "ps_3_0"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 17936371618040651001,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

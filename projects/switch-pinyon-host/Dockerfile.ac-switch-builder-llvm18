@@ -1,0 +1,71 @@
+# SPDX-License-Identifier: BSD-3-Clause
+# Dockerfile.ac-switch-builder-llvm18 - extends ac-switch-builder with LLVM 18
+# for Pinyon Shift / ReXGlue Switch cross-compile.
+#
+# Build:
+#   docker build -f Dockerfile.ac-switch-builder-llvm18 \
+#     -t ac-switch-builder-llvm18:latest .
+#
+# Run:
+#   docker run --rm ac-switch-builder-llvm18:latest clang --version
+
+FROM ac-switch-builder:latest
+
+# Install LLVM 18.1.8 Clang + lld with AArch64 cross target. Prebuilt tarball
+# is a single binary dist for x86_64 Linux hosts but includes the AArch64
+# backend, so clang can target aarch64-none-elf with the devkitPro sysroot.
+ARG LLVM_TARBALL=llvm-18.1.8.tar.xz
+COPY ${LLVM_TARBALL} /tmp/llvm.tar.xz
+
+RUN set -eux \
+    && xz -dc /tmp/llvm.tar.xz | tar -xf - -C /opt/ \
+    && EXTRACTED=$(ls -d /opt/clang+llvm-* 2>/dev/null | head -1) \
+    && ln -sfn "${EXTRACTED}" /opt/llvm-18 \
+    && rm /tmp/llvm.tar.xz \
+    # LLVM 18.1.8 prebuilt was built for Ubuntu 18.04 and links against
+    # libtinfo.so.5 (with versioned symbol NCURSES_TINFO_5.0.19991023) /
+    # libxml2 / libzstd. Debian 12 ships only libtinfo6, whose ABI is
+    # different (no NCURSES_TINFO_5 symbol), so a symlink to libtinfo6 is
+    # not enough. Pull the real libtinfo5 .deb from Debian 11 (bullseye)
+    # and install it next to libtinfo6.
+    && apt-get update -qq \
+    && apt-get install -y --no-install-recommends \
+        libtinfo6 libxml2 libzstd1 zlib1g wget ca-certificates 2>&1 | tail -3 \
+    && cd /tmp \
+    && wget -q http://ftp.debian.org/debian/pool/main/n/ncurses/libtinfo5_6.2+20201114-2+deb11u2_amd64.deb \
+    && dpkg -i libtinfo5_6.2+20201114-2+deb11u2_amd64.deb 2>&1 | tail -3 \
+    && rm libtinfo5_6.2+20201114-2+deb11u2_amd64.deb \
+    && /opt/llvm-18/bin/clang --version | head -1
+
+# Prepend LLVM 18 to PATH so it is found before any system clang.
+ENV PATH=/opt/llvm-18/bin:${PATH}
+
+# Quick smoke check at build time: compile a no-op for aarch64-none-elf.
+# This is purely a build-time assertion; it does not require the devkitPro
+# sysroot because we never reach the linker.
+RUN set -eux \
+    && echo "int main() { return 0; }" \
+       | /opt/llvm-18/bin/clang --target=aarch64-none-elf -x c -c -o /tmp/aarch64-test.o - \
+    && /opt/llvm-18/bin/llvm-objdump -d /tmp/aarch64-test.o | head -1 \
+    && rm /tmp/aarch64-test.o
+
+# Verify full cross-compile to Switch .nro:
+#   1. Clang compiles hello.c -> aarch64-none-elf .o
+#   2. devkitPro gcc links with switch.specs (libnx startup + libnx + libdeko3d)
+#   3. elf2nro wraps .elf -> .nro with NRO0 magic 0xf0000001
+RUN set -eux \
+    && echo '#include <switch.h> int main() { return 0; }' > /tmp/hello.c \
+    && export PATH=/opt/devkitpro/devkitA64/bin:$PATH \
+    && /opt/llvm-18/bin/clang --target=aarch64-none-elf \
+        --sysroot=/opt/devkitpro/devkitA64/aarch64-none-elf \
+        -isystem /opt/devkitpro/libnx/include \
+        -isystem /opt/devkitpro/portlibs/aarch64-none-elf/include \
+        -fPIC -c /tmp/hello.c -o /tmp/hello.o \
+    && aarch64-none-elf-gcc \
+        --sysroot=/opt/devkitpro/devkitA64/aarch64-none-elf \
+        -isystem /opt/devkitpro/libnx/include \
+        -specs=/opt/devkitpro/libnx/switch.specs \
+        /tmp/hello.o -o /tmp/hello.elf \
+    && /opt/devkitpro/tools/bin/elf2nro /tmp/hello.elf /tmp/hello.nro \
+    && od -A x -t x1 -N 16 /tmp/hello.nro | head -1 \
+    && rm /tmp/hello.c /tmp/hello.o /tmp/hello.elf /tmp/hello.nro

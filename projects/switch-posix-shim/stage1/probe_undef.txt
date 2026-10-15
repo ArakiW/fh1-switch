@@ -1,0 +1,4 @@
+=== total undefined symbols in probe.elf ===
+0
+
+=== each symbol and where it comes from ===

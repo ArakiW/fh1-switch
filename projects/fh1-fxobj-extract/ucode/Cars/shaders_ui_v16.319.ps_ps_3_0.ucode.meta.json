@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_ui_v16.fxobj",
+  "shader_name": "shaders_ui_v16",
+  "entry_index": 319,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 577568,
+  "ucode_size_bytes": 504,
+  "ucode_size_dwords": 126,
+  "ascii_metadata": [
+    {
+      "offset": 576825,
+      "text": "CockpitSpecularAmount"
+    },
+    {
+      "offset": 576847,
+      "text": "CockpitSpecularAmount2"
+    },
+    {
+      "offset": 576888,
+      "text": "CockpitSpecularPower"
+    },
+    {
+      "offset": 576928,
+      "text": "CockpitSpecularPower2"
+    },
+    {
+      "offset": 576968,
+      "text": "GaugeEmissiveScale"
+    },
+    {
+      "offset": 576987,
+      "text": "LightmapPower"
+    },
+    {
+      "offset": 577020,
+      "text": "MinCockpitSpecular"
+    },
+    {
+      "offset": 577056,
+      "text": "ShadowMaskSamp"
+    },
+    {
+      "offset": 577071,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 577104,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 577132,
+      "text": "dynamicLights2"
+    },
+    {
+      "offset": 577147,
+      "text": "psFogColor"
+    },
+    {
+      "offset": 577176,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 577224,
+      "text": "psLightMapColour"
+    },
+    {
+      "offset": 577241,
+      "text": "shDirectionalColour"
+    },
+    {
+      "offset": 577280,
+      "text": "shLightScalars"
+    },
+    {
+      "offset": 577328,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 578123,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\52\\52c6671e-f64ae163.updb"
+    },
+    {
+      "offset": 578620,
+      "text": "CockpitGaugeEmissiveSampler"
+    },
+    {
+      "offset": 578664,
+      "text": "CockpitGaugesEmissive"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 13702767030870822883,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

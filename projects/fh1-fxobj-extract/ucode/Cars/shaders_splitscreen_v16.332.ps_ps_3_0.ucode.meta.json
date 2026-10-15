@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_splitscreen_v16.fxobj",
+  "shader_name": "shaders_splitscreen_v16",
+  "entry_index": 332,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 659024,
+  "ucode_size_bytes": 636,
+  "ucode_size_dwords": 159,
+  "ascii_metadata": [
+    {
+      "offset": 658240,
+      "text": "CockpitPaintScale"
+    },
+    {
+      "offset": 658258,
+      "text": "CockpitSpecularAmount"
+    },
+    {
+      "offset": 658296,
+      "text": "CockpitSpecularAmount2"
+    },
+    {
+      "offset": 658319,
+      "text": "CockpitSpecularPower"
+    },
+    {
+      "offset": 658356,
+      "text": "CockpitSpecularPower2"
+    },
+    {
+      "offset": 658396,
+      "text": "LightmapPower"
+    },
+    {
+      "offset": 658428,
+      "text": "MinCockpitShadow"
+    },
+    {
+      "offset": 658445,
+      "text": "MinCockpitSpecular"
+    },
+    {
+      "offset": 658480,
+      "text": "PlasticNormalSampler"
+    },
+    {
+      "offset": 658501,
+      "text": "ShadowMaskSamp"
+    },
+    {
+      "offset": 658516,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 658548,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 658559,
+      "text": "psFogColor"
+    },
+    {
+      "offset": 658588,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 658636,
+      "text": "psLightMapColour"
+    },
+    {
+      "offset": 658653,
+      "text": "shDirectionalColour"
+    },
+    {
+      "offset": 658692,
+      "text": "shLightScalars"
+    },
+    {
+      "offset": 658740,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 659025,
+      "text": " 0a?"
+    },
+    {
+      "offset": 659711,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\61\\610b93c6-4c76ab91.updb"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 16894385521141866508,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

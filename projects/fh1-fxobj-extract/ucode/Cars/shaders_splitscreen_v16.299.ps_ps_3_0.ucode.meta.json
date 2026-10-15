@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_splitscreen_v16.fxobj",
+  "shader_name": "shaders_splitscreen_v16",
+  "entry_index": 299,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 591688,
+  "ucode_size_bytes": 492,
+  "ucode_size_dwords": 123,
+  "ascii_metadata": [
+    {
+      "offset": 591296,
+      "text": "glassdamageAmountIndex"
+    },
+    {
+      "offset": 591336,
+      "text": "psFogColor"
+    },
+    {
+      "offset": 591364,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 591396,
+      "text": "reflectionScaler"
+    },
+    {
+      "offset": 591413,
+      "text": "shDirectionalColourAndLum"
+    },
+    {
+      "offset": 591456,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 592419,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\61\\610b93c6-4c76ab91.updb"
+    },
+    {
+      "offset": 592915,
+      "text": "TDamageGlassSampler"
+    },
+    {
+      "offset": 592952,
+      "text": "FresnelIndex"
+    },
+    {
+      "offset": 593000,
+      "text": "FresnelScalar"
+    },
+    {
+      "offset": 593032,
+      "text": "GlassColor"
+    },
+    {
+      "offset": 593066,
+      "text": "\\)=u"
+    },
+    {
+      "offset": 593076,
+      "text": "GlassMaxOpacity"
+    },
+    {
+      "offset": 593092,
+      "text": "ShadowMaskSamp"
+    },
+    {
+      "offset": 593107,
+      "text": "SpecularAmount"
+    },
+    {
+      "offset": 593140,
+      "text": "SpecularColor"
+    },
+    {
+      "offset": 593188,
+      "text": "SpecularPower"
+    },
+    {
+      "offset": 593220,
+      "text": "StaticEnvLightmapDampner"
+    },
+    {
+      "offset": 593264,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 593280,
+      "text": "c_eyePosWS"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 1895549254620946610,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

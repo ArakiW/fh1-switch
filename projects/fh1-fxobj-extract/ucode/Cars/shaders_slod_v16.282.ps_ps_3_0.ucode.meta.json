@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_slod_v16.fxobj",
+  "shader_name": "shaders_slod_v16",
+  "entry_index": 282,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 438528,
+  "ucode_size_bytes": 1048,
+  "ucode_size_dwords": 262,
+  "ascii_metadata": [
+    {
+      "offset": 437106,
+      "text": "TwoToneColor"
+    },
+    {
+      "offset": 437136,
+      "text": "TwoTonePower"
+    },
+    {
+      "offset": 437149,
+      "text": "TwoToneScale"
+    },
+    {
+      "offset": 437162,
+      "text": "UseDiffuseInsteadOfSH"
+    },
+    {
+      "offset": 437184,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 437200,
+      "text": "baseSampler"
+    },
+    {
+      "offset": 437212,
+      "text": "c_carPosWS"
+    },
+    {
+      "offset": 437223,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 437234,
+      "text": "envBackgroundSampler"
+    },
+    {
+      "offset": 437255,
+      "text": "envSampler"
+    },
+    {
+      "offset": 437266,
+      "text": "envStaticSampler"
+    },
+    {
+      "offset": 437283,
+      "text": "premultipliedAlpha"
+    },
+    {
+      "offset": 437320,
+      "text": "psDynCubeLogLuvDecode"
+    },
+    {
+      "offset": 437342,
+      "text": "psFogColor"
+    },
+    {
+      "offset": 437372,
+      "text": "psIsStockRaceCar"
+    },
+    {
+      "offset": 437389,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 437436,
+      "text": "psLightMapColour"
+    },
+    {
+      "offset": 437453,
+      "text": "psStatCubeLogLuvDecode"
+    },
+    {
+      "offset": 437476,
+      "text": "psUseBackgroundMap"
+    },
+    {
+      "offset": 437495,
+      "text": "reflectionScaler"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 1384412150829561641,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

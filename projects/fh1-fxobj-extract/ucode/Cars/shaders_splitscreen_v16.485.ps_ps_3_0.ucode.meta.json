@@ -1,0 +1,41 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_splitscreen_v16.fxobj",
+  "shader_name": "shaders_splitscreen_v16",
+  "entry_index": 485,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 969384,
+  "ucode_size_bytes": 140,
+  "ucode_size_dwords": 35,
+  "ascii_metadata": [
+    {
+      "offset": 968815,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\61\\610b93c6-4c76ab91.updb"
+    },
+    {
+      "offset": 969011,
+      "text": "(TrackDynamicShadowColor"
+    },
+    {
+      "offset": 969068,
+      "text": "TrackGeoShadowAlpha"
+    },
+    {
+      "offset": 969120,
+      "text": "TrackLightmapDarkColor_Point"
+    },
+    {
+      "offset": 969168,
+      "text": "TrackLightmapLightColor_Point"
+    },
+    {
+      "offset": 969216,
+      "text": "ps_3_0"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 430176415603181910,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

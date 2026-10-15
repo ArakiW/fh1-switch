@@ -1,0 +1,53 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\DriverHands\\WhiteFelt.fxobj",
+  "shader_name": "WhiteFelt",
+  "entry_index": 0,
+  "type": "vs",
+  "profile": "vs_3_0",
+  "ucode_offset_in_src": 10635,
+  "ucode_size_bytes": 456,
+  "ucode_size_dwords": 114,
+  "ascii_metadata": [
+    {
+      "offset": 10219,
+      "text": "'d:\\shader_pdb\\80\\804c5ddb-152fb369.updb"
+    },
+    {
+      "offset": 10392,
+      "text": "FabricTile"
+    },
+    {
+      "offset": 10436,
+      "text": "matVInv"
+    },
+    {
+      "offset": 10524,
+      "text": "matW"
+    },
+    {
+      "offset": 10529,
+      "text": "matWInvT"
+    },
+    {
+      "offset": 10588,
+      "text": "matWVP"
+    },
+    {
+      "offset": 10595,
+      "text": "vs_3_0"
+    },
+    {
+      "offset": 11175,
+      "text": "'d:\\shader_pdb\\80\\804c5ddb-152fb369.updb"
+    },
+    {
+      "offset": 11328,
+      "text": "BoneMatrices"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 6120488460903255023,
+  "xenos_shader_type": {
+    "name": "kVertex",
+    "value": 0
+  }
+}

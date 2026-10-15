@@ -1,0 +1,65 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_ui_v16.fxobj",
+  "shader_name": "shaders_ui_v16",
+  "entry_index": 459,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 890680,
+  "ucode_size_bytes": 180,
+  "ucode_size_dwords": 45,
+  "ascii_metadata": [
+    {
+      "offset": 890911,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\52\\52c6671e-f64ae163.updb"
+    },
+    {
+      "offset": 891088,
+      "text": "BlackColor"
+    },
+    {
+      "offset": 891132,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 891164,
+      "text": "psFogColor"
+    },
+    {
+      "offset": 891192,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 891415,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\52\\52c6671e-f64ae163.updb"
+    },
+    {
+      "offset": 892032,
+      "text": "LightmapPower"
+    },
+    {
+      "offset": 892080,
+      "text": "MinDiffuse"
+    },
+    {
+      "offset": 892108,
+      "text": "MinShadowValue"
+    },
+    {
+      "offset": 892140,
+      "text": "PaintScale"
+    },
+    {
+      "offset": 892168,
+      "text": "SHLowerScale"
+    },
+    {
+      "offset": 892181,
+      "text": "SHTransition"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 2314098386622799725,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

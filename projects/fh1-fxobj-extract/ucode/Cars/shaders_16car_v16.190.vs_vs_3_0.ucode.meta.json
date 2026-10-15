@@ -1,0 +1,33 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_16car_v16.fxobj",
+  "shader_name": "shaders_16car_v16",
+  "entry_index": 190,
+  "type": "vs",
+  "profile": "vs_3_0",
+  "ucode_offset_in_src": 316736,
+  "ucode_size_bytes": 112,
+  "ucode_size_dwords": 28,
+  "ascii_metadata": [
+    {
+      "offset": 316919,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\e6\\e6fbd075-37221fb2.updb"
+    },
+    {
+      "offset": 317076,
+      "text": "matWVP"
+    },
+    {
+      "offset": 317164,
+      "text": "pack_partPosition"
+    },
+    {
+      "offset": 317216,
+      "text": "vs_3_0"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 18141845549256512420,
+  "xenos_shader_type": {
+    "name": "kVertex",
+    "value": 0
+  }
+}

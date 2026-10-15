@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\reventon_paint.fxobj",
+  "shader_name": "reventon_paint",
+  "entry_index": 1,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 12776,
+  "ucode_size_bytes": 3432,
+  "ucode_size_dwords": 858,
+  "ascii_metadata": [
+    {
+      "offset": 10968,
+      "text": "BlurredCubeMapBias"
+    },
+    {
+      "offset": 11020,
+      "text": "MetalBias"
+    },
+    {
+      "offset": 11030,
+      "text": "MetalColor"
+    },
+    {
+      "offset": 11060,
+      "text": "MetalPower"
+    },
+    {
+      "offset": 11088,
+      "text": "MetalScale"
+    },
+    {
+      "offset": 11099,
+      "text": "MinDiffuse"
+    },
+    {
+      "offset": 11110,
+      "text": "MinShadowValue"
+    },
+    {
+      "offset": 11144,
+      "text": "PaintColor"
+    },
+    {
+      "offset": 11172,
+      "text": "PaintScale"
+    },
+    {
+      "offset": 11200,
+      "text": "ReflectionIntensity"
+    },
+    {
+      "offset": 11236,
+      "text": "TwoToneBias"
+    },
+    {
+      "offset": 11248,
+      "text": "TwoToneColor"
+    },
+    {
+      "offset": 11280,
+      "text": "TwoTonePower"
+    },
+    {
+      "offset": 11293,
+      "text": "TwoToneScale"
+    },
+    {
+      "offset": 11306,
+      "text": "UseDiffuseInsteadOfSH"
+    },
+    {
+      "offset": 11328,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 11344,
+      "text": "blurredCubemapSampler"
+    },
+    {
+      "offset": 11384,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 11395,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 11440,
+      "text": "shDirectionalColour"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 3894477566780746536,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

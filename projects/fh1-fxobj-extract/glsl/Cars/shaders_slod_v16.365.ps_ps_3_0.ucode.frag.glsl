@@ -1,0 +1,163 @@
+#version 310 es
+
+#define SPIRV_CROSS_FLATTEN
+#define SPIRV_CROSS_BRANCH
+#define SPIRV_CROSS_UNROLL
+#define SPIRV_CROSS_LOOP
+#define gl_VertexIndex gl_VertexID
+#define SPIRV_CROSS_FLATTEN
+#define SPIRV_CROSS_BRANCH
+#define SPIRV_CROSS_UNROLL
+#define SPIRV_CROSS_LOOP
+#define gl_VertexIndex gl_VertexID
+#define SPIRV_CROSS_FLATTEN
+#define SPIRV_CROSS_BRANCH
+#define SPIRV_CROSS_UNROLL
+#define SPIRV_CROSS_LOOP
+#define gl_VertexIndex gl_VertexID
+#define SPIRV_CROSS_FLATTEN
+#define SPIRV_CROSS_BRANCH
+#define SPIRV_CROSS_UNROLL
+#define SPIRV_CROSS_LOOP
+#define gl_VertexIndex gl_VertexID
+precision mediump float;
+precision highp int;
+
+layout(binding = 0, std140) uniform XeSystemConstants {
+uint flags;
+uint vertex_index_load_address;
+uint vertex_index_endian;
+uint line_loop_closing_index;
+int vertex_base_index;
+uint vertex_index_reset;
+uint compute_memexport_vertex_count;
+highp vec4 user_clip_planes[6];
+uint vertex_index_min;
+uint vertex_index_max;
+highp vec3 ndc_scale;
+highp float point_vertex_diameter_min;
+highp vec3 ndc_offset;
+highp float point_vertex_diameter_max;
+highp vec2 point_constant_diameter;
+highp vec2 point_screen_diameter_to_ndc_radius;
+uint textures_resolution_scaled;
+uvec4 texture_swizzled_signs[2];
+uvec4 texture_swizzles[4];
+highp float alpha_test_reference;
+uint alpha_to_mask;
+uint edram_32bpp_tile_pitch_dwords_scaled;
+uint edram_depth_base_dwords_scaled;
+highp vec4 color_exp_bias;
+highp float edram_poly_offset_front_scale;
+highp float edram_poly_offset_back_scale;
+highp float edram_poly_offset_front_offset;
+highp float edram_poly_offset_back_offset;
+uvec2 edram_stencil_front;
+uvec2 edram_stencil_back;
+uvec4 edram_rt_base_dwords_scaled;
+uvec4 edram_rt_format_flags;
+uvec4 edram_rt_blend_factors_ops;
+uvec4 edram_rt_keep_mask[2];
+highp vec4 edram_rt_clamp[4];
+highp vec4 edram_blend_constant;
+} xe_uniform_system_constants;
+
+layout(binding = 3, std140) uniform XeBoolLoopConstants {
+    uvec4 bool_constants[2];
+    uvec4 loop_constants[8];
+} xe_uniform_bool_loop_constants;
+
+layout(binding = 4, std140) uniform XeFetchConstants {
+    uvec4 fetch_constants[48];
+} xe_uniform_fetch_constants;
+
+layout(binding = 0, std430) readonly buffer XeSharedMemory {
+    uint shared_memory[];
+} xe_shared_memory;
+
+void main()
+{
+    bool xe_var_predicate = false;
+    uvec4 xe_var_loop_count = uvec4(0u);
+    int xe_var_address_register = 0;
+    ivec4 xe_var_loop_address = ivec4(0);
+    highp float xe_var_previous_scalar = 0.0;
+    int xe_var_vfetch_address = 0;
+    highp float xe_var_tfetch_lod = 0.0;
+    highp vec3 xe_var_tfetch_gradients_h = vec3(0.0);
+    highp vec3 xe_var_tfetch_gradients_v = vec3(0.0);
+    int _83;
+    int _84 = 0;
+    SPIRV_CROSS_LOOP
+    for (;;)
+    {
+        SPIRV_CROSS_BRANCH
+        switch (_84)
+        {
+            case 0:
+            {
+                uvec4 _87 = xe_var_loop_count;
+                uint _90 = _87.x - 1u;
+                ivec4 _91 = xe_var_loop_address;
+                if (_90 != 0u)
+                {
+                    uvec4 _95 = _87;
+                    _95.x = _90;
+                    xe_var_loop_count = _95;
+                    ivec4 _105 = _91;
+                    _105.x = _91.x + bitfieldExtract(int(xe_uniform_bool_loop_constants.loop_constants[0].x), 16, 8);
+                    xe_var_loop_address = _105;
+                    _83 = 3845;
+                    _84 = _83;
+                    continue;
+                }
+                xe_var_loop_count = uvec4(_87.yzw, 0u);
+                xe_var_loop_address = ivec4(_91.yzw, 0);
+                uvec4 _115 = xe_var_loop_count;
+                uint _117 = _115.x - 1u;
+                ivec4 _118 = xe_var_loop_address;
+                if (_117 != 0u)
+                {
+                    uvec4 _122 = _115;
+                    _122.x = _117;
+                    xe_var_loop_count = _122;
+                    ivec4 _129 = _118;
+                    _129.x = _118.x + bitfieldExtract(int(xe_uniform_bool_loop_constants.loop_constants[1].y), 16, 8);
+                    xe_var_loop_address = _129;
+                    _83 = 1413;
+                    _84 = _83;
+                    continue;
+                }
+                xe_var_loop_count = uvec4(_115.yzw, 0u);
+                xe_var_loop_address = ivec4(_118.yzw, 0);
+                uvec4 _139 = xe_var_loop_count;
+                uint _141 = _139.x - 1u;
+                ivec4 _142 = xe_var_loop_address;
+                if (_141 != 0u)
+                {
+                    uvec4 _146 = _139;
+                    _146.x = _141;
+                    xe_var_loop_count = _146;
+                    ivec4 _153 = _142;
+                    _153.x = _142.x + bitfieldExtract(int(xe_uniform_bool_loop_constants.loop_constants[1].y), 16, 8);
+                    xe_var_loop_address = _153;
+                    _83 = 1413;
+                    _84 = _83;
+                    continue;
+                }
+                xe_var_loop_count = uvec4(_139.yzw, 0u);
+                xe_var_loop_address = ivec4(_142.yzw, 0);
+                SPIRV_CROSS_BRANCH
+                if (xe_var_predicate)
+                {
+                    _83 = 3658;
+                    _84 = _83;
+                    continue;
+                }
+                break;
+            }
+        }
+        break;
+    }
+}
+

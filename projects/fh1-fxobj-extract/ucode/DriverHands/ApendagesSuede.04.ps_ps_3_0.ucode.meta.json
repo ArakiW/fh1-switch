@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\DriverHands\\ApendagesSuede.fxobj",
+  "shader_name": "ApendagesSuede",
+  "entry_index": 4,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 22124,
+  "ucode_size_bytes": 2300,
+  "ucode_size_dwords": 575,
+  "ascii_metadata": [
+    {
+      "offset": 20615,
+      "text": "'d:\\shader_pdb\\54\\542ad076-cd42ecba.updb"
+    },
+    {
+      "offset": 20807,
+      "text": "hShadowMaskSamp"
+    },
+    {
+      "offset": 20840,
+      "text": "SuedeNMLSampler"
+    },
+    {
+      "offset": 20856,
+      "text": "UIColor_3756"
+    },
+    {
+      "offset": 20904,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 20952,
+      "text": "shDirectionalColour"
+    },
+    {
+      "offset": 20988,
+      "text": "shLightScalars"
+    },
+    {
+      "offset": 21036,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 22124,
+      "text": "D3DRS_DepthBias"
+    },
+    {
+      "offset": 22140,
+      "text": "D3DRS_SlopeScaleDepthBias"
+    },
+    {
+      "offset": 22166,
+      "text": "matWVP"
+    },
+    {
+      "offset": 22173,
+      "text": "matWV"
+    },
+    {
+      "offset": 22179,
+      "text": "matW"
+    },
+    {
+      "offset": 22184,
+      "text": "matWInvT"
+    },
+    {
+      "offset": 22193,
+      "text": "matVInv"
+    },
+    {
+      "offset": 22201,
+      "text": "matP"
+    },
+    {
+      "offset": 22206,
+      "text": "matV"
+    },
+    {
+      "offset": 22211,
+      "text": "matVP"
+    },
+    {
+      "offset": 22217,
+      "text": "trackLightmapWVPS"
+    },
+    {
+      "offset": 22235,
+      "text": "q_ModelToWorld"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 17464076611770874580,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

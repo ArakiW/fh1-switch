@@ -1,0 +1,45 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\DriverHands\\ApendagesSuede2.fxobj",
+  "shader_name": "ApendagesSuede2",
+  "entry_index": 1,
+  "type": "vs",
+  "profile": "vs_3_0",
+  "ucode_offset_in_src": 14847,
+  "ucode_size_bytes": 548,
+  "ucode_size_dwords": 137,
+  "ascii_metadata": [
+    {
+      "offset": 14148,
+      "text": "UVtile"
+    },
+    {
+      "offset": 14188,
+      "text": "matVInv"
+    },
+    {
+      "offset": 14276,
+      "text": "matVP"
+    },
+    {
+      "offset": 14282,
+      "text": "matW"
+    },
+    {
+      "offset": 14287,
+      "text": "vs_3_0"
+    },
+    {
+      "offset": 15407,
+      "text": "&c:\\Temp\\UPDB\\14\\14d3de16-d27b3228.updb"
+    },
+    {
+      "offset": 15519,
+      "text": "|BoneMatrices"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 12359058606779256979,
+  "xenos_shader_type": {
+    "name": "kVertex",
+    "value": 0
+  }
+}

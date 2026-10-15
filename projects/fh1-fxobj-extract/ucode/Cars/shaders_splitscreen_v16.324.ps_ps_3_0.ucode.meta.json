@@ -1,0 +1,73 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_splitscreen_v16.fxobj",
+  "shader_name": "shaders_splitscreen_v16",
+  "entry_index": 324,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 645085,
+  "ucode_size_bytes": 384,
+  "ucode_size_dwords": 96,
+  "ascii_metadata": [
+    {
+      "offset": 644524,
+      "text": "LightmapPower"
+    },
+    {
+      "offset": 644572,
+      "text": "StaticEnvSHLower"
+    },
+    {
+      "offset": 644608,
+      "text": "StaticEnvSHUpper"
+    },
+    {
+      "offset": 644644,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 644692,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 644720,
+      "text": "envStaticSampler"
+    },
+    {
+      "offset": 644756,
+      "text": "mirrorMiddleMaxX"
+    },
+    {
+      "offset": 644773,
+      "text": "mirrorMiddleMinX"
+    },
+    {
+      "offset": 644790,
+      "text": "mirrorSamplerDefault"
+    },
+    {
+      "offset": 644811,
+      "text": "mirrorUsesCubeMap"
+    },
+    {
+      "offset": 644848,
+      "text": "psFogColor"
+    },
+    {
+      "offset": 644876,
+      "text": "psLightMapColour"
+    },
+    {
+      "offset": 644893,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 645519,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\61\\610b93c6-4c76ab91.updb"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 4261800000155946194,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

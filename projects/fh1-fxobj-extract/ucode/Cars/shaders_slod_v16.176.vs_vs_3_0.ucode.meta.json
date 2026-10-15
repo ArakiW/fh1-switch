@@ -1,0 +1,73 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_slod_v16.fxobj",
+  "shader_name": "shaders_slod_v16",
+  "entry_index": 176,
+  "type": "vs",
+  "profile": "vs_3_0",
+  "ucode_offset_in_src": 287014,
+  "ucode_size_bytes": 536,
+  "ucode_size_dwords": 134,
+  "ascii_metadata": [
+    {
+      "offset": 286320,
+      "text": "GrilleScale"
+    },
+    {
+      "offset": 286364,
+      "text": "matWVP"
+    },
+    {
+      "offset": 286452,
+      "text": "pack_partPosition"
+    },
+    {
+      "offset": 286504,
+      "text": "q_ModelToWorld"
+    },
+    {
+      "offset": 286519,
+      "text": "shCompressionFactors"
+    },
+    {
+      "offset": 286540,
+      "text": "shDirectionalLightI"
+    },
+    {
+      "offset": 286560,
+      "text": "shHemisphericalLightB"
+    },
+    {
+      "offset": 286582,
+      "text": "shHemisphericalLightG"
+    },
+    {
+      "offset": 286604,
+      "text": "shHemisphericalLightR"
+    },
+    {
+      "offset": 286626,
+      "text": "uv1CompressionFactors"
+    },
+    {
+      "offset": 286648,
+      "text": "uv2CompressionFactors"
+    },
+    {
+      "offset": 286670,
+      "text": "vs_3_0"
+    },
+    {
+      "offset": 286974,
+      "text": "`(P."
+    },
+    {
+      "offset": 287599,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\bd\\bdbf1dbc-087a3f94.updb"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 9183921905771912281,
+  "xenos_shader_type": {
+    "name": "kVertex",
+    "value": 0
+  }
+}

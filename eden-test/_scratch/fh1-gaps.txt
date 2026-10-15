@@ -1,0 +1,901 @@
+@@@GAP1@@@
+// ===========================================================================
+// REIMPLEMENTED REGION -- was original source lines 130-224 (95 lines) of 1821
+// ===========================================================================
+// THIS IS NOT THE ORIGINAL TEXT, AND IT MUST NOT BE READ AS IF IT WERE.
+//
+// Those 95 lines were never read by any tool and exist nowhere on this
+// machine. The file was truncated to 0 bytes by an `edit` that failed with
+// ENOSPC on a full volume; part of its 1,821 lines survived as text and the
+// rest did not. Everything between the markers below and the next verbatim
+// range is NEW code, written to make this translation unit compile and behave
+// sanely. It is not a recovery and it is not equivalent to what was there.
+//
+// WHAT THIS REIMPLEMENTATION IS BASED ON
+// --------------------------------------
+//  1. The recovered lines, which fix the surrounding context exactly. They
+//     place this region after the three host-table externs and immediately
+//     before the comment that runs into the FH1_CALL_CENSUS block's definition
+//     of fh1_watch::Count.
+//  2. out/fh1-trace/main.o -- the COMPILED OBJECT of this very translation
+//     unit, still on disk (563,656 B, 2026-10-04 17:02). `nm` on it gives the
+//     exact set of symbols the original defined and referenced, and `strings`
+//     gives the exact literals. An object cannot give back a comment, an
+//     identifier or a line break, so this is an inventory, not the text. It is
+//     cited below wherever it decided a signature.
+//  3. The real SDK headers under .local/pinyon-shift/.local/rexglue/include,
+//     read directly rather than guessed.
+//
+// Every behaviour that had to be inferred rather than measured carries a
+// `// UNVERIFIED:` comment at the site where it is decided.
+// ===========================================================================
+
+// errno, for LoadAndUnpack's strerror(errno) on a failed open. The recovered
+// include block has <cstring> but not <cerrno>, and devkitA64's <cstring> is
+// not guaranteed to drag errno in.
+#include <cerrno>
+
+// ---------------------------------------------------------------------------
+// Instrument switches.
+//
+// The checker and the real build pass these on the command line. The defaults
+// exist so a bare compile of this file still produces a working NRO instead of
+// an #if with an undefined identifier in it.
+// ---------------------------------------------------------------------------
+#ifndef FH1_HOSTPTR_SCAN
+#define FH1_HOSTPTR_SCAN 0
+#endif
+#ifndef FH1_HANDLE_CENSUS
+#define FH1_HANDLE_CENSUS 0
+#endif
+#ifndef FH1_GUEST_GAP
+#define FH1_GUEST_GAP 0
+#endif
+#ifndef FH1_WAITER_SEARCH
+#define FH1_WAITER_SEARCH 0
+#endif
+
+// ---------------------------------------------------------------------------
+// The instruments that live in sibling translation units.
+//
+// These are NOT defined here. `nm -u` on out/fh1-trace/main.o lists every one
+// of them as an undefined reference with exactly these signatures, and the
+// 2026-10-04 17:0x build that produced out/fh1-trace/fh1-switch.elf also left
+// their objects on disk next to main.o:
+//
+//   out/fh1-trace/hostptr_scan.o   <- projects/nro-slimming/src/fh1_hostptr_scan.cpp
+//   out/fh1-trace/handle_census.o  <- projects/nro-slimming/src/fh1_handle_census.cpp
+//   out/fh1-trace/guest_gap.o      <- projects/nro-slimming/src/fh1_guest_gap_probe.cpp
+//   out/fh1-trace/waiter_search.o  <- projects/nro-slimming/src/fh1_waiter_search.cpp
+//
+// That is measured, not assumed, and it is why this file only DECLARES them:
+// defining them here as well would be a duplicate symbol at link time.
+// ---------------------------------------------------------------------------
+namespace fh1_hostptr_scan {
+void init();
+void tick(rex::memory::Memory* mem, const char* why);
+}  // namespace fh1_hostptr_scan
+
+namespace fh1_handle_census {
+void tick(rex::system::KernelState* ks, const char* why);
+}  // namespace fh1_handle_census
+
+namespace fh1_guest_gap {
+void tick(rex::memory::Memory* mem, const char* why);
+}  // namespace fh1_guest_gap
+
+// Free functions, not in a namespace: the mangled names in main.o's undefined
+// list are _Z32fh1_waiter_search_job_queue_tickPN3rex6memory6MemoryE and
+// friends, with no namespace component.
+void fh1_waiter_search_tick(rex::memory::Memory* mem, std::uint32_t handle, std::uint32_t owner);
+void fh1_waiter_search_job_queue_tick(rex::memory::Memory* mem);
+void fh1_handle_table_dump(rex::memory::Memory* mem);
+void fh1_worker_vtable_dump(rex::memory::Memory* mem, std::uint32_t guest_obj,
+                            std::uint32_t owner, const char* name);
+
+// ---------------------------------------------------------------------------
+// The three symbols the linker needs when the census is OFF.
+//
+// The 233 recompiled guest TUs and kHostTable.cpp are compiled with
+// -DFH1_CALL_CENSUS=1, so pinyon_shift_pch.h expands FH1_PC_SAMPLE and
+// FH1_WALK_PROBE into real calls and REX_CALL_INDIRECT_FUNC into a call to
+// fh1_watch::Count. Linking those objects with no definition fails with 83,327
+// undefined references -- measured, not assumed.
+//
+// This file is compiled WITHOUT that flag in the default build, so the PCH
+// declares none of the three and the FH1_CALL_CENSUS block further down
+// defines none of them. With no other TU providing them, the default build
+// would fail to link for exactly the same reason. These are the definitions
+// that stop it, and they record nothing: a census-off build has nowhere to
+// report to, and one that pretended otherwise would be publishing zeroes as
+// if they were measurements.
+//
+// noinline is kept for the same reason it is on the census definition: staying
+// one real symbol in the linked ELF is what lets `nm` prove which build of the
+// guest the NRO contains.
+//
+// UNVERIFIED: none of this is the original text. The original defined these
+// three only inside `#if FH1_CALL_CENSUS`, because it was only ever compiled
+// with the census on. The signatures below are not guesses -- they are the ones
+// pinyon_shift_pch.h:80-82 declares -- but their existence in a census-off
+// build is a decision made HERE, to keep the default path linkable.
+// ---------------------------------------------------------------------------
+#if !FH1_CALL_CENSUS
+void fh1_pc_sample(const char* fn, std::uint8_t* base) {
+  (void)fn;
+  (void)base;
+}
+
+void fh1_walk_probe(std::uint32_t count, std::uint32_t begin, std::uint32_t end,
+                    std::uint32_t owner_a, std::uint32_t owner_b, std::uint8_t* base) {
+  (void)count;
+  (void)begin;
+  (void)end;
+  (void)owner_a;
+  (void)owner_b;
+  (void)base;
+}
+
+namespace fh1_watch {
+[[gnu::noinline]] void Count(std::uint32_t target) { (void)target; }
+}  // namespace fh1_watch
+#endif  // !FH1_CALL_CENSUS
+
+// ---------------------------------------------------------------------------
+// The census hook below.
+//
+// pinyon_shift_pch.h declares Count(std::uint32_t) inside namespace fh1_watch
+// and this file supplies the one definition of it, so the definition has to be
+// written QUALIFIED -- `void fh1_watch::Count(...)` -- to name that same
+// function. Written bare at file scope it would be a completely different
+// entity, and the PCH's declaration would then have no definition anywhere. The
+// catch, and the reason the qualifier is not optional:
+@@@GAP2@@@
+// ===========================================================================
+// REIMPLEMENTED REGION -- was original source lines 560-619 (60 lines) of 1821
+// ===========================================================================
+// NOT THE ORIGINAL TEXT. The 60 original lines here were never read by any
+// tool and are unrecoverable; everything below is new code.
+//
+// Based on: the recovered lines on both sides of this region, which leave the
+// ring's comment cut mid-sentence on the way in ("...The ring is what answers
+// 'what did") and resume it on the way out ("// unreachable in practice: ...");
+// include/rex/hook.h:117, where REX_TRACE_IMPORT_REACH(subroutine) expands to
+// `fh1_import_note(#subroutine)`; and `nm -S` on out/fh1-trace/main.o, which
+// reports fh1_import_note as a GLOBAL 'T' symbol -- so it must have file scope,
+// not internal linkage -- and pins the two table sizes exactly: g_import_ring
+// is 0x800 bytes of .bss and g_import_names / g_import_counts are 0x1000 /
+// 0x800, i.e. 256 ring slots, 512 distinct names, 512 uint32 counters.
+//
+// The one structural decision here that is mine rather than the original's:
+// the anonymous namespace is closed, fh1_import_note is defined at file scope,
+// and the anonymous namespace is reopened. It has to be, because the SDK's
+// kernel TUs call fh1_import_note by name and those TUs live in an archive --
+// an internal-linkage symbol in this file would be unreachable from them.
+//
+// The first line of the recovered range that follows, "// unreachable in
+// practice: ...", is original text. The fragment's own range header declares
+// 225-559, and the line after it is source 560, which its manifest lists as
+// MISSING. The recovery tool emitted it anyway; it is carried here rather than
+// retyped, and the splicer records the discrepancy instead of hiding it.
+// ===========================================================================
+  // the guest was doing before it died, and the only record of that survives.
+//
+//  Two tables, deliberately not one. The ring answers "what is it doing right
+//  now" and is bounded, so keeping it whole costs 2 KB. The per-name table
+//  answers "what does this build call at all" and is capped, because a name
+//  table that grows without bound on a 76k-symbol guest is a leak, not a
+//  diagnostic. The cap is visible in the report rather than silent: the
+//  IMPORT-TOTALS header line carries a (CAPPED) marker when it bites.
+//
+// Both sizes are measured, not chosen. nm -S on out/fh1-trace/main.o reports
+// g_import_ring as 0x800 bytes of .bss and g_import_names / g_import_counts as
+// 0x1000 / 0x800, which is 256 ring slots, 512 name slots and 512 uint32
+// counters -- and kImportRing / kImportMaxNames have to be exactly those
+// numbers for the recovered dump_import_totals() arithmetic to come out right.
+constexpr int kImportRing = 256;
+constexpr int kImportMaxNames = 512;
+
+int g_import_fd = -1;
+int g_import_total = 0;
+int g_import_head = 0;
+const char* g_import_ring[kImportRing] = {};
+int g_import_name_count = 0;
+const char* g_import_names[kImportMaxNames] = {};
+std::uint32_t g_import_counts[kImportMaxNames] = {};
+int g_import_totals_seq = 0;
+
+}  // namespace
+
+// The single landing point for every guest->host import.
+//
+// include/rex/hook.h:117 expands REX_TRACE_IMPORT_REACH(subroutine) to
+// `fh1_import_note(#subroutine)`, so the argument is a stringified __imp__XxxYyy
+// token: a compile-time constant with static storage duration, which outlives
+// every use of the pointer stored below. And `nm` on the original object
+// reports fh1_import_note as a GLOBAL 'T' symbol, so it has file scope -- which
+// is why the anonymous namespace is closed above and reopened below. The kernel
+// TUs that call it live in an archive and cannot see an internal-linkage symbol
+// from this file.
+//
+// This runs on the dispatch path, on threads that may be anywhere, so it does
+// no allocation and takes no lock. Plain non-atomic updates are the deliberate
+// trade: a torn head counter costs one ring slot, and a mutex here would be a
+// contention point on the hottest path in the emulator.
+//
+// UNVERIFIED: the original's exact bookkeeping order. The two tables and their
+// sizes are measured; whether a call updates the ring before the totals is not,
+// and nothing observable downstream depends on it.
+void fh1_import_note(const char* name) {
+  if (name == nullptr) {
+    return;
+  }
+  g_import_ring[g_import_head % kImportRing] = name;
+  g_import_head = (g_import_head + 1) % kImportRing;
+  ++g_import_total;
+
+  for (int i = 0; i < g_import_name_count; ++i) {
+    if (g_import_names[i] == name) {
+      ++g_import_counts[i];
+      return;
+    }
+  }
+  if (g_import_name_count < kImportMaxNames) {
+    g_import_names[g_import_name_count] = name;
+    g_import_counts[g_import_name_count] = 1;
+    ++g_import_name_count;
+  }
+  // Past the cap the name stays in the ring and is dropped from the totals
+  // table. Dropping is the point: the alternative is unbounded growth.
+}
+
+namespace {
+
+// ---------------------------------------------------------------------------
+// Whole-run import totals.
+//
+// Dumping this from a signal handler is
+@@@GAP3@@@
+// ===========================================================================
+// REIMPLEMENTED REGION -- was original source lines 740-754 (15 lines) of 1821
+// ===========================================================================
+// NOT THE ORIGINAL TEXT. These 15 lines were never read by any tool and are
+// unrecoverable; the code below is new.
+//
+// Based on: the two recovered halves of dump_guest_stack() (its loop head
+// above, its closing brace below), the comment immediately above that loop --
+// "a return address into recompiled code is always in the main image's code
+// range, so anything outside it is skipped" -- REX_CODE_BASE / REX_CODE_SIZE
+// from pinyon_shift_pch.h, and the exact literal "[%08X]=%08X" recovered from
+// out/fh1-trace/main.o. The recovered call site passes depth=10, which is what
+// fixes the scan width.
+// ===========================================================================
+        rex::memory::load_and_swap<std::uint32_t>(mem->TranslateVirtual(addr));
+    // A return address into recompiled guest code is inside the main image's
+    // code range. Everything else in the frame -- a saved CR, the TOC pointer,
+    // the caller's own data -- is outside it and is skipped silently.
+    //
+    // The range is the main title's, not the caller's module's: a facade thread
+    // has its return addresses at 0x88xxxxxx / 0x89xxxxxx and this filter drops
+    // them. That is a known limitation of the filter, not a bug found in it.
+    //
+    // UNVERIFIED: whether the original stopped at the first hit or kept
+    // scanning until it had `depth` of them. The recovered loop guard is
+    // `printed < depth`, which only means something if it kept going, so it
+    // keeps going.
+    if (v < REX_CODE_BASE || v >= REX_CODE_BASE + REX_CODE_SIZE) {
+      continue;
+    }
+    n = std::snprintf(line, sizeof(line), "  [%08X]=%08X\n", addr, v);
+    if (n > 0) {
+      ssize_t ignored = write(fd, line, static_cast<std::size_t>(n));
+      (void)ignored;
+    }
+    ++printed;
+@@@GAP4@@@
+// ===========================================================================
+// REIMPLEMENTED REGION -- was original source lines 990-1435 (446 lines) of 1821
+// ===========================================================================
+// NOT THE ORIGINAL TEXT, AND NOT A RECOVERY. Those 446 lines were never read
+// by any tool and exist nowhere; everything below is new code.
+//
+// This is the largest gap and it carries the file's real work: the blob reader,
+// the crash handlers and the facade loader. It is based on:
+//
+//  1. The recovered lines, which pin the entry condition exactly. The last
+//     recovered line before this region reads "Read and unpack the
+//     externalized dispatch table. On any failure prints a single
+//     self-explaining line and returns false; on success returns true and",
+//     and the recovered call site in main() is
+//     `LoadAndUnpack(blob_path, fh1_extdata::kHostTable,
+//                     fh1_extdata::kHostTableSize, tbl)`.
+//  2. out/fh1-trace/main.o. It is the strongest single input here, and it is
+//     worth being exact about what it did and did not give:
+//       - the MANGLED NAME of the reader, which is its signature:
+//         _ZN12_GLOBAL__N_1L13LoadAndUnpackEPKcPKPFvR10PPCContextPhEm
+//           RSt6vectorI14PPCFuncMappingSaISA_EE
+//         i.e. bool LoadAndUnpack(const char*, PPCFunc* const*, unsigned long,
+//                                 std::vector<PPCFuncMapping>&) at internal
+//         linkage.
+//       - the EXACT text of all 691 bytes of its error strings
+//         (.rodata...LoadAndUnpack...str1.8), reproduced below.
+//       - the same for LoadFacade (136 B), RegisterTable (122 B),
+//         fh1_crash_note (7 B), fh1_crash_note2 (14 B), fh1_crash_handler
+//         (11 B) and fh1_terminate_handler (118 B).
+//       - the symbol set: fh1_crash_note, fh1_crash_note2, fh1_crash_handler,
+//         fh1_terminate_handler and fh1_atexit_marker are all GLOBAL 'T', so
+//         all five sit at file scope and not in the anonymous namespace the
+//         recovered lines open above. The namespace is therefore closed and
+//         reopened around them, further down.
+//       - the facade layout. The strings "xmedia",
+//         "ppc_func_mappings_xmedia.bin", "xmediafacade_default.xex" and the
+//         speech equivalents are all in the object, and the four image numbers
+//         come from each facade's own pinyon_shift_pch.h:
+//         0x88000000/0x2B0000/0x88050000/0x1F873C and
+//         0x89000000/0x240000/0x890A0000/0x166C40.
+//  3. The blob's real layout: BlobHeader and CompactEntry above, plus
+//     projects/nro-slimming/tools/gen_ppc_data.cpp, which is what writes it.
+//
+// UNVERIFIED items are marked at their sites. The ORDER of the checks is
+// solid even though the statements are not the original's: GCC emits a
+// function's literals in the order it compiles its statements, so the order of
+// those 691 bytes in the object is the order of the checks.
+// ===========================================================================
+// A formatted say(). say() itself is single-argument by design -- it is the one
+// call that puts a line on stdout, on the (disabled) console and in the trace
+// file at the same time -- so a line with values in it is assembled first and
+// handed over whole.
+//
+// UNVERIFIED: the original's spelling. `nm -S` puts say(char const*) at 0x40 = 64
+// bytes of code, which is a puts-and-newline and leaves no room for a printf
+// wrapper, and tracef() already covers the trace-file half. So the original
+// either formatted inline at each call site or had a helper this small that the
+// symbol filter dropped. Either way the observable behaviour -- one formatted
+// line on all three sinks -- is the same.
+void sayf(char* buf, std::size_t cap, const char* fmt, ...)
+    __attribute__((format(printf, 3, 4)));
+void sayf(char* buf, std::size_t cap, const char* fmt, ...) {
+  va_list ap;
+  va_start(ap, fmt);
+  std::vsnprintf(buf, cap, fmt, ap);
+  va_end(ap);
+  say(buf);
+}
+
+  // fills `out`. `out` is left empty on every failure path, so a caller that
+  // ignores the return value gets an empty table rather than a half-built one.
+bool LoadAndUnpack(const char* path, ::PPCFunc* const* host_table,
+                   std::size_t host_table_size, std::vector<PPCFuncMapping>& out) {
+  out.clear();
+
+  char errbuf[256];
+  std::FILE* f = std::fopen(path, "rb");
+  if (f == nullptr) {
+    // Two lines, not one. The second goes to stdout as well, because a missing
+    // blob on the SD card is the commonest way this NRO fails and the person
+    // reading the log should not have to guess which file was meant.
+    tracef("fh1-extdata: open(%s) failed: %s", path, std::strerror(errno));
+    sayf(errbuf, sizeof(errbuf), "ERR open(%s) failed: %s", path, std::strerror(errno));
+    return false;
+  }
+
+  std::fseek(f, 0, SEEK_END);
+  const long file_size = std::ftell(f);
+  std::rewind(f);
+
+  const long header_bytes = static_cast<long>(sizeof(BlobHeader));
+  const long entry_bytes = static_cast<long>(sizeof(CompactEntry));
+
+  // "entry count + 1 = file size" in the file's own header comment means one
+  // record per entry and a whole number of records, so the smallest legal file
+  // is a bare header. Anything shorter is truncated, not merely empty.
+  if (file_size < header_bytes) {
+    std::fclose(f);
+    tracef("fh1-extdata: %s is too small (%ld B)", path, file_size);
+    return false;
+  }
+
+  BlobHeader hdr{};
+  if (std::fread(&hdr, 1, sizeof(hdr), f) != sizeof(hdr)) {
+    std::fclose(f);
+    tracef("fh1-extdata: %s header read failed", path);
+    return false;
+  }
+  if (hdr.magic != kMagic) {
+    std::fclose(f);
+    tracef("fh1-extdata: %s bad magic 0x%08X (want 0x%08X)", path, hdr.magic, kMagic);
+    say("ERR %s bad magic 0x%08X (want 0x%08X)");
+    return false;
+  }
+  if (hdr.version != kVersion) {
+    std::fclose(f);
+    tracef("fh1-extdata: %s unsupported version %u (want %u)", path, hdr.version, kVersion);
+    return false;
+  }
+  if (hdr.reserved != 0u) {
+    // Not fatal, and deliberately so. A future writer may use the field, and
+    // refusing to boot over a value we do not understand would make this
+    // reader the thing that breaks.
+    tracef("fh1-extdata: %s reserved field is %u (must be 0)", path, hdr.reserved);
+  }
+
+  const long expected = header_bytes + static_cast<long>(hdr.entry_count) * entry_bytes;
+  if (file_size != expected) {
+    std::fclose(f);
+    tracef("fh1-extdata: %s size mismatch: file=%ld B, header+payload=%ld B", path, file_size,
+           expected);
+    return false;
+  }
+
+  out.resize(hdr.entry_count);
+
+  std::size_t rejected = 0;
+  std::size_t nulls = 0;
+  std::size_t first_null_guest = 0;
+  std::size_t outside_range = 0;
+
+  for (std::uint32_t i = 0; i < hdr.entry_count; ++i) {
+    CompactEntry e{};
+    if (std::fread(&e, 1, sizeof(e), f) != sizeof(e)) {
+      std::fclose(f);
+      out.clear();
+      trace("fh1-extdata: payload short read");
+      return false;
+    }
+    if (static_cast<std::size_t>(e.ordinal) >= host_table_size) {
+      // The only genuinely unrecoverable case: the blob names a host slot this
+      // build does not have. Failing here would take the emulator down with
+      // it, so the entry is dropped, counted, and the count is reported.
+      tracef("fh1-extdata: entry[%u] ordinal=%u out of range (max=%zu)", i, e.ordinal,
+             host_table_size == 0 ? std::size_t{0} : host_table_size - 1);
+      ++rejected;
+      out[i].guest = 0;
+      out[i].host = nullptr;
+      continue;
+    }
+    ::PPCFunc* h = host_table[e.ordinal];
+    if (h == nullptr) {
+      // In range but unimplemented. A trap that returns beats a call through a
+      // null pointer, which the emulator turns into a host backtrace with none
+      // of our lines in it.
+      if (nulls == 0) {
+        first_null_guest = e.guest;
+      }
+      ++nulls;
+      h = &fh1_null_host_trap;
+    }
+    out[i].guest = e.guest;
+    out[i].host = h;
+    if (e.guest < REX_CODE_BASE || e.guest >= REX_CODE_BASE + REX_CODE_SIZE) {
+      ++outside_range;
+    }
+  }
+  std::fclose(f);
+
+  if (nulls != 0) {
+    tracef("fh1-extdata: %zu of %u entries had a null host pointer (first guest addr %zu)"
+           " -- substituted a trap",
+           nulls, hdr.entry_count, first_null_guest);
+  }
+  if (rejected != 0) {
+    // A rejected entry and an unimplemented one are indistinguishable at
+    // dispatch time -- both are a null host pointer -- so the summary has to be
+    // its own line or a reader cannot tell the two failures apart.
+    tracef("dispatch table: %zu/%u null host pointers, first guest %zu", nulls + rejected,
+           hdr.entry_count, first_null_guest);
+  }
+  // Advisory only, never fatal. UNVERIFIED: this test uses the MAIN title's
+  // REX_CODE_BASE / REX_CODE_SIZE, because LoadAndUnpack's measured signature
+  // carries no code-range parameter. For the two facades -- whose code lives at
+  // 0x88xxxxxx and 0x89xxxxxx -- it therefore counts every entry, and this line
+  // is expected to over-report when a facade is loaded through it. The real
+  // per-facade range check is RegisterTable's, which rejects through SetFunction
+  // and says so in a line of its own.
+  if (outside_range != 0) {
+    tracef("fh1-extdata: %s has %zu entries outside its own code range", path, outside_range);
+  }
+  return true;
+}
+
+// ---------------------------------------------------------------------------
+// Facades.
+//
+// The title links three XEXs: the main one plus xmediafacade_default.xex and
+// speechfacade_default.xex. Each facade has its own PPCFuncMapping[] on the SD
+// card and its own generated kHostTable in its own namespace, because two
+// generated pinyon_shift_pch.h files cannot coexist in one translation unit.
+//
+// Publishing a facade is two steps and they are separate on purpose.
+//   LoadFacade() reads the facade's compact blob into a table that
+//     SetExecutableModule can be handed;
+//   RegisterXMedia / RegisterSpeech hand FunctionDispatcher a RegisterFn, which
+//     is where the guest's own LoadUserModule call lands.
+// Doing only the first builds a table nothing can reach; doing only the second
+// registers a module with no functions in it.
+//
+// UNVERIFIED: the field layout of FacadeModule. `nm -S` reports both g_xmedia
+// and g_speech as 0x70 = 112 bytes in the original object, and the layout below
+// is inferred from the three string literals it holds for each facade plus the
+// fact that PPCImageInfo has to be embedded by address for
+// StaticModuleRegistry. Nothing outside this file can see FacadeModule, so the
+// size is not a contract and a different layout would be harmless.
+// ---------------------------------------------------------------------------
+struct FacadeModule {
+  const char* name;       // "xmedia"
+  const char* blob_name;  // "ppc_func_mappings_xmedia.bin"
+  const char* xex_name;   // "xmediafacade_default.xex"
+  std::vector<PPCFuncMapping> mappings;
+  rex::PPCImageInfo image;
+};
+
+FacadeModule g_xmedia{"xmedia", "ppc_func_mappings_xmedia.bin",
+                      "xmediafacade_default.xex", {}, {}};
+FacadeModule g_speech{"speech", "ppc_func_mappings_speech.bin",
+                      "speechfacade_default.xex", {}, {}};
+
+// One blob, one path, one line of report. The original is 0x130 = 304 bytes of
+// code, which is about what a path build plus a call plus a tracef costs -- so
+// it almost certainly delegated the read to LoadAndUnpack rather than
+// duplicating the validation.
+//
+// UNVERIFIED: that delegation, and that a failed facade load returns without
+// setting any status the caller can read. main() re-derives the status from
+// whether the mapping vector came back empty, which is why a facade whose blob
+// is present but holds zero entries reports FAILED rather than ok.
+void LoadFacade(FacadeModule& m, const char* root, ::PPCFunc* const* host_table,
+                std::size_t host_table_size) {
+  char blob[256];
+  char errbuf[256];
+  std::snprintf(blob, sizeof(blob), "%s/%s", root, m.blob_name);
+  m.mappings.clear();
+  if (!LoadAndUnpack(blob, host_table, host_table_size, m.mappings)) {
+    sayf(errbuf, sizeof(errbuf), "ERR open(%s) failed: %s", blob);
+    return;
+  }
+  m.image.func_mappings = m.mappings.data();
+  tracef("facade %s: %zu mappings loaded, image %08X-%08X, code %08X-%08X", m.name,
+         m.mappings.size(), m.image.image_base,
+         m.image.image_base + m.image.image_size, m.image.code_base,
+         m.image.code_base + m.image.code_size);
+}
+
+// Shared body of the two per-facade RegisterFns. It is a separate function only
+// because both facades need the same dozen lines; the two thunks below exist to
+// give StaticModuleRegistry a distinct function pointer per module, which it
+// requires -- one shared pointer would register both facades under whichever id
+// was published last.
+void RegisterTable(const FacadeModule& m, rex::runtime::IModuleRegistrar* registrar) {
+  if (registrar == nullptr) {
+    return;
+  }
+  std::size_t registered = 0;
+  std::size_t rejected = 0;
+  for (const PPCFuncMapping& e : m.mappings) {
+    if (e.host == nullptr || e.guest == 0) {
+      continue;
+    }
+    // SetFunction returns false for an address outside every registered
+    // function-table range, so the dispatcher is doing the range check for us.
+    // Counting the refusals is the point: a facade whose table loaded but whose
+    // range is wrong is otherwise indistinguishable from one that loaded.
+    if (registrar->SetFunction(static_cast<std::uint32_t>(e.guest), e.host)) {
+      ++registered;
+    } else {
+      ++rejected;
+    }
+  }
+  tracef("facade %s: %zu functions registered, %zu rejected", m.name, registered, rejected);
+  if (rejected != 0) {
+    tracef("ERR facade %s rejected %zu -- guest range vs table range mismatch", m.name,
+           rejected);
+  }
+}
+
+void RegisterXMedia(rex::runtime::IModuleRegistrar* r) { RegisterTable(g_xmedia, r); }
+void RegisterSpeech(rex::runtime::IModuleRegistrar* r) { RegisterTable(g_speech, r); }
+
+}  // namespace
+
+// ---------------------------------------------------------------------------
+// Crash capture.
+//
+// All three handlers are write(2)-only, and the two note helpers with them.
+// stdio would take a lock that a thread holding it at the moment of the fault
+// will never release, and malloc would do the same; a signal handler that
+// deadlocks turns a useful crash log into silence. That is why the buffers here
+// are fixed-size and why what() is called only on the terminate path, which is
+// not a signal handler.
+//
+// The anonymous namespace is closed above and reopened at the very bottom
+// because `nm` on the original object reports all five of these as GLOBAL 'T'.
+// fh1_crash_handler and fh1_terminate_handler are additionally C-linkage, so
+// std::set_terminate and signal() can name them without a cast.
+// ---------------------------------------------------------------------------
+
+// A one-word state marker. Deliberately not a format string and deliberately
+// tiny: this is the first thing written on a fault, so if the process dies one
+// instruction later this line is all that exists.
+extern "C" void fh1_crash_note(const char* what) {
+  if (g_crash_fd < 0 || what == nullptr) {
+    return;
+  }
+  ssize_t ignored = write(g_crash_fd, what, std::strlen(what));
+  (void)ignored;
+}
+
+// The second marker, for the case where the first handler recorded that it ran
+// but not far enough to record why.
+extern "C" void fh1_crash_note2(const char* what) {
+  if (g_crash_fd < 0 || what == nullptr) {
+    return;
+  }
+  ssize_t ignored = write(g_crash_fd, what, std::strlen(what));
+  (void)ignored;
+}
+
+extern "C" void fh1_crash_handler(int sig) {
+  char line[64];
+  const int n = std::snprintf(line, sizeof(line), "SIGNAL %d\n", sig);
+  if (n > 0 && g_crash_fd >= 0) {
+    ssize_t ignored = write(g_crash_fd, line, static_cast<std::size_t>(n));
+    (void)ignored;
+  }
+  // Re-raise with the default disposition so the exit status still says what
+  // happened. Without this the process leaves through our own return and the
+  // emulator reports a clean exit, which is exactly the failure mode that made
+  // the console death look like an external kill in the first place.
+  signal(sig, SIG_DFL);
+  raise(sig);
+}
+
+extern "C" void fh1_terminate_handler() {
+  // Runs for an uncaught exception, so current_exception() is the only safe
+  // source of what went wrong. It is not a signal handler, so the try/catch and
+  // the rethrow are legal here even though they would not be in fh1_crash_handler.
+  const char* what = "unknown";
+  try {
+    if (std::current_exception()) {
+      std::rethrow_exception(std::current_exception());
+    }
+  } catch (const std::exception& e) {
+    what = e.what();
+  } catch (...) {
+    what = "non-std exception";
+  }
+  char line[256];
+  const int n = std::snprintf(line, sizeof(line), "TERMINATE exception: %s\n", what);
+  if (n > 0 && g_crash_fd >= 0) {
+    ssize_t ignored = write(g_crash_fd, line, static_cast<std::size_t>(n));
+    (void)ignored;
+  }
+  std::_Exit(1);
+}
+
+// UNVERIFIED: the literal. fh1_atexit_marker owns 24 bytes of .rodata
+// (.rodata.fh1_atexit_marker.str1.8 is 0x18) which is 23 characters plus a NUL,
+// and "fh1: atexit, clean exit" is 23 characters. The length matches; the text
+// is a guess and nothing parses it.
+//
+// This runs on atexit only, which on Windows under TerminateProcess does not
+// run at all -- the acceptance harness kills the emulator with taskkill, so
+// across a 420-second run this produced zero lines. It is kept because it costs
+// nothing and because the day the harness stops using taskkill it is the
+// difference between a clean-exit record and no record at all.
+void fh1_atexit_marker() {
+  if (g_crash_fd < 0) {
+    return;
+  }
+  ssize_t ignored = write(g_crash_fd, "fh1: atexit, clean exit\n", 23);
+  (void)ignored;
+}
+
+namespace {
+
+// ===========================================================================
+// END REIMPLEMENTED REGION 990-1435. The verbatim range 1436-1495 follows:
+// fh1_install_crash_handler(), the close of the anonymous namespace, and the
+// head of main() up to the failure branch's heartbeat loop.
+// ===========================================================================
+@@@GAP5@@@
+// ===========================================================================
+// REIMPLEMENTED REGION -- was original source lines 1496-1699 (204 lines) of
+// 1821. This one is the body of main() before the heartbeat loop.
+// ===========================================================================
+// NOT THE ORIGINAL TEXT, AND NOT EQUIVALENT TO IT. Those 204 lines were never
+// read by any tool and are unrecoverable; everything below is new code.
+//
+// Based on, in decreasing order of how much each constrains the result:
+//
+//  1. The file's own recovered header comment, lines 18-31, which states the
+//     four steps this file performs. That is the specification, and it is
+//     recovered text rather than inference.
+//  2. out/fh1-trace/main.o. Its .rodata.main.str1.8 holds 2,749 bytes of string
+//     literals belonging to main() alone, and they are recovered verbatim in
+//     emission order. GCC emits a function's literals in the order it compiles
+//     its statements, so the ORDER of those 2,749 bytes is the boot script's
+//     order, statement for statement. Every mark(), say() and tracef() below
+//     uses a literal from that list, in that order. That is why this region is
+//     much less of a guess than the other four: the script is pinned, and only
+//     the C++ wrapped around each step is mine.
+//  3. The recovered lines on both sides: the failure branch's while loop above,
+//     and the LoadXexImage / LaunchModule / heartbeat block below, which
+//     requires `runtime` to be in scope, already Set up, and to have a
+//     non-null kernel_state() on the path that reaches it.
+//  4. The real SDK signatures, read from include/rex/runtime.h,
+//     include/rex/image_info.h, include/rex/system/gpu_plugin.h,
+//     include/rex/system/static_module_registry.h and include/rex/kernel/init.h.
+//
+// main() is 0x1340 = 4,928 bytes of code in the original object: a large
+// function, consistent with the step list above.
+//
+// Every inferred behaviour carries a `// UNVERIFIED:` comment at its site.
+// ===========================================================================
+    say("applet asked us to exit (failure branch)");
+    consoleExit(nullptr);
+    return 0;
+  }
+
+  // Buffers for the formatted lines below. They are declared here, on the
+  // success path, rather than once at the top of main, so the failure branch
+  // that returns above cannot reach one and neither path can read a buffer the
+  // other filled.
+  char msg[256];
+  mark("dispatch table loaded");
+  {
+    const std::size_t host_n = fh1_extdata::kHostTableSize;
+    tracef("loaded %zu func mappings (host_table=%zu)", tbl.size(), host_n);
+    sayf(msg, sizeof(msg), "fh1-switch: loaded %zu func mappings (host_table=%zu)", tbl.size(), host_n);
+  }
+
+  // --- the two facades ---------------------------------------------------
+  // Same reader, same code path, different blob and different host table. A
+  // facade that fails to load is reported and skipped: the main title is still
+  // worth running without it, and if the guest really does ask for a missing
+  // one, LoadUserModule produces a named error rather than a silent no-op.
+  mark("opening facade dispatch tables");
+  LoadFacade(g_xmedia, root, fh1_extdata_xmedia::kHostTable,
+             fh1_extdata_xmedia::kHostTableSize);
+  LoadFacade(g_speech, root, fh1_extdata_speech::kHostTable,
+             fh1_extdata_speech::kHostTableSize);
+  {
+    // UNVERIFIED: the pass/fail word. The recovered literal is
+    // "facades xmedia=%s speech=%s" and the object's .bss holds no per-facade
+    // status variable, so the status has to be derived here. "ok" and "FAILED"
+    // are used because "FAILED" is a literal the object does contain.
+    const char* xs = g_xmedia.mappings.empty() ? "FAILED" : "ok";
+    const char* ss = g_speech.mappings.empty() ? "FAILED" : "ok";
+    tracef("facades xmedia=%s speech=%s", xs, ss);
+    sayf(msg, sizeof(msg), "fh1-switch: facades xmedia=%s speech=%s", xs, ss);
+  }
+  // Published only now, after the tables are loaded, so a guest that asks for a
+  // facade during SetExecutableModule cannot find a registry entry whose
+  // func_mappings pointer is still null.
+  rex::system::StaticModuleRegistry::Register("xmediafacade_default.xex", &RegisterXMedia,
+                                              &g_xmedia.image);
+  rex::system::StaticModuleRegistry::Register("speechfacade_default.xex", &RegisterSpeech,
+                                              &g_speech.image);
+  mark("facade tables ready");
+
+  // --- the graphics backend ----------------------------------------------
+  // The deko3d backend is linked in, so there is no plugin to find and no path
+  // to search. What there IS is an ABI handshake: a backend built against a
+  // different GpuCreateInfo or IGraphicsSystem would hand back a pointer we
+  // would then call through, and refusing to create turns that into a readable
+  // message instead of a fault on the first draw call.
+  mark("creating deko3d backend");
+  std::unique_ptr<rex::system::IGraphicsSystem> graphics;
+  {
+    const char* backend_name = rex_gpu_backend_name();
+    const std::uint32_t have = rex_gpu_abi_version();
+    const std::uint32_t want = rex::system::kGpuPluginAbiVersion;
+    if (backend_name != nullptr) {
+      tracef("gpu backend='%s' abi=%u (SDK wants %u)", backend_name, have, want);
+      sayf(msg, sizeof(msg), "fh1-switch: gpu backend='%s' abi=%u (SDK wants %u)", backend_name, have, want);
+    }
+    if (have != want) {
+      say("fh1-switch: gpu ABI mismatch, refusing to create");
+      trace("gpu ABI mismatch, refusing to create");
+    } else {
+      rex::system::GpuCreateInfo gi;
+      gi.struct_size = sizeof(gi);
+      gi.backend = "deko3d";
+      graphics.reset(rex_gpu_create(want, &gi));
+      if (graphics) {
+        mark("deko3d backend created");
+        trace("deko3d backend created");
+      } else {
+        say("fh1-switch: rex_gpu_create returned null");
+        trace("rex_gpu_create returned null");
+      }
+    }
+  }
+
+  // --- the runtime -------------------------------------------------------
+  // root is the SD-card directory the VFS mounts as game: and d:. Everything
+  // the guest opens after this is resolved through it, which is why the XEX
+  // path below is the guest-visible "d:\default.xex" and not the SD path.
+  sayf(msg, sizeof(msg), "fh1-switch: opening runtime at %s", root);
+  tracef("opening runtime at %s", root);
+  rex::Runtime runtime{std::string(root)};
+
+  // A fresh PPCImageInfo rather than the codegen-emitted PPCImageConfig: that
+  // symbol lives in pinyon_shift_init.o, the very object this build exists to
+  // keep out of the link. Same four layout numbers, same register hook, one
+  // field pointing at our heap table instead of the 6.4 MB static one.
+  rex::PPCImageInfo image;
+  image.code_base = static_cast<std::uint32_t>(REX_CODE_BASE);
+  image.code_size = static_cast<std::uint32_t>(REX_CODE_SIZE);
+  image.image_base = static_cast<std::uint32_t>(REX_IMAGE_BASE);
+  image.image_size = static_cast<std::uint32_t>(REX_IMAGE_SIZE);
+  image.rexcrt_heap = REXCRT_HEAP != 0;
+  image.func_mappings = tbl.data();
+  image.register_modules = &RegisterRecompiledModules;
+
+  // kernel_init is what turns KernelState from a struct into a running kernel,
+  // and the recompiled-module registry it fills is the precondition for
+  // LoadUserModule taking the recompiled path for a facade.
+  rex::RuntimeConfig config;
+  config.graphics = std::move(graphics);
+  config.kernel_init = &rex::kernel::InitializeKernel;
+
+  mark("entering rex::Runtime::Setup");
+  fh1_trace::sd_flush();
+  // std::move is required, not stylistic: Setup() takes RuntimeConfig BY VALUE
+  // (include/rex/runtime.h:158) and RuntimeConfig owns a unique_ptr, so it has
+  // no copy constructor. Passing it as an lvalue is a hard error, not a
+  // warning.
+  const rex::X_STATUS setup = runtime.Setup(image, std::move(config));
+  tracef("Setup -> 0x%08X", static_cast<unsigned>(setup));
+  sayf(msg, sizeof(msg), "fh1-switch: Setup -> 0x%08X", static_cast<unsigned>(setup));
+  mark("rex::Runtime::Setup returned");
+  fh1_trace::sd_flush();
+
+  if (XFAILED(setup)) {
+    // Stay on screen rather than exiting. The reason is already in the SDK's own
+    // log by this point -- sd_install_sdk_sink put it there before Setup was
+    // called -- and taking the failure-branch exit above would replace a
+    // readable log with a silent close.
+    say("fh1-switch: setup failed; staying on screen with the reason above");
+  } else {
+    // Can the host's own filesystem see the game directory? This answers a
+    // question the guest VFS cannot. If the SD card is not mounted the way we
+    // think, every guest open fails with a path error that names a guest path
+    // and not the host one that actually went wrong.
+    if (DIR* d = opendir(root)) {
+      tracef("PROBE opendir(\"%s\") = %p", root, static_cast<void*>(d));
+      int entries = 0;
+      while (struct dirent* de = readdir(d)) {
+        tracef("PROBE entry[%d] = %s", entries, de->d_name);
+        ++entries;
+      }
+      closedir(d);
+      tracef("PROBE readdir -> %d entries", entries);
+    } else {
+      trace("PROBE opendir FAILED (this is why the guest VFS is empty)");
+    }
+    fh1_trace::sd_flush();
+
+    // And can the host open the XEX under the guest-visible name it is about to
+    // be loaded as? One fopen here separates "the file is not there" from
+    // "Setup could not mount it", which look identical from LoadXexImage.
+    // The extra braces are not decoration. The verbatim lines that follow are
+    // indented for a block two levels deeper than the one this sits in, and
+    // re-indenting recovered text is exactly the thing this file must not do --
+    // so the block is opened here instead.
+    {
+      char xex_path[256];
+      std::snprintf(xex_path, sizeof(xex_path), "%s/default.xex", root);
+      if (std::FILE* probe = std::fopen(xex_path, "rb")) {
+        long bytes = -1;
+        if (std::fseek(probe, 0, SEEK_END) == 0) {
+          bytes = std::ftell(probe);
+        }
+        std::fclose(probe);
+        tracef("PROBE fopen(default.xex) OK, %ld bytes", bytes);
+      } else {
+
+// ===========================================================================
+// END REIMPLEMENTED REGION 1496-1699. The verbatim range 1700-1821 follows:
+// it closes the else above, then runs LoadXexImage, LaunchModule and the
+// heartbeat loop.
+// ===========================================================================

@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\rim_carbon_fiber2.fxobj",
+  "shader_name": "rim_carbon_fiber2",
+  "entry_index": 1,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 13878,
+  "ucode_size_bytes": 5600,
+  "ucode_size_dwords": 1400,
+  "ascii_metadata": [
+    {
+      "offset": 11592,
+      "text": "AmbientColor"
+    },
+    {
+      "offset": 11640,
+      "text": "BlurredCubeMapBias"
+    },
+    {
+      "offset": 11692,
+      "text": "BumpScale"
+    },
+    {
+      "offset": 11720,
+      "text": "CarbonFiberBSampler"
+    },
+    {
+      "offset": 11756,
+      "text": "CubeScale"
+    },
+    {
+      "offset": 11766,
+      "text": "DiffuseColor"
+    },
+    {
+      "offset": 11796,
+      "text": "DynamicEnvLightmapDampner"
+    },
+    {
+      "offset": 11822,
+      "text": "FresnelIndex"
+    },
+    {
+      "offset": 11852,
+      "text": "FresnelScalar"
+    },
+    {
+      "offset": 11866,
+      "text": "MinShadowValue"
+    },
+    {
+      "offset": 11900,
+      "text": "ReflectionColor"
+    },
+    {
+      "offset": 11916,
+      "text": "UVTile"
+    },
+    {
+      "offset": 11923,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 11939,
+      "text": "blurRimGeomTexBlend"
+    },
+    {
+      "offset": 11959,
+      "text": "blurredCubemapSampler"
+    },
+    {
+      "offset": 11981,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 11992,
+      "text": "envSampler"
+    },
+    {
+      "offset": 12003,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 12048,
+      "text": "reflectionScaler"
+    },
+    {
+      "offset": 12065,
+      "text": "trackLightmapSampler"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 15132316882343990720,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

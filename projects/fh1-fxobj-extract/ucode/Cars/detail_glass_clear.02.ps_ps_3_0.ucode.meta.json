@@ -1,0 +1,37 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\detail_glass_clear.fxobj",
+  "shader_name": "detail_glass_clear",
+  "entry_index": 2,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 11312,
+  "ucode_size_bytes": 260,
+  "ucode_size_dwords": 65,
+  "ascii_metadata": [
+    {
+      "offset": 11631,
+      "text": "&c:\\Temp\\UPDB\\e1\\e119b82a-e8802c1f.updb"
+    },
+    {
+      "offset": 11744,
+      "text": "LightsSampler"
+    },
+    {
+      "offset": 11776,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 11824,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 12035,
+      "text": "&c:\\Temp\\UPDB\\e1\\e119b82a-e8802c1f.updb"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 5047038477378623527,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

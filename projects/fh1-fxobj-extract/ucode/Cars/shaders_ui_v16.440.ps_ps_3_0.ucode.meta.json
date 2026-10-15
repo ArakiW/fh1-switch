@@ -1,0 +1,89 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_ui_v16.fxobj",
+  "shader_name": "shaders_ui_v16",
+  "entry_index": 440,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 874344,
+  "ucode_size_bytes": 348,
+  "ucode_size_dwords": 87,
+  "ascii_metadata": [
+    {
+      "offset": 873684,
+      "text": "PaintScale"
+    },
+    {
+      "offset": 873728,
+      "text": "RotorGlowMax"
+    },
+    {
+      "offset": 873760,
+      "text": "RotorGlowMin"
+    },
+    {
+      "offset": 873792,
+      "text": "ShadowMaskSamp"
+    },
+    {
+      "offset": 873824,
+      "text": "SpecularAmount"
+    },
+    {
+      "offset": 873856,
+      "text": "SpecularColor"
+    },
+    {
+      "offset": 873904,
+      "text": "SpecularPower"
+    },
+    {
+      "offset": 873936,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 873968,
+      "text": "baseSampler"
+    },
+    {
+      "offset": 873980,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 874008,
+      "text": "psFogColor"
+    },
+    {
+      "offset": 874036,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 874068,
+      "text": "rotorHeat"
+    },
+    {
+      "offset": 874078,
+      "text": "shDirectionalColour"
+    },
+    {
+      "offset": 874098,
+      "text": "shDirectionalColourAndLum"
+    },
+    {
+      "offset": 874140,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 874626,
+      "text": "+*AH"
+    },
+    {
+      "offset": 874883,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\52\\52c6671e-f64ae163.updb"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 10893002334934865957,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

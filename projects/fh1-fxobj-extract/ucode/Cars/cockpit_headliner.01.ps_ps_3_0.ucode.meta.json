@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\cockpit_headliner.fxobj",
+  "shader_name": "cockpit_headliner",
+  "entry_index": 1,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 12920,
+  "ucode_size_bytes": 3568,
+  "ucode_size_dwords": 892,
+  "ascii_metadata": [
+    {
+      "offset": 11292,
+      "text": "AODark"
+    },
+    {
+      "offset": 11332,
+      "text": "AOLight"
+    },
+    {
+      "offset": 11356,
+      "text": "AOTile"
+    },
+    {
+      "offset": 11380,
+      "text": "AmbientColor"
+    },
+    {
+      "offset": 11428,
+      "text": "BumpScale"
+    },
+    {
+      "offset": 11456,
+      "text": "BumpTile"
+    },
+    {
+      "offset": 11465,
+      "text": "CockpitAOSampler"
+    },
+    {
+      "offset": 11500,
+      "text": "DiffuseColorMultiply"
+    },
+    {
+      "offset": 11540,
+      "text": "Glossiness"
+    },
+    {
+      "offset": 11568,
+      "text": "HeadlinerNormalSuperSampler"
+    },
+    {
+      "offset": 11596,
+      "text": "HeadlinerSuperSampler"
+    },
+    {
+      "offset": 11618,
+      "text": "MinShadowValue"
+    },
+    {
+      "offset": 11652,
+      "text": "SpecularColor"
+    },
+    {
+      "offset": 11684,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 11700,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 11711,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 11756,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 12920,
+      "text": "vs_available134"
+    },
+    {
+      "offset": 12936,
+      "text": "vs_available135"
+    },
+    {
+      "offset": 12952,
+      "text": "vs_availableRecorded117"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 8352946499980229759,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

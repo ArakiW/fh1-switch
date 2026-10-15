@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_ui_v16.fxobj",
+  "shader_name": "shaders_ui_v16",
+  "entry_index": 261,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 443136,
+  "ucode_size_bytes": 520,
+  "ucode_size_dwords": 130,
+  "ascii_metadata": [
+    {
+      "offset": 441800,
+      "text": "MinShadowValue"
+    },
+    {
+      "offset": 441832,
+      "text": "NumplateSampler"
+    },
+    {
+      "offset": 441864,
+      "text": "PaintColor"
+    },
+    {
+      "offset": 441908,
+      "text": "SHTransition"
+    },
+    {
+      "offset": 441940,
+      "text": "SHTransitionWidth"
+    },
+    {
+      "offset": 441976,
+      "text": "ShadowMaskSamp"
+    },
+    {
+      "offset": 441991,
+      "text": "UseDiffuseInsteadOfSH"
+    },
+    {
+      "offset": 442013,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 442029,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 442040,
+      "text": "dynamicLights4"
+    },
+    {
+      "offset": 442055,
+      "text": "dynamicLights5"
+    },
+    {
+      "offset": 442070,
+      "text": "envSampler"
+    },
+    {
+      "offset": 442081,
+      "text": "psDeferredHeadlightEnable"
+    },
+    {
+      "offset": 442124,
+      "text": "psDynCubeLogLuvDecode"
+    },
+    {
+      "offset": 442146,
+      "text": "psFogColor"
+    },
+    {
+      "offset": 442176,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 442224,
+      "text": "psLightMapColour"
+    },
+    {
+      "offset": 442241,
+      "text": "psNumplateUV"
+    },
+    {
+      "offset": 442254,
+      "text": "reflectionScaler"
+    },
+    {
+      "offset": 442271,
+      "text": "shDirectionalColour"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 8134558435404436682,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

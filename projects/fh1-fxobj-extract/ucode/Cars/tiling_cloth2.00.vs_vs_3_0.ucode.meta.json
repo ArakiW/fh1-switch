@@ -1,0 +1,57 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\tiling_cloth2.fxobj",
+  "shader_name": "tiling_cloth2",
+  "entry_index": 0,
+  "type": "vs",
+  "profile": "vs_3_0",
+  "ucode_offset_in_src": 9943,
+  "ucode_size_bytes": 440,
+  "ucode_size_dwords": 110,
+  "ascii_metadata": [
+    {
+      "offset": 9039,
+      "text": "&c:\\Temp\\UPDB\\05\\05e5c225-cfd81d8d.updb"
+    },
+    {
+      "offset": 9251,
+      "text": "<c_shadowTexMtxNear"
+    },
+    {
+      "offset": 9352,
+      "text": "matW"
+    },
+    {
+      "offset": 9357,
+      "text": "matWVP"
+    },
+    {
+      "offset": 9364,
+      "text": "pack_partPosition"
+    },
+    {
+      "offset": 9416,
+      "text": "q_ModelToWorld"
+    },
+    {
+      "offset": 9431,
+      "text": "uv1CompressionFactors"
+    },
+    {
+      "offset": 9453,
+      "text": "uv2CompressionFactors"
+    },
+    {
+      "offset": 9475,
+      "text": "vs_3_0"
+    },
+    {
+      "offset": 10439,
+      "text": "&c:\\Temp\\UPDB\\05\\05e5c225-cfd81d8d.updb"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 10420297334342189648,
+  "xenos_shader_type": {
+    "name": "kVertex",
+    "value": 0
+  }
+}

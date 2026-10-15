@@ -1,0 +1,57 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_v16.fxobj",
+  "shader_name": "shaders_v16",
+  "entry_index": 293,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 583689,
+  "ucode_size_bytes": 816,
+  "ucode_size_dwords": 204,
+  "ascii_metadata": [
+    {
+      "offset": 583200,
+      "text": "glassdamageAmountIndex"
+    },
+    {
+      "offset": 583240,
+      "text": "psFogColor"
+    },
+    {
+      "offset": 583268,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 583300,
+      "text": "psUseBackgroundMap"
+    },
+    {
+      "offset": 583336,
+      "text": "reflectionScaler"
+    },
+    {
+      "offset": 583353,
+      "text": "shDirectionalColourAndLum"
+    },
+    {
+      "offset": 583396,
+      "text": "useStaticCubeMap"
+    },
+    {
+      "offset": 583413,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 583678,
+      "text": "`<`BV"
+    },
+    {
+      "offset": 584555,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\cf\\cfe1c42d-9cd882ff.updb"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 14647135418082302905,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

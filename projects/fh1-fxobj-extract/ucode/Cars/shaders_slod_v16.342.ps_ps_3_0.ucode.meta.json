@@ -1,0 +1,61 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_slod_v16.fxobj",
+  "shader_name": "shaders_slod_v16",
+  "entry_index": 342,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 579572,
+  "ucode_size_bytes": 364,
+  "ucode_size_dwords": 91,
+  "ascii_metadata": [
+    {
+      "offset": 578643,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\bd\\bdbf1dbc-087a3f94.updb"
+    },
+    {
+      "offset": 578920,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 578968,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 578996,
+      "text": "envSampler"
+    },
+    {
+      "offset": 579024,
+      "text": "envStaticSampler"
+    },
+    {
+      "offset": 579041,
+      "text": "psDynCubeLogLuvDecode"
+    },
+    {
+      "offset": 579080,
+      "text": "psFogColor"
+    },
+    {
+      "offset": 579108,
+      "text": "psStatCubeLogLuvDecode"
+    },
+    {
+      "offset": 579131,
+      "text": "useStaticCubeMap"
+    },
+    {
+      "offset": 579148,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 579386,
+      "text": "P(P-"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 12633488145478472273,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

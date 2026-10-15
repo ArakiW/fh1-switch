@@ -1,0 +1,73 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\metal.fxobj",
+  "shader_name": "metal",
+  "entry_index": 0,
+  "type": "vs",
+  "profile": "vs_3_0",
+  "ucode_offset_in_src": 9854,
+  "ucode_size_bytes": 512,
+  "ucode_size_dwords": 128,
+  "ascii_metadata": [
+    {
+      "offset": 9192,
+      "text": "c_shadowTexMtxNear"
+    },
+    {
+      "offset": 9292,
+      "text": "matW"
+    },
+    {
+      "offset": 9297,
+      "text": "matWVP"
+    },
+    {
+      "offset": 9304,
+      "text": "pack_partPosition"
+    },
+    {
+      "offset": 9356,
+      "text": "q_ModelToWorld"
+    },
+    {
+      "offset": 9371,
+      "text": "shCompressionFactors"
+    },
+    {
+      "offset": 9392,
+      "text": "shCubeMapDampnerLight"
+    },
+    {
+      "offset": 9414,
+      "text": "shDirectionalLightI"
+    },
+    {
+      "offset": 9434,
+      "text": "shHemisphericalLightB"
+    },
+    {
+      "offset": 9456,
+      "text": "shHemisphericalLightG"
+    },
+    {
+      "offset": 9478,
+      "text": "shHemisphericalLightR"
+    },
+    {
+      "offset": 9500,
+      "text": "uv1CompressionFactors"
+    },
+    {
+      "offset": 9522,
+      "text": "vs_3_0"
+    },
+    {
+      "offset": 10459,
+      "text": "&c:\\Temp\\UPDB\\f2\\f2a8c47a-938667e1.updb"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 10139081371442802123,
+  "xenos_shader_type": {
+    "name": "kVertex",
+    "value": 0
+  }
+}

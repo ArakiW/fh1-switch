@@ -1,0 +1,57 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_splitscreen_v16.fxobj",
+  "shader_name": "shaders_splitscreen_v16",
+  "entry_index": 204,
+  "type": "vs",
+  "profile": "vs_3_0",
+  "ucode_offset_in_src": 413684,
+  "ucode_size_bytes": 304,
+  "ucode_size_dwords": 76,
+  "ascii_metadata": [
+    {
+      "offset": 413123,
+      "text": "HCSMShadowMapLevel0TM"
+    },
+    {
+      "offset": 413228,
+      "text": "boundingBoxOffset"
+    },
+    {
+      "offset": 413280,
+      "text": "boundingBoxScale"
+    },
+    {
+      "offset": 413297,
+      "text": "damageClamps"
+    },
+    {
+      "offset": 413344,
+      "text": "matW"
+    },
+    {
+      "offset": 413349,
+      "text": "matWVP"
+    },
+    {
+      "offset": 413356,
+      "text": "pack_partPosition"
+    },
+    {
+      "offset": 413374,
+      "text": "vsUseMorph"
+    },
+    {
+      "offset": 413404,
+      "text": "vs_3_0"
+    },
+    {
+      "offset": 414203,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\61\\610b93c6-4c76ab91.updb"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 16488363928338194447,
+  "xenos_shader_type": {
+    "name": "kVertex",
+    "value": 0
+  }
+}

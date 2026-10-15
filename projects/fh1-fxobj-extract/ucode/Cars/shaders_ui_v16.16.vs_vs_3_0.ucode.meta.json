@@ -1,0 +1,61 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_ui_v16.fxobj",
+  "shader_name": "shaders_ui_v16",
+  "entry_index": 16,
+  "type": "vs",
+  "profile": "vs_3_0",
+  "ucode_offset_in_src": 58882,
+  "ucode_size_bytes": 456,
+  "ucode_size_dwords": 114,
+  "ascii_metadata": [
+    {
+      "offset": 58328,
+      "text": "GhostMaxDistance"
+    },
+    {
+      "offset": 58380,
+      "text": "GhostMinDistance"
+    },
+    {
+      "offset": 58416,
+      "text": "matVInv"
+    },
+    {
+      "offset": 58488,
+      "text": "matWInvT"
+    },
+    {
+      "offset": 58497,
+      "text": "matWV"
+    },
+    {
+      "offset": 58568,
+      "text": "matWVP"
+    },
+    {
+      "offset": 58575,
+      "text": "pack_partPosition"
+    },
+    {
+      "offset": 58628,
+      "text": "vsUseMorph"
+    },
+    {
+      "offset": 58639,
+      "text": "wheelMorph"
+    },
+    {
+      "offset": 58650,
+      "text": "vs_3_0"
+    },
+    {
+      "offset": 59387,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\52\\52c6671e-f64ae163.updb"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 636304873220137271,
+  "xenos_shader_type": {
+    "name": "kVertex",
+    "value": 0
+  }
+}

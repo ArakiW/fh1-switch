@@ -1,0 +1,33 @@
+﻿curl.exe : * Uses proxy env variable no_proxy == 'localhost,127.0.0.1,::1'
+所在位置 行:1 字符: 83
++ ... t.txt -Raw; curl.exe -sL --max-time 20 -v 'https://api.github.com/rep ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (* Uses proxy en...,127.0.0.1,::1':String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+* Uses proxy env variable https_proxy == 'http://127.0.0.1:7897'
+*   Trying 127.0.0.1:7897...
+* CONNECT: no ALPN negotiated
+* allocate connect buffer
+* Establish HTTP proxy tunnel to api.github.com:443
+> CONNECT api.github.com:443 HTTP/1.1
+
+> Host: api.github.com:443
+
+> User-Agent: curl/8.16.0
+
+> Proxy-Connection: Keep-Alive
+
+> 
+
+< HTTP/1.1 200 Connection established
+
+< 
+
+* CONNECT phase completed
+* CONNECT tunnel established, response 200
+* schannel: disabled automatic use of client certificate
+* ALPN: curl offers http/1.1
+* Recv failure: Connection was aborted
+* schannel: failed to receive handshake, SSL/TLS connection failed
+* closing connection #0

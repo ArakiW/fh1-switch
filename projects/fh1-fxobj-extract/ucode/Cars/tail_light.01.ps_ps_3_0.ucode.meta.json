@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\tail_light.fxobj",
+  "shader_name": "tail_light",
+  "entry_index": 1,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 12517,
+  "ucode_size_bytes": 5608,
+  "ucode_size_dwords": 1402,
+  "ascii_metadata": [
+    {
+      "offset": 10960,
+      "text": "AmbientColor"
+    },
+    {
+      "offset": 11008,
+      "text": "DiffuseColorMultiply"
+    },
+    {
+      "offset": 11048,
+      "text": "DynamicEnvLightmapDampner"
+    },
+    {
+      "offset": 11108,
+      "text": "LightsSampler"
+    },
+    {
+      "offset": 11140,
+      "text": "MinShadowValue"
+    },
+    {
+      "offset": 11172,
+      "text": "ReflectionColor"
+    },
+    {
+      "offset": 11204,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 11236,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 11247,
+      "text": "envSampler"
+    },
+    {
+      "offset": 11258,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 11304,
+      "text": "trackLightmapSampler"
+    },
+    {
+      "offset": 11325,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 12520,
+      "text": "vs_available134"
+    },
+    {
+      "offset": 12536,
+      "text": "vs_available135"
+    },
+    {
+      "offset": 12552,
+      "text": "vs_availableRecorded117"
+    },
+    {
+      "offset": 12576,
+      "text": "vs_availableRecorded118"
+    },
+    {
+      "offset": 12600,
+      "text": "vs_availableRecorded119"
+    },
+    {
+      "offset": 12624,
+      "text": "ps_available47"
+    },
+    {
+      "offset": 12639,
+      "text": "D3DRS_DepthBias"
+    },
+    {
+      "offset": 12655,
+      "text": "D3DRS_SlopeScaleDepthBias"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 1304116879485301939,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

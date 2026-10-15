@@ -1,0 +1,29 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_splitscreen_v16.fxobj",
+  "shader_name": "shaders_splitscreen_v16",
+  "entry_index": 452,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 904580,
+  "ucode_size_bytes": 132,
+  "ucode_size_dwords": 33,
+  "ascii_metadata": [
+    {
+      "offset": 904763,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\61\\610b93c6-4c76ab91.updb"
+    },
+    {
+      "offset": 904899,
+      "text": "PpsDropShadow"
+    },
+    {
+      "offset": 904948,
+      "text": "ps_3_0"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 12187968414353329738,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_splitscreen_v16.fxobj",
+  "shader_name": "shaders_splitscreen_v16",
+  "entry_index": 445,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 899216,
+  "ucode_size_bytes": 212,
+  "ucode_size_dwords": 53,
+  "ascii_metadata": [
+    {
+      "offset": 898595,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\61\\610b93c6-4c76ab91.updb"
+    },
+    {
+      "offset": 898812,
+      "text": "CSMFadingParams"
+    },
+    {
+      "offset": 898860,
+      "text": "CSMFilterTaps"
+    },
+    {
+      "offset": 898924,
+      "text": "CSMRangesSqr"
+    },
+    {
+      "offset": 898937,
+      "text": "CSMShadowMapLevel0Samp"
+    },
+    {
+      "offset": 898976,
+      "text": "CamPosWorld"
+    },
+    {
+      "offset": 899004,
+      "text": "ps_3_0"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 6792282454495940014,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

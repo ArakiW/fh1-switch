@@ -1,0 +1,73 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\brake_badge.fxobj",
+  "shader_name": "brake_badge",
+  "entry_index": 0,
+  "type": "vs",
+  "profile": "vs_3_0",
+  "ucode_offset_in_src": 9870,
+  "ucode_size_bytes": 512,
+  "ucode_size_dwords": 128,
+  "ascii_metadata": [
+    {
+      "offset": 9208,
+      "text": "c_shadowTexMtxNear"
+    },
+    {
+      "offset": 9308,
+      "text": "matW"
+    },
+    {
+      "offset": 9313,
+      "text": "matWVP"
+    },
+    {
+      "offset": 9320,
+      "text": "pack_partPosition"
+    },
+    {
+      "offset": 9372,
+      "text": "q_ModelToWorld"
+    },
+    {
+      "offset": 9387,
+      "text": "shCompressionFactors"
+    },
+    {
+      "offset": 9408,
+      "text": "shCubeMapDampnerLight"
+    },
+    {
+      "offset": 9430,
+      "text": "shDirectionalLightI"
+    },
+    {
+      "offset": 9450,
+      "text": "shHemisphericalLightB"
+    },
+    {
+      "offset": 9472,
+      "text": "shHemisphericalLightG"
+    },
+    {
+      "offset": 9494,
+      "text": "shHemisphericalLightR"
+    },
+    {
+      "offset": 9516,
+      "text": "uv1CompressionFactors"
+    },
+    {
+      "offset": 9538,
+      "text": "vs_3_0"
+    },
+    {
+      "offset": 10475,
+      "text": "&c:\\Temp\\UPDB\\97\\973d171b-f49a37e6.updb"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 10139081371442802123,
+  "xenos_shader_type": {
+    "name": "kVertex",
+    "value": 0
+  }
+}

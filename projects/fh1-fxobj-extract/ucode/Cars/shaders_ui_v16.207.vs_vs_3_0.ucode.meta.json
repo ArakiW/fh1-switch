@@ -1,0 +1,61 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_ui_v16.fxobj",
+  "shader_name": "shaders_ui_v16",
+  "entry_index": 207,
+  "type": "vs",
+  "profile": "vs_3_0",
+  "ucode_offset_in_src": 344331,
+  "ucode_size_bytes": 468,
+  "ucode_size_dwords": 117,
+  "ascii_metadata": [
+    {
+      "offset": 343787,
+      "text": "hCSMShadowMapLevel0TM"
+    },
+    {
+      "offset": 343892,
+      "text": "matW"
+    },
+    {
+      "offset": 343897,
+      "text": "matWVP"
+    },
+    {
+      "offset": 343904,
+      "text": "pack_partPosition"
+    },
+    {
+      "offset": 343956,
+      "text": "tireDefConstants"
+    },
+    {
+      "offset": 343992,
+      "text": "tireDeformation"
+    },
+    {
+      "offset": 344008,
+      "text": "tireRotation"
+    },
+    {
+      "offset": 344021,
+      "text": "wheelMorph"
+    },
+    {
+      "offset": 344032,
+      "text": "wheelScale"
+    },
+    {
+      "offset": 344043,
+      "text": "vs_3_0"
+    },
+    {
+      "offset": 344490,
+      "text": "zzL("
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 4513999070696237462,
+  "xenos_shader_type": {
+    "name": "kVertex",
+    "value": 0
+  }
+}

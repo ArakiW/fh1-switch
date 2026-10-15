@@ -1,0 +1,49 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\DriverHands\\ApendagesPiping.fxobj",
+  "shader_name": "ApendagesPiping",
+  "entry_index": 0,
+  "type": "vs",
+  "profile": "vs_3_0",
+  "ucode_offset_in_src": 13499,
+  "ucode_size_bytes": 492,
+  "ucode_size_dwords": 123,
+  "ascii_metadata": [
+    {
+      "offset": 13147,
+      "text": "&c:\\Temp\\UPDB\\f2\\f2b05f86-05209948.updb"
+    },
+    {
+      "offset": 13300,
+      "text": "matVInv"
+    },
+    {
+      "offset": 13388,
+      "text": "matW"
+    },
+    {
+      "offset": 13393,
+      "text": "matWInvT"
+    },
+    {
+      "offset": 13452,
+      "text": "matWVP"
+    },
+    {
+      "offset": 13459,
+      "text": "vs_3_0"
+    },
+    {
+      "offset": 14075,
+      "text": "&c:\\Temp\\UPDB\\f2\\f2b05f86-05209948.updb"
+    },
+    {
+      "offset": 14228,
+      "text": "BoneMatrices"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 14029209840822092369,
+  "xenos_shader_type": {
+    "name": "kVertex",
+    "value": 0
+  }
+}

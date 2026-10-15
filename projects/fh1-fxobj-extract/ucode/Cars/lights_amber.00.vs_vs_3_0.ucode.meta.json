@@ -1,0 +1,73 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\lights_amber.fxobj",
+  "shader_name": "lights_amber",
+  "entry_index": 0,
+  "type": "vs",
+  "profile": "vs_3_0",
+  "ucode_offset_in_src": 10110,
+  "ucode_size_bytes": 512,
+  "ucode_size_dwords": 128,
+  "ascii_metadata": [
+    {
+      "offset": 9448,
+      "text": "c_shadowTexMtxNear"
+    },
+    {
+      "offset": 9548,
+      "text": "matW"
+    },
+    {
+      "offset": 9553,
+      "text": "matWVP"
+    },
+    {
+      "offset": 9560,
+      "text": "pack_partPosition"
+    },
+    {
+      "offset": 9612,
+      "text": "q_ModelToWorld"
+    },
+    {
+      "offset": 9627,
+      "text": "shCompressionFactors"
+    },
+    {
+      "offset": 9648,
+      "text": "shCubeMapDampnerLight"
+    },
+    {
+      "offset": 9670,
+      "text": "shDirectionalLightI"
+    },
+    {
+      "offset": 9690,
+      "text": "shHemisphericalLightB"
+    },
+    {
+      "offset": 9712,
+      "text": "shHemisphericalLightG"
+    },
+    {
+      "offset": 9734,
+      "text": "shHemisphericalLightR"
+    },
+    {
+      "offset": 9756,
+      "text": "uv1CompressionFactors"
+    },
+    {
+      "offset": 9778,
+      "text": "vs_3_0"
+    },
+    {
+      "offset": 10715,
+      "text": "&c:\\Temp\\UPDB\\0f\\0f25db23-9e0d1d41.updb"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 10139081371442802123,
+  "xenos_shader_type": {
+    "name": "kVertex",
+    "value": 0
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\cockpit_embossed_badge.fxobj",
+  "shader_name": "cockpit_embossed_badge",
+  "entry_index": 1,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 12984,
+  "ucode_size_bytes": 3544,
+  "ucode_size_dwords": 886,
+  "ascii_metadata": [
+    {
+      "offset": 11208,
+      "text": "AODark"
+    },
+    {
+      "offset": 11248,
+      "text": "AOLight"
+    },
+    {
+      "offset": 11272,
+      "text": "AmbientColor"
+    },
+    {
+      "offset": 11320,
+      "text": "BlurredCubeMapBias"
+    },
+    {
+      "offset": 11339,
+      "text": "BumpScale"
+    },
+    {
+      "offset": 11349,
+      "text": "CockpitAOSampler"
+    },
+    {
+      "offset": 11384,
+      "text": "CockpitInteriorHiSampler"
+    },
+    {
+      "offset": 11409,
+      "text": "CockpitNormalSampler"
+    },
+    {
+      "offset": 11430,
+      "text": "DiffuseColorMultiply"
+    },
+    {
+      "offset": 11468,
+      "text": "MinShadowValue"
+    },
+    {
+      "offset": 11500,
+      "text": "ReflectionScale"
+    },
+    {
+      "offset": 11516,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 11532,
+      "text": "blurredCubemapSampler"
+    },
+    {
+      "offset": 11554,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 11565,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 11612,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 12253,
+      "text": "lllb~"
+    },
+    {
+      "offset": 12984,
+      "text": "vs_available134"
+    },
+    {
+      "offset": 13000,
+      "text": "vs_available135"
+    },
+    {
+      "offset": 13016,
+      "text": "vs_availableRecorded117"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 750476268045967835,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

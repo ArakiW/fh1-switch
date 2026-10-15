@@ -1,0 +1,25 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\DriverHands\\Wristband.fxobj",
+  "shader_name": "Wristband",
+  "entry_index": 2,
+  "type": "vs",
+  "profile": "vs_3_0",
+  "ucode_offset_in_src": 18940,
+  "ucode_size_bytes": 360,
+  "ucode_size_dwords": 90,
+  "ascii_metadata": [
+    {
+      "offset": 18580,
+      "text": "matVP"
+    },
+    {
+      "offset": 18668,
+      "text": "vs_3_0"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 11712789652179064268,
+  "xenos_shader_type": {
+    "name": "kVertex",
+    "value": 0
+  }
+}

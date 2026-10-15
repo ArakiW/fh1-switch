@@ -1,0 +1,65 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_splitscreen_v16.fxobj",
+  "shader_name": "shaders_splitscreen_v16",
+  "entry_index": 290,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 573544,
+  "ucode_size_bytes": 256,
+  "ucode_size_dwords": 64,
+  "ascii_metadata": [
+    {
+      "offset": 572995,
+      "text": " DamageLightsSampler"
+    },
+    {
+      "offset": 573032,
+      "text": "Direct"
+    },
+    {
+      "offset": 573072,
+      "text": "FresnelBiasA"
+    },
+    {
+      "offset": 573104,
+      "text": "FresnelPower"
+    },
+    {
+      "offset": 573136,
+      "text": "FresnelScale"
+    },
+    {
+      "offset": 573168,
+      "text": "Glancing"
+    },
+    {
+      "offset": 573196,
+      "text": "ShadowMaskSamp"
+    },
+    {
+      "offset": 573211,
+      "text": "StaticEnvLightmapDampner"
+    },
+    {
+      "offset": 573236,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 573264,
+      "text": "envStaticSampler"
+    },
+    {
+      "offset": 573281,
+      "text": "psFogColor"
+    },
+    {
+      "offset": 573308,
+      "text": "ps_3_0"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 6696626117218066005,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

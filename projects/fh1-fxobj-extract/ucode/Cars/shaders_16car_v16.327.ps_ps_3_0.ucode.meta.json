@@ -1,0 +1,85 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_16car_v16.fxobj",
+  "shader_name": "shaders_16car_v16",
+  "entry_index": 327,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 542304,
+  "ucode_size_bytes": 300,
+  "ucode_size_dwords": 75,
+  "ascii_metadata": [
+    {
+      "offset": 541699,
+      "text": "PCockpitGaugeColor"
+    },
+    {
+      "offset": 541752,
+      "text": "LightmapPower"
+    },
+    {
+      "offset": 541800,
+      "text": "MinCockpitShadow"
+    },
+    {
+      "offset": 541836,
+      "text": "ShadowMaskSamp"
+    },
+    {
+      "offset": 541868,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 541916,
+      "text": "psFogColor"
+    },
+    {
+      "offset": 541944,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 541976,
+      "text": "psLightMapColour"
+    },
+    {
+      "offset": 541993,
+      "text": "shDirectionalColour"
+    },
+    {
+      "offset": 542032,
+      "text": "shLightScalars"
+    },
+    {
+      "offset": 542080,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 542655,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\e6\\e6fbd075-37221fb2.updb"
+    },
+    {
+      "offset": 543171,
+      "text": "0CockpitGaugeEmissiveSampler"
+    },
+    {
+      "offset": 543216,
+      "text": "CockpitGaugesEmissive"
+    },
+    {
+      "offset": 543272,
+      "text": "CockpitInteriorHiSampler"
+    },
+    {
+      "offset": 543297,
+      "text": "CockpitSpecularAmount"
+    },
+    {
+      "offset": 543319,
+      "text": "CockpitSpecularAmount2"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 17087759974801777275,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

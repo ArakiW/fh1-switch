@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\DriverHands\\ApendagesStitch.fxobj",
+  "shader_name": "ApendagesStitch",
+  "entry_index": 4,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 26460,
+  "ucode_size_bytes": 3128,
+  "ucode_size_dwords": 782,
+  "ascii_metadata": [
+    {
+      "offset": 24507,
+      "text": " AmbientAmt"
+    },
+    {
+      "offset": 24552,
+      "text": "ApendagesNMLSampler"
+    },
+    {
+      "offset": 24588,
+      "text": "DiffuseSpecularAmt"
+    },
+    {
+      "offset": 24624,
+      "text": "NormalMapBiasAppen"
+    },
+    {
+      "offset": 24660,
+      "text": "NormalMapBiasStitch"
+    },
+    {
+      "offset": 24680,
+      "text": "NormalMapScaleAppen"
+    },
+    {
+      "offset": 24716,
+      "text": "NormalMapScaleStitch"
+    },
+    {
+      "offset": 24737,
+      "text": "ShadowMaskSamp"
+    },
+    {
+      "offset": 24752,
+      "text": "SpecPower"
+    },
+    {
+      "offset": 24780,
+      "text": "SpecularPower"
+    },
+    {
+      "offset": 24828,
+      "text": "StitchNMLSampler"
+    },
+    {
+      "offset": 24845,
+      "text": "diffuseStitchSampler"
+    },
+    {
+      "offset": 24866,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 24912,
+      "text": "shDirectionalColour"
+    },
+    {
+      "offset": 24948,
+      "text": "shLightScalars"
+    },
+    {
+      "offset": 24996,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 25626,
+      "text": "zt8&"
+    },
+    {
+      "offset": 26460,
+      "text": "vs_available134"
+    },
+    {
+      "offset": 26476,
+      "text": "vs_available135"
+    },
+    {
+      "offset": 26492,
+      "text": "vs_availableRecorded117"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 8201003656983363381,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

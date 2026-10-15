@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\lights_body.fxobj",
+  "shader_name": "lights_body",
+  "entry_index": 1,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 12342,
+  "ucode_size_bytes": 5268,
+  "ucode_size_dwords": 1317,
+  "ascii_metadata": [
+    {
+      "offset": 10592,
+      "text": "CubeScale"
+    },
+    {
+      "offset": 10636,
+      "text": "DynamicEnvLightmapDampner"
+    },
+    {
+      "offset": 10680,
+      "text": "FresnelIndex"
+    },
+    {
+      "offset": 10712,
+      "text": "FresnelScalar"
+    },
+    {
+      "offset": 10726,
+      "text": "MetalBias"
+    },
+    {
+      "offset": 10736,
+      "text": "MetalColor"
+    },
+    {
+      "offset": 10764,
+      "text": "MetalPower"
+    },
+    {
+      "offset": 10792,
+      "text": "MetalScale"
+    },
+    {
+      "offset": 10803,
+      "text": "MinShadowValue"
+    },
+    {
+      "offset": 10836,
+      "text": "PaintColor"
+    },
+    {
+      "offset": 10864,
+      "text": "PaintScale"
+    },
+    {
+      "offset": 10875,
+      "text": "TwoToneBias"
+    },
+    {
+      "offset": 10887,
+      "text": "TwoToneColor"
+    },
+    {
+      "offset": 10916,
+      "text": "TwoTonePower"
+    },
+    {
+      "offset": 10929,
+      "text": "TwoToneScale"
+    },
+    {
+      "offset": 10942,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 10958,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 10969,
+      "text": "envSampler"
+    },
+    {
+      "offset": 10996,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 11044,
+      "text": "reflectionScaler"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 2322310404889614847,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

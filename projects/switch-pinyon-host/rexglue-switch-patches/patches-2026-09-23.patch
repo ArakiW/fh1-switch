@@ -1,0 +1,127 @@
+# Patches to ReXGlue SDK for Switch host renderer (Step 0 of 4-6 week port)
+
+## Status (2026-09-23)
+
+These patches sit on top of the existing 37 patches already applied to
+`.local/rexglue-sdk/`. With them:
+
+- `cmake -G Ninja -B out/build/switch -S . --toolchain
+  ../switch-pinyon-host/cmake/aarch64-none-elf-switch.cmake
+  -DREXGLUE_USE_D3D12=OFF -DREXGLUE_USE_VULKAN=OFF
+  -DREXGLUE_USE_SWITCH=ON` **configures successfully** (ReXGlue SDK
+  switches its "Windows / Linux / macOS only" check to Linux, the
+  Switch host-renderer stub is selected, the X11/Vulkan UI surface
+  dependency is skipped, pthread / spdlog / FFmpeg libm
+  feature-test macros are set to 1 so FFmpeg's static re-implementations
+  of trunc / round / etc. don't conflict with Switch newlib's <math.h>).
+
+- `ninja rexgpu-xenos` still fails. The current failure is
+  `sys/mman.h` missing (Switch newlib does not provide mmap). Each
+  fix surfaces the next blocker; expect 1-2 more short blockers
+  before the link succeeds.
+
+## Patches
+
+### 1. `CMakeLists.txt` line 46 — add Switch to the graphics backend set
+
+```diff
+-if(NOT REXGLUE_USE_D3D12 AND NOT REXGLUE_USE_VULKAN)
+-    message(FATAL_ERROR "At least one graphics backend must be enabled (REXGLUE_USE_D3D12 or REXGLUE_USE_VULKAN)")
++option(REXGLUE_USE_SWITCH "Enable Switch (deko3d/NVN) host renderer stub" OFF)
++
++if(NOT REXGLUE_USE_D3D12 AND NOT REXGLUE_USE_VULKAN AND NOT REXGLUE_USE_SWITCH)
++    message(FATAL_ERROR "At least one graphics backend must be enabled (REXGLUE_USE_D3D12, REXGLUE_USE_VULKAN, or REXGLUE_USE_SWITCH)")
+```
+
+This adds the `REXGLUE_USE_SWITCH` option to the SDK's top-level
+graphics-backend selector. Without it, `-DREXGLUE_USE_SWITCH=ON` is
+silently ignored and the SDK FATAL_ERRORs.
+
+### 2. `CMakeLists.txt` line 99 / 180 — accept Switch as a build target
+
+The SDK hard-codes "Windows / Linux / macOS only" at line 180
+and "ReXGlue only supports 64-bit architectures" at line 99. The
+toolchain file handles both by setting `CMAKE_SYSTEM_NAME=Linux`
+and `CMAKE_SIZEOF_VOID_P=8` before invoking the SDK; no SDK edit
+needed for those.
+
+### 3. `src/graphics/CMakeLists.txt` line ~99 — register the Switch backend
+
+```diff
+ if(REXGLUE_USE_D3D12)
+     list(APPEND REXGPU_XENOS_SOURCES
+         ${REXGPU_XENOS_DXBC_THIRDPARTY_SOURCES}
+         ${REXGPU_XENOS_DXBC_SOURCES}
+         ${REXGPU_XENOS_D3D12_SOURCES})
+ endif()
++
++# Switch host renderer (deko3d / NVN) - Step 0 stub. See
++# src/graphics/switch/CMakeLists.txt for the multi-week port plan.
++if(REXGLUE_USE_SWITCH)
++    add_subdirectory(switch)
++    list(APPEND REXGPU_XENOS_SOURCES ${REXGPU_XENOS_SWITCH_SOURCES})
++endif()
+```
+
+### 4. `src/ui/CMakeLists.txt` line 149 — skip X11/Wayland UI on Switch
+
+```diff
+ # Platform-specific dependencies
+-if(UNIX AND NOT APPLE)
++if(UNIX AND NOT APPLE AND NOT REXGLUE_USE_SWITCH)
+     find_package(PkgConfig REQUIRED)
+     pkg_check_modules(X11_XCB REQUIRED x11-xcb)
+     # Required, not optional: vulkan/api.h pulls in <wayland-client.h> on every
+```
+
+X11 / Wayland do not exist on Switch. The real Switch host
+renderer would draw into a `NVNWindow` or a `deko3d` Image
+backed by the `nwindowGetDefault()` that HBL hands us.
+
+### 5. `src/graphics/switch/` — the new backend (Step 0 stub)
+
+```
+src/graphics/switch/
+├── CMakeLists.txt          (999 B, just registers graphics_system.cpp)
+├── graphics_system.h       (2.7 KB, SwitchGraphicsSystem : GraphicsSystem)
+└── graphics_system.cpp     (3.8 KB, all virtual methods are noops)
+```
+
+This is the **Step 0** stub: enough to make `rexgpu-xenos`
+link, but not enough to render anything. Pinyon Shift will boot
+the XEX and tick frames, but the screen stays black until a
+real deko3d device / queue / framebuffer is wired into
+`CreateProvider` and `SetupPresentation`.
+
+The Step 0 `LogStubOnce` prints a clear `[switch-graphics] STUB: ...`
+message to stderr the first time each noop is hit, so anyone
+running a Pinyon Shift Switch build can see at a glance that
+they are on the stub.
+
+### 6. `cmake/aarch64-none-elf-switch.cmake` — the toolchain (in
+        projects/switch-pinyon-host, not in ReXGlue SDK)
+
+This is a **CMakePresets-style toolchain file**, not a patch.
+The companion script `projects/switch-pinyon-host/build-rexglue-switch.sh`
+runs the full configure + build sequence.
+
+## What still blocks `ninja rexgpu-xenos`
+
+| # | Blocker | Where it shows up | Estimated time to fix |
+|---|---|---|---|
+| 8 | `sys/mman.h` missing (Switch newlib has no mmap) | `libavutil/file.c:33` | 1 day — patch `libavutil/file.c` to `#include <switch.h>` for `svcMapMemory`, or add a Switch shim `<sys/mman.h>` in the toolchain. |
+| 9 | Many POSIX fcntl / ioctl / mman wrappers missing | Various libavutil files | 1-2 days — add a Switch shim that maps to `libnx` equivalents. |
+| 10 | ReXGlue runtime `dlls/ntdll/unix/horizon*.c` may not be reachable in cross compile | link stage | 1-2 days — verify or stub. |
+| 11 | Switch SDL3 backend (deko3d video + libnx input) | post link | 2-4 weeks — SDL3 video driver that wraps deko3d + libnx console for input. |
+| 12 | Real deko3d / NVN graphics_system implementation | post link | 4-6 weeks total — port of `rex::graphics::d3d12::GraphicsSystem` to deko3d. |
+
+## Apply
+
+```bash
+cd E:\AI\FH1_SWITCH\.local\rexglue-sdk
+git apply --check E:\AI\FH1_SWITCH\projects\switch-pinyon-host\rexglue-switch-patches\patches-2026-09-23.patch
+# If --check passes:
+git apply E:\AI\FH1_SWITCH\projects\switch-pinyon-host\rexglue-switch-patches\patches-2026-09-23.patch
+```
+
+Or apply by hand using the diffs above.

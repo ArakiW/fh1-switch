@@ -1,0 +1,85 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_16car_v16.fxobj",
+  "shader_name": "shaders_16car_v16",
+  "entry_index": 21,
+  "type": "vs",
+  "profile": "vs_3_0",
+  "ucode_offset_in_src": 60911,
+  "ucode_size_bytes": 560,
+  "ucode_size_dwords": 140,
+  "ascii_metadata": [
+    {
+      "offset": 60007,
+      "text": "tDirtCylinderHeight"
+    },
+    {
+      "offset": 60060,
+      "text": "DirtOffsetU"
+    },
+    {
+      "offset": 60088,
+      "text": "DirtOffsetV"
+    },
+    {
+      "offset": 60100,
+      "text": "matW"
+    },
+    {
+      "offset": 60188,
+      "text": "matWInvT"
+    },
+    {
+      "offset": 60248,
+      "text": "matWVP"
+    },
+    {
+      "offset": 60255,
+      "text": "pack_partPosition"
+    },
+    {
+      "offset": 60292,
+      "text": "shCompressionFactors"
+    },
+    {
+      "offset": 60313,
+      "text": "shCubeMapDampnerLight"
+    },
+    {
+      "offset": 60335,
+      "text": "shDirectionalLightI"
+    },
+    {
+      "offset": 60355,
+      "text": "shHemisphericalLightB"
+    },
+    {
+      "offset": 60377,
+      "text": "shHemisphericalLightG"
+    },
+    {
+      "offset": 60399,
+      "text": "shHemisphericalLightR"
+    },
+    {
+      "offset": 60421,
+      "text": "uv1CompressionFactors"
+    },
+    {
+      "offset": 60443,
+      "text": "vs_3_0"
+    },
+    {
+      "offset": 60670,
+      "text": "Z6>8v"
+    },
+    {
+      "offset": 61483,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\e6\\e6fbd075-37221fb2.updb"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 17692903979157020910,
+  "xenos_shader_type": {
+    "name": "kVertex",
+    "value": 0
+  }
+}

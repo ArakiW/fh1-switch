@@ -1,0 +1,53 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_ui_v16.fxobj",
+  "shader_name": "shaders_ui_v16",
+  "entry_index": 321,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 580692,
+  "ucode_size_bytes": 216,
+  "ucode_size_dwords": 54,
+  "ascii_metadata": [
+    {
+      "offset": 580043,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\52\\52c6671e-f64ae163.updb"
+    },
+    {
+      "offset": 580279,
+      "text": "HDigitalGaugeScale"
+    },
+    {
+      "offset": 580332,
+      "text": "MinShadowValue"
+    },
+    {
+      "offset": 580364,
+      "text": "ShadowMaskSamp"
+    },
+    {
+      "offset": 580396,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 580428,
+      "text": "digitalGaugeSampler"
+    },
+    {
+      "offset": 580448,
+      "text": "psFogColor"
+    },
+    {
+      "offset": 580476,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 580959,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\52\\52c6671e-f64ae163.updb"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 16920271616828537120,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\engine_grille3.fxobj",
+  "shader_name": "engine_grille3",
+  "entry_index": 1,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 12968,
+  "ucode_size_bytes": 3540,
+  "ucode_size_dwords": 885,
+  "ascii_metadata": [
+    {
+      "offset": 11168,
+      "text": "AODark"
+    },
+    {
+      "offset": 11208,
+      "text": "AOLight"
+    },
+    {
+      "offset": 11232,
+      "text": "AmbientColor"
+    },
+    {
+      "offset": 11280,
+      "text": "BlurredCubeMapBias"
+    },
+    {
+      "offset": 11299,
+      "text": "BumpScale"
+    },
+    {
+      "offset": 11309,
+      "text": "DiffuseColorMultiply"
+    },
+    {
+      "offset": 11348,
+      "text": "EngineAOSampler"
+    },
+    {
+      "offset": 11380,
+      "text": "Grille3DiffuseSampler"
+    },
+    {
+      "offset": 11402,
+      "text": "Grille3NormalSampler"
+    },
+    {
+      "offset": 11423,
+      "text": "MinShadowValue"
+    },
+    {
+      "offset": 11456,
+      "text": "ReflectionColor"
+    },
+    {
+      "offset": 11472,
+      "text": "UVTile"
+    },
+    {
+      "offset": 11479,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 11495,
+      "text": "blurredCubemapSampler"
+    },
+    {
+      "offset": 11517,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 11528,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 11576,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 12197,
+      "text": "H A?"
+    },
+    {
+      "offset": 12968,
+      "text": "vs_available134"
+    },
+    {
+      "offset": 12984,
+      "text": "vs_available135"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 9662728615997328217,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

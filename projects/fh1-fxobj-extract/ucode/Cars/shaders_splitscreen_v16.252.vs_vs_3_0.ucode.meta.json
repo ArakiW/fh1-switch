@@ -1,0 +1,93 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_splitscreen_v16.fxobj",
+  "shader_name": "shaders_splitscreen_v16",
+  "entry_index": 252,
+  "type": "vs",
+  "profile": "vs_3_0",
+  "ucode_offset_in_src": 488803,
+  "ucode_size_bytes": 508,
+  "ucode_size_dwords": 127,
+  "ascii_metadata": [
+    {
+      "offset": 488008,
+      "text": "matW"
+    },
+    {
+      "offset": 488096,
+      "text": "matWInvT"
+    },
+    {
+      "offset": 488156,
+      "text": "matWVP"
+    },
+    {
+      "offset": 488163,
+      "text": "pack_partPosition"
+    },
+    {
+      "offset": 488216,
+      "text": "shCompressionFactors"
+    },
+    {
+      "offset": 488237,
+      "text": "shCubeMapDampnerLight"
+    },
+    {
+      "offset": 488259,
+      "text": "shDirectionalLightI"
+    },
+    {
+      "offset": 488279,
+      "text": "shHemisphericalLightB"
+    },
+    {
+      "offset": 488301,
+      "text": "shHemisphericalLightG"
+    },
+    {
+      "offset": 488323,
+      "text": "shHemisphericalLightR"
+    },
+    {
+      "offset": 488345,
+      "text": "tireDefConstants"
+    },
+    {
+      "offset": 488380,
+      "text": "tireDeformation"
+    },
+    {
+      "offset": 488396,
+      "text": "tireRotation"
+    },
+    {
+      "offset": 488409,
+      "text": "uv1CompressionFactors"
+    },
+    {
+      "offset": 488431,
+      "text": "vsUseMorph"
+    },
+    {
+      "offset": 488460,
+      "text": "wheelMorph"
+    },
+    {
+      "offset": 488471,
+      "text": "vs_3_0"
+    },
+    {
+      "offset": 488782,
+      "text": "`>`D"
+    },
+    {
+      "offset": 489695,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\61\\610b93c6-4c76ab91.updb"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 14890303437475463100,
+  "xenos_shader_type": {
+    "name": "kVertex",
+    "value": 0
+  }
+}

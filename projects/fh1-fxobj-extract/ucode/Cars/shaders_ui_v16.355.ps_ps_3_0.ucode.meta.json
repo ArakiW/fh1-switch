@@ -1,0 +1,93 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_ui_v16.fxobj",
+  "shader_name": "shaders_ui_v16",
+  "entry_index": 355,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 657168,
+  "ucode_size_bytes": 492,
+  "ucode_size_dwords": 123,
+  "ascii_metadata": [
+    {
+      "offset": 656472,
+      "text": "CarbonFiberDiffuseColor"
+    },
+    {
+      "offset": 656528,
+      "text": "CarbonFiberMipBias"
+    },
+    {
+      "offset": 656580,
+      "text": "CarbonFiberSampler"
+    },
+    {
+      "offset": 656616,
+      "text": "CarbonFiberSpecularColor2"
+    },
+    {
+      "offset": 656660,
+      "text": "CarbonFiberSpecularPower2"
+    },
+    {
+      "offset": 656704,
+      "text": "MinShadowValue"
+    },
+    {
+      "offset": 656736,
+      "text": "ShadowMaskSamp"
+    },
+    {
+      "offset": 656751,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 656800,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 656811,
+      "text": "psFogColor"
+    },
+    {
+      "offset": 656840,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 656872,
+      "text": "shDirectionalColour"
+    },
+    {
+      "offset": 656892,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 657072,
+      "text": "?7$t="
+    },
+    {
+      "offset": 657711,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\52\\52c6671e-f64ae163.updb"
+    },
+    {
+      "offset": 658247,
+      "text": "LCockpitBumpBias"
+    },
+    {
+      "offset": 658296,
+      "text": "CockpitBumpScale"
+    },
+    {
+      "offset": 658332,
+      "text": "CockpitInteriorHiSampler"
+    },
+    {
+      "offset": 658376,
+      "text": "CockpitNormalScale"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 16073119022034622042,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

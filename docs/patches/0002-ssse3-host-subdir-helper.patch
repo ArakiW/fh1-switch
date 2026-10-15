@@ -1,0 +1,69 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2000
+Subject: [PATCH 2/2] host subdirs: call rexglue_apply_target_settings on targets
+
+`rexglue_apply_target_settings()` in `cmake/rexglue_helpers.cmake`
+sets `-msse4.1 -mssse3` (and other platform flags) on AMD64 hosts.
+It is invoked from `rexglue_configure_target` (host app) and
+`rexglue_configure_module_target` (recompiled guest modules), but the
+ReXGlue host subdirs that build their own targets from the SDK source
+tree never call it.
+
+Without `-mssse3`, Clang refuses to inline a number of AMD64
+intrinsics that the host targets use directly:
+
+- `src/core/memory.cpp`: `_mm_shuffle_epi8` inside the six
+  `copy_and_swap_{16,32,64}_{aligned,unaligned}` helpers.
+- `src/audio/xma_context.cpp`: `_mm_shuffle_epi8`, `_mm_packus_epi32`,
+  `_mm_packs_epi32` for XMA frame interleaving.
+- `include/rex/audio/conversion.h`: `pshufb`-style byte-swap sequences
+  for `sequential_6_BE_to_interleaved_6_LE`.
+- `include/rex/graphics/primitive_processor.h`: `_mm_shuffle_epi8`
+  inside `ReplaceResetIndex32To24` and a few other helpers.
+
+Each subdir already includes the helpers through the top-level
+CMakeLists.txt, so the fix is just to call `rexglue_apply_target_settings()`
+on each affected target after the rest of its setup is complete.
+
+After this patch, host builds work on Linux without relying on a
+`-DCMAKE_CXX_FLAGS=-msse4.1 -mssse3` override.
+
+diff --git a/src/audio/CMakeLists.txt b/src/audio/CMakeLists.txt
+index d55f16a..d2bbc40 100644
+--- a/src/audio/CMakeLists.txt
++++ b/src/audio/CMakeLists.txt
+@@ -39,3 +39,8 @@ target_link_libraries(rexaudio
+     PUBLIC rexcore SDL3::SDL3
+     PRIVATE libavcodec libavutil
+ )
++
++# Apply the standard x86_64 / SSSE3 compile flags (xma_context.cpp uses
++# _mm_shuffle_epi8 / _mm_packus_epi32 / _mm_packs_epi32, and conversion.h
++# inlines pshufb-style byte-swap sequences).
++rexglue_apply_target_settings(rexaudio)
+diff --git a/src/core/CMakeLists.txt b/src/core/CMakeLists.txt
+index 1ddafd0..5879183 100644
+--- a/src/core/CMakeLists.txt
++++ b/src/core/CMakeLists.txt
+@@ -135,3 +135,8 @@ if(REXGLUE_ENABLE_PERF_COUNTERS)
+     target_compile_definitions(rexcore PUBLIC
+         $<$<NOT:$<CONFIG:Release>>:REXGLUE_ENABLE_PERF_COUNTERS>)
+ endif()
++
++# Apply the standard x86_64 / SSSE3 compile flags (also enables -mssse3 next
++# to -msse4.1, which the AMD64 copy_and_swap_* helpers in memory.cpp
++# require for _mm_shuffle_epi8 inlining on Clang).
++rexglue_apply_target_settings(rexcore)
+diff --git a/src/graphics/CMakeLists.txt b/src/graphics/CMakeLists.txt
+index 0d8f8af..839a599 100644
+--- a/src/graphics/CMakeLists.txt
++++ b/src/graphics/CMakeLists.txt
+@@ -158,3 +158,8 @@ if(REXGLUE_USE_D3D12)
+         dxgi
+         dxguid
+     )
+ endif()
++
++# Apply the standard x86_64 / SSSE3 compile flags (primitive_processor.h uses
++# _mm_shuffle_epi8 inside ReplaceResetIndex32To24 and a couple of inline
++# helpers that the x86_64 path requires Clang to recognize).
++rexglue_apply_target_settings(rexgpu-xenos)

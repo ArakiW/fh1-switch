@@ -1,0 +1,57 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\lights_body.fxobj",
+  "shader_name": "lights_body",
+  "entry_index": 0,
+  "type": "vs",
+  "profile": "vs_3_0",
+  "ucode_offset_in_src": 9505,
+  "ucode_size_bytes": 468,
+  "ucode_size_dwords": 117,
+  "ascii_metadata": [
+    {
+      "offset": 8831,
+      "text": "&c:\\Temp\\UPDB\\ff\\ffb274f2-128d708c.updb"
+    },
+    {
+      "offset": 9023,
+      "text": "(c_shadowTexMtxNear"
+    },
+    {
+      "offset": 9124,
+      "text": "matW"
+    },
+    {
+      "offset": 9129,
+      "text": "matWVP"
+    },
+    {
+      "offset": 9136,
+      "text": "pack_partPosition"
+    },
+    {
+      "offset": 9188,
+      "text": "q_ModelToWorld"
+    },
+    {
+      "offset": 9203,
+      "text": "uv1CompressionFactors"
+    },
+    {
+      "offset": 9225,
+      "text": "vs_3_0"
+    },
+    {
+      "offset": 10031,
+      "text": "&c:\\Temp\\UPDB\\ff\\ffb274f2-128d708c.updb"
+    },
+    {
+      "offset": 10544,
+      "text": "AmbientColor"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 12405241581888023640,
+  "xenos_shader_type": {
+    "name": "kVertex",
+    "value": 0
+  }
+}

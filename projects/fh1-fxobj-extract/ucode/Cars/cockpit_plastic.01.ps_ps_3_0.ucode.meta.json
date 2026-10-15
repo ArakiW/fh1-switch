@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\cockpit_plastic.fxobj",
+  "shader_name": "cockpit_plastic",
+  "entry_index": 1,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 12248,
+  "ucode_size_bytes": 3476,
+  "ucode_size_dwords": 869,
+  "ascii_metadata": [
+    {
+      "offset": 10747,
+      "text": "<AmbientColor"
+    },
+    {
+      "offset": 10796,
+      "text": "BlurredCubeMapBias"
+    },
+    {
+      "offset": 10848,
+      "text": "DiffuseColorMultiply"
+    },
+    {
+      "offset": 10888,
+      "text": "GaugesPlasticSuperSampler"
+    },
+    {
+      "offset": 10932,
+      "text": "MinShadowValue"
+    },
+    {
+      "offset": 10964,
+      "text": "ReflectionColor"
+    },
+    {
+      "offset": 10996,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 11028,
+      "text": "blurredCubemapSampler"
+    },
+    {
+      "offset": 11050,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 11061,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 11108,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 12248,
+      "text": "vs_available134"
+    },
+    {
+      "offset": 12264,
+      "text": "vs_available135"
+    },
+    {
+      "offset": 12280,
+      "text": "vs_availableRecorded117"
+    },
+    {
+      "offset": 12304,
+      "text": "vs_availableRecorded118"
+    },
+    {
+      "offset": 12328,
+      "text": "vs_availableRecorded119"
+    },
+    {
+      "offset": 12352,
+      "text": "ps_available47"
+    },
+    {
+      "offset": 12367,
+      "text": "D3DRS_DepthBias"
+    },
+    {
+      "offset": 12383,
+      "text": "D3DRS_SlopeScaleDepthBias"
+    },
+    {
+      "offset": 12409,
+      "text": "matWVP"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 13714089798537629308,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

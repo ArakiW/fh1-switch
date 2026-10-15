@@ -1,0 +1,61 @@
+=== nc-sweeplow-tmp.cpp : rc=1  diagnostics=13558 B ===
+  In file included from /work/.local/pinyon-shift/.local/rexglue/include/rex/memory.h:27,
+                   from /work/.local/pinyon-shift/.local/rexglue/include/rex/string.h:20,
+                   from /work/.local/pinyon-shift/.local/rexglue/include/rex/filesystem.h:22,
+                   from /work/.local/pinyon-shift/.local/rexglue/include/rex/filesystem/entry.h:19,
+                   from /work/.local/pinyon-shift/.local/rexglue/include/rex/filesystem/device.h:17,
+                   from /work/.local/pinyon-shift/.local/rexglue/include/rex/filesystem/vfs.h:19,
+                   from /work/.local/pinyon-shift/.local/rexglue/include/rex/runtime.h:24,
+                   from /work/projects/nro-slimming/src/nc-sweeplow-tmp.cpp:55:
+  /work/.local/pinyon-shift/.local/rexglue/include/rex/system/xmemory.h: In member function 'virtual bool rex::memory::BaseHeap::IsHostPageWriteWatched(uint32_t) const':
+  /work/.local/pinyon-shift/.local/rexglue/include/rex/system/xmemory.h:268:48: warning: unused parameter 'host_page_number' [-Wunused-parameter]
+    268 |   virtual bool IsHostPageWriteWatched(uint32_t host_page_number) const { return false; }
+        |                                       ~~~~~~~~~^~~~~~~~~~~~~~~~
+  In file included from /work/projects/nro-slimming/src/nc-sweeplow-tmp.cpp:91:
+  /work/projects/nro-slimming/src/fh1_trace.h: In lambda function:
+  /work/projects/nro-slimming/src/fh1_trace.h:213:40: warning: format '%s' expects argument of type 'char*', but argument 4 has type 'const spdlog::string_view_t' {aka 'const fmt::v12::basic_string_view<char>'} [-Wformat=]
+    213 |             head, sizeof(head), "SDK [%s %.*s:%u] ",
+        |                                       ~^
+        |                                        |
+        |                                        char*
+    214 |             spdlog::level::to_string_view(m.level),
+        |             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        |                                          |
+        |                                          const spdlog::string_view_t {aka const fmt::v12::basic_string_view<char>}
+  /work/projects/nro-slimming/src/nc-sweeplow-tmp.cpp: In function 'void fh1_sweep_probe(uint32_t)':
+  /work/projects/nro-slimming/src/nc-sweeplow-tmp.cpp:577:86: error: no match for 'operator+' (operand types are 'const std::memory_order' and 'unsigned int')
+    577 |     const std::uint32_t m = g_sweep_low_hits.fetch_add(1u, std::memory_order_relaxed + 1u;
+        |                                                            ~~~~~~~~~~~~~~~~~~~~~~~~~ ^ ~~
+        |                                                                 |                      |
+        |                                                                 |                      unsigned int
+        |                                                                 const std::memory_order
+  /work/projects/nro-slimming/src/nc-sweeplow-tmp.cpp: In function 'void fh1_boot_gate_report(rex::memory::Memory*)':
+  /work/projects/nro-slimming/src/nc-sweeplow-tmp.cpp:745:8: warning: unused variable 'line' [-Wunused-variable]
+    745 |   char line[256];
+        |        ^~~~
+  /work/projects/nro-slimming/src/nc-sweeplow-tmp.cpp: In function 'void {anonymous}::dump_import_totals(int)':
+  /work/projects/nro-slimming/src/nc-sweeplow-tmp.cpp:1636:13: warning: unused variable 'ignored' [-Wunused-variable]
+   1636 |     ssize_t ignored = write(fd, line, static_cast<size_t>(n));
+        |             ^~~~~~~
+  /work/projects/nro-slimming/src/nc-sweeplow-tmp.cpp:1642:15: warning: unused variable 'ignored' [-Wunused-variable]
+   1642 |       ssize_t ignored = write(fd, line, static_cast<size_t>(n));
+        |               ^~~~~~~
+  /work/projects/nro-slimming/src/nc-sweeplow-tmp.cpp: In function 'void {anonymous}::dump_import_ring(const char*)':
+  /work/projects/nro-slimming/src/nc-sweeplow-tmp.cpp:1657:13: warning: unused variable 'ignored' [-Wunused-variable]
+   1657 |     ssize_t ignored = write(fd, line, static_cast<size_t>(n));
+        |             ^~~~~~~
+  /work/projects/nro-slimming/src/nc-sweeplow-tmp.cpp:1668:15: warning: unused variable 'ignored' [-Wunused-variable]
+   1668 |       ssize_t ignored = write(fd, line, static_cast<size_t>(n));
+        |               ^~~~~~~
+  /work/projects/nro-slimming/src/nc-sweeplow-tmp.cpp: In function 'void {anonymous}::dump_guest_stack(rex::system::KernelState*, const char*, uint32_t, int)':
+  /work/projects/nro-slimming/src/nc-sweeplow-tmp.cpp:1720:13: warning: unused variable 'ignored' [-Wunused-variable]
+   1720 |     ssize_t ignored = write(fd, line, static_cast<std::size_t>(n));
+        |             ^~~~~~~
+  /work/projects/nro-slimming/src/nc-sweeplow-tmp.cpp:1764:15: warning: unused variable 'ignored' [-Wunused-variable]
+   1764 |       ssize_t ignored = write(fd, line, static_cast<std::size_t>(n));
+        |               ^~~~~~~
+  /work/projects/nro-slimming/src/nc-sweeplow-tmp.cpp:1770:13: warning: unused variable 'ignored' [-Wunused-variable]
+   1770 |     ssize_t ignored = write(fd, line, static_cast<std::size_t>(n));
+        |             ^~~~~~~
+  /work/projects/nro-slimming/src/nc-sweeplow-tmp.cpp: In function 'void {anonymous}::dump_thread_states(rex::system::KernelState*, const char*)':
+  /work/projects/nro-slimming/src/nc-sweeplow-tmp.cpp:1782:13: warning: unused variable 'ignored' [-Wunused-variable]

@@ -1,0 +1,286 @@
+===== MANIFEST -- MINED VERBATIM FRAGMENTS (NOT A SOURCE FILE) =====
+THIS IS NOT COMPILABLE AND MUST NEVER BE COMPILED OR USED AS THE ORIGINAL.
+target file : E:\AI\FH1_SWITCH\projects\nro-slimming\src\fh1_switch_main_extdata.cpp
+baseline     : totalLines=1821, 78757 bytes (pre A1-A5)
+banked before this pass : 1001 lines (see PARTIAL_crosssession_union_1001of1821.txt)
+NEW baseline lines added by this pass : 16 (all single lines, all inside gaps)
+total coverage now : 1017 of 1821 lines
+sources mined : edit.old_string arguments, write.content arguments, and grep/glob tool-result
+               context payloads, across ALL sessions, filtered to the real file path.
+every line below is a verbatim quote from a stored tool-result artifact; none was authored.
+line numbers were DERIVED, never guessed; fragments without derivable numbers say "lines UNKNOWN".
+===== END MANIFEST =====
+
+##### SECTION 1 -- NEW VERBATIM BASELINE LINES (grep/glob tool-result context, observed while file was 1821 lines) #####
+cross-check: 29 further grep lines from the same observation set fell inside already-banked
+regions and matched the banked text 29/29 with 0 mismatches, which validates the version attribution.
+<<< source: mvs_bb00b83166d74a82811ada4353ba6567 grep-result-context call (n/a) | covers original line 1009 | verbatim | >>>
+1009 |     tracef("ERR open(%s) failed: %s", path, std::strerror(errno));
+<<< source: mvs_bb00b83166d74a82811ada4353ba6567 grep-result-context call (n/a) | covers original line 1032 | verbatim | >>>
+1032 |     tracef("ERR %s bad magic 0x%08X (want 0x%08X)", path, h.magic, kMagic);
+<<< source: mvs_bb00b83166d74a82811ada4353ba6567 grep-result-context call (n/a) | covers original line 1106 | verbatim | >>>
+1106 |     tracef("dispatch table: %zu/%u null host pointers, first guest %zu", null_hosts, h.entry_count,
+<<< source: mvs_bb00b83166d74a82811ada4353ba6567 grep-result-context call (n/a) | covers original line 1181 | verbatim | >>>
+1181 |   tracef("facade %s: %zu functions registered, %zu rejected", m.label, accepted, rejected);
+<<< source: mvs_bb00b83166d74a82811ada4353ba6567 grep-result-context call (n/a) | covers original line 1183 | verbatim | >>>
+1183 |     tracef("ERR facade %s rejected %zu -- guest range vs table range mismatch", m.label, rejected);
+<<< source: mvs_bb00b83166d74a82811ada4353ba6567 grep-result-context call (n/a) | covers original line 1227 | verbatim | >>>
+1227 |   tracef("facade %s: %zu mappings loaded, image %08X-%08X, code %08X-%08X", m.label,
+<<< source: mvs_bb00b83166d74a82811ada4353ba6567 grep-result-context call (n/a) | covers original line 1496 | verbatim | >>>
+1496 |     mark("applet asked us to exit (failure branch)");
+<<< source: mvs_bb00b83166d74a82811ada4353ba6567 grep-result-context call (n/a) | covers original line 1506 | verbatim | >>>
+1506 |   tracef("loaded %zu func mappings (host_table=%zu)",
+<<< source: mvs_bb00b83166d74a82811ada4353ba6567 grep-result-context call (n/a) | covers original line 1521 | verbatim | >>>
+1521 |   tracef("facades xmedia=%s speech=%s", xmedia_ok ? "ok" : "FAILED",
+<<< source: mvs_bb00b83166d74a82811ada4353ba6567 grep-result-context call (n/a) | covers original line 1624 | verbatim | >>>
+1624 |     tracef("gpu backend='%s' abi=%u (SDK wants %u)", backend ? backend : "(null)",
+<<< source: mvs_bb00b83166d74a82811ada4353ba6567 grep-result-context call (n/a) | covers original line 1649 | verbatim | >>>
+1649 |   tracef("opening runtime at %s", root);
+<<< source: mvs_bb00b83166d74a82811ada4353ba6567 grep-result-context call (n/a) | covers original line 1659 | verbatim | >>>
+1659 |   tracef("Setup -> 0x%08X", static_cast<unsigned>(status));
+<<< source: mvs_bb00b83166d74a82811ada4353ba6567 grep-result-context call (n/a) | covers original line 1682 | verbatim | >>>
+1682 |       tracef("PROBE opendir(\"sdmc:/switch/fh1\") = %p",
+<<< source: mvs_bb00b83166d74a82811ada4353ba6567 grep-result-context call (n/a) | covers original line 1687 | verbatim | >>>
+1687 |           if (n < 12) tracef("PROBE   entry[%d] = %s", n, e->d_name);
+<<< source: mvs_bb00b83166d74a82811ada4353ba6567 grep-result-context call (n/a) | covers original line 1691 | verbatim | >>>
+1691 |         tracef("PROBE readdir -> %d entries", n);
+<<< source: mvs_bb00b83166d74a82811ada4353ba6567 grep-result-context call (n/a) | covers original line 1697 | verbatim | >>>
+1697 |         tracef("PROBE fopen(default.xex) OK, %ld bytes", std::ftell(f));
+
+##### SECTION 2 -- edit.old_string FRAGMENTS ANCHORED TO BASELINE (corroborating already-banked text; added 0 new lines) #####
+<<< source: mvs_a9846bcc02e740f1a109d3afd7b3fede edit call call_function_biizqib6ltws_1 | covers original lines 1736-1745 | verbatim | anchor=10-consecutive-known-lines | >>>
+1736 |   unsigned frames = 0;
+1737 |   mark("entering heartbeat loop");
+1738 |   int first_tick = 1;
+1739 |   while (appletMainLoop()) {
+1740 |     consoleUpdate(nullptr);
+1741 |     svcSleepThread(1000000000ull / 30ull);
+1742 |     if (first_tick) {
+1743 |       // First frame, not first second: the run is too short for the 30-frame
+1744 |       // period to be reliable.
+1745 |       dump_import_ring("first-tick");
+<<< source: mvs_bb00b83166d74a82811ada4353ba6567 edit call call_function_wg36emwnth0k_1 | covers original lines 234-242 | verbatim | anchor=9-consecutive-known-lines | >>>
+ 234 | #if FH1_CALL_CENSUS
+ 235 | #include <fcntl.h>
+ 236 | #include <unistd.h>
+ 237 | 
+ 238 | #include <cstdarg>
+ 239 | #include <cstdint>
+ 240 | #include <cstdio>
+ 241 | #include <cstring>
+ 242 | 
+<<< source: mvs_bb00b83166d74a82811ada4353ba6567 edit call call_function_erem7k9tucpl_1 | covers original lines 343-353 | verbatim | anchor=11-consecutive-known-lines | >>>
+ 343 | [[gnu::noinline]] void fh1_pc_sample(const char* fn, std::uint8_t* base) {
+ 344 |   const std::uint32_t n = g_pc_entries.fetch_add(1u, std::memory_order_relaxed) + 1u;
+ 345 |   if (n % kPcSampleStride != 0) {
+ 346 |     return;
+ 347 |   }
+ 348 |   const std::uint32_t w = g_pc_written.fetch_add(1u, std::memory_order_relaxed);
+ 349 |   g_pc_samples.fetch_add(1u, std::memory_order_relaxed);
+ 350 |   g_ring_fn[w % kPcRing] = fn;
+ 351 |   g_ring_base[w % kPcRing] = static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(base));
+ 352 | }
+ 353 | 
+<<< source: mvs_bb00b83166d74a82811ada4353ba6567 edit call call_function_y25bukh0gan0_1 | covers original lines 1797-1817 | verbatim | anchor=12-consecutive-known-lines | >>>
+1797 | #if FH1_CALL_CENSUS
+1798 |       // Counters are in pinyon_shift_pch.h; this only reports them.  Placed here, on
+1799 |       // the heartbeat, because the harness kills the emulator with taskkill and
+1800 |       // TerminateProcess runs neither atexit nor signal handlers.
+1801 |       fh1_watch_report();
+1802 |       fh1_pc_report();
+1803 |       fh1_walk_report();
+1804 | #endif
+1805 | #if FH1_WAITER_SEARCH
+1806 |       // Same reason as the call census: the stall path only fires when a thread is
+1807 |       // already frozen, so the queue's terminal state has to come from the heartbeat.
+1808 |       if (auto* ks = runtime.kernel_state()) {
+1809 |         fh1_waiter_search_job_queue_tick(ks->memory());
+1810 |         fh1_handle_table_dump(ks->memory());
+1811 |         fh1_boot_gate_report(ks->memory());
+1812 |       }
+1813 | #endif
+1814 |     }
+1815 |   }
+1816 |   mark("appletMainLoop returned false -> exiting");
+1817 | 
+<<< source: mvs_bb00b83166d74a82811ada4353ba6567 edit call call_function_ctqyp9l0q7m4_1 | covers original lines 338-342 | verbatim | anchor=5-consecutive-known-lines | >>>
+ 338 | std::atomic<std::uint32_t> g_pc_entries{0};
+ 339 | std::atomic<std::uint32_t> g_pc_samples{0};
+ 340 | std::atomic<std::uint32_t> g_pc_written{0};
+ 341 | }  // namespace
+ 342 | 
+
+##### SECTION 3 -- FRAGMENTS FROM OLDER FILE REVISIONS (NOT confirmed as baseline text) #####
+These old_strings come from sessions whose file was a much earlier revision (266/1312/1371 lines).
+Their anchors matched only because part of the fragment overlapped unchanged banked lines.
+The lines inside gaps are therefore reported but NOT counted toward coverage.
+<<< source: mvs_40997afdd1834cf1aa7bd8053e8b326c edit call call_function_smsqhbf2ceey_1 | derived position lines 126-131 | verbatim BUT baseline status UNCONFIRMED (older revision) | >>>
+ 126 | namespace fh1_extdata_speech {
+ 127 | extern ::PPCFunc* kHostTable[];
+ 128 | extern volatile std::size_t kHostTableSize;
+ 129 | }  // namespace fh1_extdata_speech
+ 130 | 
+ 131 | namespace {
+
+##### SECTION 4 -- VERBATIM FRAGMENTS WITH NO DERIVABLE LINE NUMBERS (lines UNKNOWN -- position not guessed) #####
+These are verbatim quotes from the 1821-line baseline revision, but no anchor chain places them.
+<<< source: mvs_577488c980ec4d6c895676e4d667eaac edit call call_01a0ee08809e7691b40e077c | lines UNKNOWN | verbatim [from an EARLIER file revision] | 4 lines | >>>
+     | namespace fh1_extdata {
+     | extern ::PPCFunc* kHostTable[];
+     | constexpr std::size_t kHostTableSize = sizeof(kHostTable) / sizeof(kHostTable[0]);
+     | }  // namespace fh1_extdata
+<<< source: mvs_577488c980ec4d6c895676e4d667eaac edit call call_01a0ee0d983477cb8b19f64d | lines UNKNOWN | verbatim [from an EARLIER file revision] | 4 lines | >>>
+     | namespace fh1_extdata {
+     | extern ::PPCFunc* kHostTable[];
+     | extern const std::size_t kHostTableSize;
+     | }  // namespace fh1_extdata
+<<< source: mvs_40997afdd1834cf1aa7bd8053e8b326c edit call call_function_39ec2ddtovr1_1 | lines UNKNOWN | verbatim [from an EARLIER file revision] | 1 lines | >>>
+     |   fh1_install_crash_handler();
+<<< source: mvs_40997afdd1834cf1aa7bd8053e8b326c edit call call_function_k36dhah7g9gp_1 | lines UNKNOWN | verbatim [from an EARLIER file revision] | 1 lines | >>>
+     |       dump_thread_states(runtime.kernel_state(), "heartbeat");
+<<< source: mvs_40997afdd1834cf1aa7bd8053e8b326c edit call call_function_w6ctol6adn43_1 | lines UNKNOWN | verbatim [from an EARLIER file revision] | 8 lines | >>>
+     | #if FH1_HOSTPTR_SCAN
+     |       // Where are host pointers stored in guest memory?  The leaked value appears in
+     |       // none of this project's logs, which is the whole reason for an in-tree probe.
+     |       // A full ranked report on pass 1 and every 60th pass, one count-only line
+     |       // otherwise, so a 1 Hz scanner that finds 50,000 leaks does not write 50,000
+     |       // lines per second.
+     |       fh1_hostptr_scan::tick(runtime.kernel_state()->memory(), "heartbeat");
+     | #endif
+<<< source: mvs_4c206be60b584aa4968f127088769714 edit call call_6c97baec00044d98a3310719 | lines UNKNOWN | verbatim [from an EARLIER file revision] | 5 lines | >>>
+     |       if (auto* ks = runtime.kernel_state()) {
+     |         fh1_hostptr_scan::tick(ks->memory(), "heartbeat");
+     |       }
+     | #endif
+     |     }
+<<< source: mvs_4c206be60b584aa4968f127088769714 edit call call_f1da3388550840b38cf770af | lines UNKNOWN | verbatim [from an EARLIER file revision] | 3 lines | >>>
+     | }  // namespace fh1_hostptr_scan
+     | #endif  // FH1_HOSTPTR_SCAN
+     | 
+<<< source: mvs_bb00b83166d74a82811ada4353ba6567 edit call call_function_uoylunjtbwhy_1 | lines UNKNOWN | verbatim | 5 lines | >>>
+     | const char* g_ring_fn[kPcRing] = {};std::uint32_t g_ring_base[kPcRing] = {};
+     | std::atomic<std::uint32_t> g_pc_entries{0};
+     | std::atomic<std::uint32_t> g_pc_samples{0};
+     | std::atomic<std::uint32_t> g_pc_written{0};
+     | 
+<<< source: mvs_bb00b83166d74a82811ada4353ba6567 edit call call_function_cumidosbcgd5_1 | lines UNKNOWN | verbatim | 13 lines | >>>
+     | void fh1_pc_report() {  const std::uint32_t e = g_pc_entries.load(std::memory_order_relaxed);
+     |   const std::uint32_t s = g_pc_samples.load(std::memory_order_relaxed);
+     |   const std::uint32_t w = g_pc_written.load(std::memory_order_relaxed);
+     |   // e == 0 means the hook never ran.  That is a different statement from "the guest
+     |   // entered no functions", and it must be distinguishable at a glance.
+     |   char line[256];
+     |   int n = snprintf(line, sizeof(line),
+     |                    "PC-SAMPLE entries=%u samples=%u stride=%u ring=%u %s\n", e, s,
+     |                    kPcSampleStride, kPcRing,
+     |                    e == 0 ? "  <== HOOK NEVER RAN: this is a probe fault, not a guest result"
+     |                           : "");
+     |   WatchEmit("%s", line);
+     | 
+<<< source: mvs_bb00b83166d74a82811ada4353ba6567 edit call call_function_99oqidzim3qo_1 | lines UNKNOWN | verbatim | 3 lines | >>>
+     |     n = snprintf(line, sizeof(line), "  i=%-4u fn=%s base=%08X\n", i - lo,
+     |                  g_ring_fn[k] ? g_ring_fn[k] : "(null)", g_ring_base[k]);
+     | 
+<<< source: mvs_bb00b83166d74a82811ada4353ba6567 edit call call_function_rdwr2rfd12o0_1 | lines UNKNOWN | verbatim | 5 lines | >>>
+     |   fh1_trace::sd_flush();
+     | }
+     | 
+     | // Hook called from the SDK's Runtime::Setup when that TU is compiled with
+     | 
+<<< source: mvs_bb00b83166d74a82811ada4353ba6567 edit call call_function_7rw3d42wz36i_1 | lines UNKNOWN | verbatim | 18 lines | >>>
+     |     if (++frames % 30 == 0) {
+     |       std::fprintf(stdout, "fh1-switch: alive %u s\n", frames / 30);
+     |       std::fflush(stdout);
+     |       consoleUpdate(nullptr);
+     |       tracef("alive %u s", frames / 30);
+     |       // The guest may have stopped between two heartbeats, so the ring is the
+     |       // only record of what it was doing. Dumping it to its own file (not the
+     |       // batched trace) means it survives the same way the crash probes do.
+     |       dump_import_ring("heartbeat");
+     |       // The whole-run per-name table, on the same cadence and for the same
+     |       // reason. Neither exit path (signal handler, atexit) can be relied on
+     |       // here: the harness kills the emulator, and that is a hard terminate on
+     |       // Windows, not a signal.
+     |       if (g_import_fd >= 0) {
+     |         dump_import_totals(g_import_fd);
+     |       }
+     |       dump_thread_states(runtime.kernel_state(), "heartbeat");
+     | 
+<<< source: mvs_bb00b83166d74a82811ada4353ba6567 edit call call_function_s6sbivt814d9_1 | lines UNKNOWN | verbatim | 5 lines | >>>
+     |       if (auto* ks = runtime.kernel_state()) {
+     |         fh1_hostptr_scan::tick(ks->memory(), "heartbeat");
+     |       }
+     | #endif
+     | 
+<<< source: mvs_bb00b83166d74a82811ada4353ba6567 edit call call_function_biyv5dcu86f4_1 | lines UNKNOWN | verbatim | 5 lines | >>>
+     |       if (auto* ks = runtime.kernel_state()) {
+     |         fh1_hostptr_scan::tick(ks->memory(), "heartbeat");
+     |       }
+     |       hb_marker("EXIT", "hostptr-scan");
+     | 
+<<< source: mvs_bb00b83166d74a82811ada4353ba6567 edit call call_function_gn94jiu9dkww_1 | lines UNKNOWN | verbatim | 4 lines | >>>
+     |       if (auto* ks = runtime.kernel_state()) {
+     |         fh1_handle_census::tick(ks, "heartbeat");
+     |       }
+     | 
+<<< source: mvs_bb00b83166d74a82811ada4353ba6567 edit call call_function_kzfzc5lju81d_1 | lines UNKNOWN | verbatim | 5 lines | >>>
+     |       if (auto* ks = runtime.kernel_state()) {
+     |         fh1_guest_gap::tick(ks->memory(), "heartbeat");
+     |       }
+     | #endif
+     | 
+<<< source: mvs_bb00b83166d74a82811ada4353ba6567 edit call call_function_pcv61e8sc3k4_1 | lines UNKNOWN | verbatim | 9 lines | >>>
+     | // A1: GetCurrentThreadId() for the per-record thread id in fh1_pc_sample.  The
+     | // project builds for Switch via devkitA64, which targets the Windows API and
+     | // defines _WIN32; switch.h already pulls windows.h in, but include it explicitly
+     | // so the call does not depend on include order.  On a Linux host build (not the
+     | // target here) fall back to gettid() from <unistd.h>, which is already included.
+     | #if defined(_WIN32) || defined(__SWITCH__)
+     | #include <windows.h>
+     | #endif
+     | 
+<<< source: mvs_bb00b83166d74a82811ada4353ba6567 edit call call_function_4knmfjk0m74x_1 | lines UNKNOWN | verbatim | 25 lines | >>>
+     |   const std::uint32_t w = g_pc_written.fetch_add(1u, std::memory_order_relaxed);
+     |   g_pc_samples.fetch_add(1u, std::memory_order_relaxed);
+     |   const std::uint32_t k = w % kPcRing;
+     |   // A1: the HOST thread id of the guest thread that entered this function.  This is
+     |   // the value GetCurrentThreadId() on the devkitA64/Windows target, and gettid() on a
+     |   // Linux host build.  It is a thread id, never a runtime code address: the sampler
+     |   // still records only the compile-time function-name string, so no address
+     |   // resolution is introduced.
+     |   std::uint32_t tid = 0;
+     | #if defined(_WIN32) || defined(__SWITCH__)
+     |   tid = static_cast<std::uint32_t>(::GetCurrentThreadId());
+     | #else
+     |   tid = static_cast<std::uint32_t>(::gettid());
+     | #endif
+     |   g_ring_fn[k] = fn;
+     |   g_ring_base[k] = static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(base));
+     |   g_ring_tid[k] = tid;
+     |   // A2: the sequence number IS w, the absolute "k-th entry ever" count, and it is
+     |   // stored after the payload so a report that observes a new sequence number is
+     |   // likely to observe its tid/fn/base too.  It is deliberately not the slot index k,
+     |   // which repeats every kPcRing writes; that difference is what makes a wrapped ring
+     |   // detectable instead of silently looking like a short run.
+     |   g_ring_seq[k] = w;
+     | }
+     | 
+
+##### SECTION 5 -- SOURCES MINED THAT YIELDED NO BASELINE TEXT #####
+- write.content call_01a0edfb073b72b0855b7134 (session mvs_577488c980ec4d6c895676e4d667eaac, 266 lines):
+  a full-file body of a 266-line revision; unanchorable against the 1821 baseline. Not used.
+- 16 post-edit read chunks (totalLines 1843..1970): each was mapped back to baseline coordinates by
+  exhaustive offset search. 7 mapped cleanly (d=9,22,41,49,78,97,102) but ALL of them land inside
+  already-banked ranges; the 9 that fall inside gaps either contain an edit site or have zero known
+  baseline overlap, so no baseline line could be verified from them.
+
+===== COVERAGE AFTER THIS PASS =====
+covered: 1017 of 1821 lines
+contiguous ranges : 1-129, 225-559, 620-739, 755-989, 1436-1495, 1700-1821
+isolated new lines inside gaps : 1009, 1032, 1106, 1181, 1183, 1227, 1496, 1506, 1521, 1624,
+                                   1649, 1659, 1682, 1687, 1691, 1697
+STILL MISSING ranges : 130-224, 560-619, 740-754, 990-1435, 1496-1699
+(each of those five is still open as a contiguous range; the isolated lines above merely punch
+ single-line holes inside 990-1435 and 1496-1699)
+merged coverage is NOT contiguous.
+===== END =====

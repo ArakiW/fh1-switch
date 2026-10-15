@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\DriverHands\\Sleeves02.fxobj",
+  "shader_name": "Sleeves02",
+  "entry_index": 4,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 23308,
+  "ucode_size_bytes": 2436,
+  "ucode_size_dwords": 609,
+  "ascii_metadata": [
+    {
+      "offset": 21588,
+      "text": "DiffuseColor"
+    },
+    {
+      "offset": 21636,
+      "text": "FresnelPower"
+    },
+    {
+      "offset": 21684,
+      "text": "FuzzBrightness"
+    },
+    {
+      "offset": 21716,
+      "text": "FuzzColor"
+    },
+    {
+      "offset": 21744,
+      "text": "Glossiness"
+    },
+    {
+      "offset": 21772,
+      "text": "NormalMapBiasFabric"
+    },
+    {
+      "offset": 21808,
+      "text": "NormalMapScaleFabric"
+    },
+    {
+      "offset": 21848,
+      "text": "ShadowMaskSamp"
+    },
+    {
+      "offset": 21880,
+      "text": "SpecularColor"
+    },
+    {
+      "offset": 21912,
+      "text": "diffuseApendagesSampler"
+    },
+    {
+      "offset": 21936,
+      "text": "fabricNMLSampler"
+    },
+    {
+      "offset": 21953,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 21984,
+      "text": "shDirectionalColour"
+    },
+    {
+      "offset": 22020,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 22176,
+      "text": "?fff"
+    },
+    {
+      "offset": 23308,
+      "text": "D3DRS_DepthBias"
+    },
+    {
+      "offset": 23324,
+      "text": "D3DRS_SlopeScaleDepthBias"
+    },
+    {
+      "offset": 23350,
+      "text": "matWVP"
+    },
+    {
+      "offset": 23357,
+      "text": "matWV"
+    },
+    {
+      "offset": 23363,
+      "text": "matW"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 2591007201399448708,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

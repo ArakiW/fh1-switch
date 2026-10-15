@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\detail_glass_red.fxobj",
+  "shader_name": "detail_glass_red",
+  "entry_index": 3,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 14693,
+  "ucode_size_bytes": 5448,
+  "ucode_size_dwords": 1362,
+  "ascii_metadata": [
+    {
+      "offset": 12528,
+      "text": "Direct"
+    },
+    {
+      "offset": 12568,
+      "text": "DynamicEnvLightmapDampner"
+    },
+    {
+      "offset": 12612,
+      "text": "FresnelAmount"
+    },
+    {
+      "offset": 12644,
+      "text": "FresnelBias"
+    },
+    {
+      "offset": 12656,
+      "text": "FresnelPow"
+    },
+    {
+      "offset": 12667,
+      "text": "Glancing"
+    },
+    {
+      "offset": 12692,
+      "text": "StaticEnvLightmapDampner"
+    },
+    {
+      "offset": 12717,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 12752,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 12763,
+      "text": "envSampler"
+    },
+    {
+      "offset": 12792,
+      "text": "envStaticSampler"
+    },
+    {
+      "offset": 12809,
+      "text": "psDynCubeLogLuvDecode"
+    },
+    {
+      "offset": 12848,
+      "text": "psStatCubeLogLuvDecode"
+    },
+    {
+      "offset": 12871,
+      "text": "trackLightmapSampler"
+    },
+    {
+      "offset": 12892,
+      "text": "useStaticCubeMap"
+    },
+    {
+      "offset": 12909,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 14696,
+      "text": "vs_available134"
+    },
+    {
+      "offset": 14712,
+      "text": "vs_available135"
+    },
+    {
+      "offset": 14728,
+      "text": "vs_availableRecorded117"
+    },
+    {
+      "offset": 14752,
+      "text": "vs_availableRecorded118"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 11857283903829758084,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

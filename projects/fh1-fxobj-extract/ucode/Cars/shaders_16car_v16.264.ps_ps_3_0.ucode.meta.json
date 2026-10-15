@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_16car_v16.fxobj",
+  "shader_name": "shaders_16car_v16",
+  "entry_index": 264,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 433000,
+  "ucode_size_bytes": 1500,
+  "ucode_size_dwords": 375,
+  "ascii_metadata": [
+    {
+      "offset": 432316,
+      "text": "StaticEnvSHUpper"
+    },
+    {
+      "offset": 432352,
+      "text": "StripeColor"
+    },
+    {
+      "offset": 432364,
+      "text": "StripeMetallicAmt"
+    },
+    {
+      "offset": 432382,
+      "text": "StripePaintScale"
+    },
+    {
+      "offset": 432399,
+      "text": "TwoToneBias"
+    },
+    {
+      "offset": 432411,
+      "text": "TwoToneColor"
+    },
+    {
+      "offset": 432440,
+      "text": "TwoTonePower"
+    },
+    {
+      "offset": 432453,
+      "text": "TwoToneScale"
+    },
+    {
+      "offset": 432466,
+      "text": "UseDiffuseInsteadOfSH"
+    },
+    {
+      "offset": 432488,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 432504,
+      "text": "baseSampler"
+    },
+    {
+      "offset": 432516,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 432527,
+      "text": "dynamicLights4"
+    },
+    {
+      "offset": 432542,
+      "text": "dynamicLights5"
+    },
+    {
+      "offset": 432557,
+      "text": "envStaticSampler"
+    },
+    {
+      "offset": 432574,
+      "text": "premultipliedAlpha"
+    },
+    {
+      "offset": 432612,
+      "text": "psDeferredHeadlightEnable"
+    },
+    {
+      "offset": 432638,
+      "text": "psFogColor"
+    },
+    {
+      "offset": 432668,
+      "text": "psIsStockRaceCar"
+    },
+    {
+      "offset": 432685,
+      "text": "psLightDirWS"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 17081162494912420013,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

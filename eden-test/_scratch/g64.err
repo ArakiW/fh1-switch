@@ -1,0 +1,6 @@
+In file included from /work/.local/pinyon-shift/.local/generated/default/pinyon_shift_funcs.64.h:3,
+                 from /work/.local/pinyon-shift/.local/generated/default/pinyon_shift_recomp.64.cpp:1:
+/work/.local/pinyon-shift/.local/generated/default/pinyon_shift_pch.h:24:10: fatal error: rex/ppc.h: No such file or directory
+   24 | #include <rex/ppc.h>
+      |          ^~~~~~~~~~~
+compilation terminated.

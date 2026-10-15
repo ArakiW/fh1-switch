@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_ui_v16.fxobj",
+  "shader_name": "shaders_ui_v16",
+  "entry_index": 264,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 456348,
+  "ucode_size_bytes": 1348,
+  "ucode_size_dwords": 337,
+  "ascii_metadata": [
+    {
+      "offset": 454945,
+      "text": "TwoToneScale"
+    },
+    {
+      "offset": 454958,
+      "text": "UseDiffuseInsteadOfSH"
+    },
+    {
+      "offset": 454980,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 454996,
+      "text": "baseSampler"
+    },
+    {
+      "offset": 455008,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 455019,
+      "text": "dynamicLights4"
+    },
+    {
+      "offset": 455034,
+      "text": "dynamicLights5"
+    },
+    {
+      "offset": 455049,
+      "text": "envBackgroundSampler"
+    },
+    {
+      "offset": 455070,
+      "text": "envSampler"
+    },
+    {
+      "offset": 455081,
+      "text": "envStaticSampler"
+    },
+    {
+      "offset": 455098,
+      "text": "premultipliedAlpha"
+    },
+    {
+      "offset": 455136,
+      "text": "psDeferredHeadlightEnable"
+    },
+    {
+      "offset": 455162,
+      "text": "psDynCubeLogLuvDecode"
+    },
+    {
+      "offset": 455184,
+      "text": "psFogColor"
+    },
+    {
+      "offset": 455212,
+      "text": "psIsStockRaceCar"
+    },
+    {
+      "offset": 455229,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 455276,
+      "text": "psLightMapColour"
+    },
+    {
+      "offset": 455293,
+      "text": "psStatCubeLogLuvDecode"
+    },
+    {
+      "offset": 455316,
+      "text": "psUseBackgroundMap"
+    },
+    {
+      "offset": 455335,
+      "text": "reflectionScaler"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 7901716185604492036,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

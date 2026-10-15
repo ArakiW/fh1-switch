@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\cockpit_tiling_cloth.fxobj",
+  "shader_name": "cockpit_tiling_cloth",
+  "entry_index": 1,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 12712,
+  "ucode_size_bytes": 3532,
+  "ucode_size_dwords": 883,
+  "ascii_metadata": [
+    {
+      "offset": 11204,
+      "text": "AODark"
+    },
+    {
+      "offset": 11244,
+      "text": "AOLight"
+    },
+    {
+      "offset": 11268,
+      "text": "AmbientColor"
+    },
+    {
+      "offset": 11316,
+      "text": "BumpScale"
+    },
+    {
+      "offset": 11344,
+      "text": "BumpTile"
+    },
+    {
+      "offset": 11372,
+      "text": "ClothNormalSuperSampler"
+    },
+    {
+      "offset": 11412,
+      "text": "DiffuseColor"
+    },
+    {
+      "offset": 11444,
+      "text": "Glossiness"
+    },
+    {
+      "offset": 11472,
+      "text": "InteriorAOSampler"
+    },
+    {
+      "offset": 11490,
+      "text": "MinShadowValue"
+    },
+    {
+      "offset": 11524,
+      "text": "SpecularColor"
+    },
+    {
+      "offset": 11556,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 11572,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 11583,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 11628,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 12712,
+      "text": "vs_available134"
+    },
+    {
+      "offset": 12728,
+      "text": "vs_available135"
+    },
+    {
+      "offset": 12744,
+      "text": "vs_availableRecorded117"
+    },
+    {
+      "offset": 12768,
+      "text": "vs_availableRecorded118"
+    },
+    {
+      "offset": 12792,
+      "text": "vs_availableRecorded119"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 4618011449661537538,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

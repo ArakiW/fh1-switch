@@ -1,0 +1,57 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_ui_v16.fxobj",
+  "shader_name": "shaders_ui_v16",
+  "entry_index": 269,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 468556,
+  "ucode_size_bytes": 332,
+  "ucode_size_dwords": 83,
+  "ascii_metadata": [
+    {
+      "offset": 467988,
+      "text": "ShadowMaskSamp"
+    },
+    {
+      "offset": 468020,
+      "text": "SpecularAmount"
+    },
+    {
+      "offset": 468068,
+      "text": "SpecularColor"
+    },
+    {
+      "offset": 468116,
+      "text": "SpecularPower"
+    },
+    {
+      "offset": 468148,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 468196,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 468224,
+      "text": "psFogColor"
+    },
+    {
+      "offset": 468252,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 468284,
+      "text": "shDirectionalColourAndLum"
+    },
+    {
+      "offset": 468328,
+      "text": "ps_3_0"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 9067036451990778061,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

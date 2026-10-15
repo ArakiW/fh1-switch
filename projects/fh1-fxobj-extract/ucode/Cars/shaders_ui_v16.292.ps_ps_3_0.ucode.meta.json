@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_ui_v16.fxobj",
+  "shader_name": "shaders_ui_v16",
+  "entry_index": 292,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 508359,
+  "ucode_size_bytes": 784,
+  "ucode_size_dwords": 196,
+  "ascii_metadata": [
+    {
+      "offset": 507604,
+      "text": "Direct"
+    },
+    {
+      "offset": 507644,
+      "text": "DynamicEnvLightmapDampner"
+    },
+    {
+      "offset": 507688,
+      "text": "FresnelBiasA"
+    },
+    {
+      "offset": 507701,
+      "text": "FresnelPower"
+    },
+    {
+      "offset": 507732,
+      "text": "FresnelScale"
+    },
+    {
+      "offset": 507764,
+      "text": "Glancing"
+    },
+    {
+      "offset": 507792,
+      "text": "ShadowMaskSamp"
+    },
+    {
+      "offset": 507824,
+      "text": "StaticEnvLightmapDampner"
+    },
+    {
+      "offset": 507849,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 507876,
+      "text": "envBackgroundSampler"
+    },
+    {
+      "offset": 507897,
+      "text": "envSampler"
+    },
+    {
+      "offset": 507908,
+      "text": "envStaticSampler"
+    },
+    {
+      "offset": 507925,
+      "text": "psDynCubeLogLuvDecode"
+    },
+    {
+      "offset": 507964,
+      "text": "psFogColor"
+    },
+    {
+      "offset": 507992,
+      "text": "psStatCubeLogLuvDecode"
+    },
+    {
+      "offset": 508015,
+      "text": "psUseBackgroundMap"
+    },
+    {
+      "offset": 508034,
+      "text": "useStaticCubeMap"
+    },
+    {
+      "offset": 508051,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 509155,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\52\\52c6671e-f64ae163.updb"
+    },
+    {
+      "offset": 509732,
+      "text": "DynamicEnvLightmapDampner"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 8900708204985663205,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

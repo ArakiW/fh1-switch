@@ -1,0 +1,53 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_slod_v16.fxobj",
+  "shader_name": "shaders_slod_v16",
+  "entry_index": 519,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 971364,
+  "ucode_size_bytes": 200,
+  "ucode_size_dwords": 50,
+  "ascii_metadata": [
+    {
+      "offset": 970795,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\bd\\bdbf1dbc-087a3f94.updb"
+    },
+    {
+      "offset": 970991,
+      "text": "(TrackDynamicShadowColor"
+    },
+    {
+      "offset": 971048,
+      "text": "TrackGeoShadowAlpha"
+    },
+    {
+      "offset": 971100,
+      "text": "TrackLightmapDarkColor_Point"
+    },
+    {
+      "offset": 971148,
+      "text": "TrackLightmapLightColor_Point"
+    },
+    {
+      "offset": 971196,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 971615,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\bd\\bdbf1dbc-087a3f94.updb"
+    },
+    {
+      "offset": 972072,
+      "text": "CockpitPlasticPaintScale"
+    },
+    {
+      "offset": 972132,
+      "text": "CockpitSpecularAmount"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 17424015637651528754,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

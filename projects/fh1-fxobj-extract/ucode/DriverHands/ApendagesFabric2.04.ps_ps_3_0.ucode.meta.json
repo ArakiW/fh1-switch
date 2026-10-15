@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\DriverHands\\ApendagesFabric2.fxobj",
+  "shader_name": "ApendagesFabric2",
+  "entry_index": 4,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 22860,
+  "ucode_size_bytes": 2284,
+  "ucode_size_dwords": 571,
+  "ascii_metadata": [
+    {
+      "offset": 21235,
+      "text": "4AmbientAmt"
+    },
+    {
+      "offset": 21280,
+      "text": "ApendagesNMLSampler"
+    },
+    {
+      "offset": 21316,
+      "text": "DiffuseColor"
+    },
+    {
+      "offset": 21364,
+      "text": "Glossiness"
+    },
+    {
+      "offset": 21392,
+      "text": "ShadowMaskSamp"
+    },
+    {
+      "offset": 21407,
+      "text": "SpecularColor"
+    },
+    {
+      "offset": 21440,
+      "text": "fabricNMLSampler"
+    },
+    {
+      "offset": 21457,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 21504,
+      "text": "shDirectionalColour"
+    },
+    {
+      "offset": 21540,
+      "text": "shLightScalars"
+    },
+    {
+      "offset": 21588,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 21740,
+      "text": "?fff"
+    },
+    {
+      "offset": 22258,
+      "text": "lC!)8("
+    },
+    {
+      "offset": 22860,
+      "text": "D3DRS_DepthBias"
+    },
+    {
+      "offset": 22876,
+      "text": "D3DRS_SlopeScaleDepthBias"
+    },
+    {
+      "offset": 22902,
+      "text": "matWVP"
+    },
+    {
+      "offset": 22909,
+      "text": "matWV"
+    },
+    {
+      "offset": 22915,
+      "text": "matW"
+    },
+    {
+      "offset": 22920,
+      "text": "matWInvT"
+    },
+    {
+      "offset": 22929,
+      "text": "matVInv"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 1690253592141738358,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_v16.fxobj",
+  "shader_name": "shaders_v16",
+  "entry_index": 246,
+  "type": "vs",
+  "profile": "vs_3_0",
+  "ucode_offset_in_src": 476846,
+  "ucode_size_bytes": 660,
+  "ucode_size_dwords": 165,
+  "ascii_metadata": [
+    {
+      "offset": 476184,
+      "text": "TrackGeoShadowNormal_SpecAmount"
+    },
+    {
+      "offset": 476248,
+      "text": "TrackGeoShadowPoint"
+    },
+    {
+      "offset": 476300,
+      "text": "TrackSunColor_SpecGlossy"
+    },
+    {
+      "offset": 476344,
+      "text": "c_vsEyePosWS"
+    },
+    {
+      "offset": 476357,
+      "text": "matW"
+    },
+    {
+      "offset": 476444,
+      "text": "matWVP"
+    },
+    {
+      "offset": 476451,
+      "text": "pack_partPosition"
+    },
+    {
+      "offset": 476469,
+      "text": "tireDefConstants"
+    },
+    {
+      "offset": 476504,
+      "text": "tireDeformation"
+    },
+    {
+      "offset": 476520,
+      "text": "tireRotation"
+    },
+    {
+      "offset": 476533,
+      "text": "vsLightDirWS"
+    },
+    {
+      "offset": 476564,
+      "text": "wheelMorph"
+    },
+    {
+      "offset": 476575,
+      "text": "wheelScale"
+    },
+    {
+      "offset": 476586,
+      "text": "vs_3_0"
+    },
+    {
+      "offset": 476810,
+      "text": "` P&"
+    },
+    {
+      "offset": 476846,
+      "text": "`=@C"
+    },
+    {
+      "offset": 476902,
+      "text": "z;X$"
+    },
+    {
+      "offset": 477607,
+      "text": "l!-,"
+    },
+    {
+      "offset": 477687,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\cf\\cfe1c42d-9cd882ff.updb"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 2556008618637602183,
+  "xenos_shader_type": {
+    "name": "kVertex",
+    "value": 0
+  }
+}

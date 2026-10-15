@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\track\\reference.fxobj",
+  "shader_name": "reference",
+  "entry_index": 1,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 3684,
+  "ucode_size_bytes": 256,
+  "ucode_size_dwords": 64,
+  "ascii_metadata": [
+    {
+      "offset": 2640,
+      "text": "Diff_OpacSampler"
+    },
+    {
+      "offset": 2676,
+      "text": "c360_0"
+    },
+    {
+      "offset": 2716,
+      "text": "sunColor"
+    },
+    {
+      "offset": 2744,
+      "text": "sunDir"
+    },
+    {
+      "offset": 2784,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 3480,
+      "text": "sunDir"
+    },
+    {
+      "offset": 3487,
+      "text": "sunColor"
+    },
+    {
+      "offset": 3496,
+      "text": "positionOffset"
+    },
+    {
+      "offset": 3511,
+      "text": "positionScale"
+    },
+    {
+      "offset": 3525,
+      "text": "uvOffsetScale"
+    },
+    {
+      "offset": 3539,
+      "text": "V2LightmapColor1"
+    },
+    {
+      "offset": 3556,
+      "text": "V2LightmapColor2"
+    },
+    {
+      "offset": 3573,
+      "text": "Diff_OpacSampler"
+    },
+    {
+      "offset": 3590,
+      "text": "c360_0"
+    },
+    {
+      "offset": 3597,
+      "text": "viewInv"
+    },
+    {
+      "offset": 3609,
+      "text": "worldI"
+    },
+    {
+      "offset": 3616,
+      "text": "worldIT"
+    },
+    {
+      "offset": 3624,
+      "text": "world"
+    },
+    {
+      "offset": 3630,
+      "text": "Default"
+    },
+    {
+      "offset": 3638,
+      "text": "Rendering"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 3378033217688897150,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

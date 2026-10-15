@@ -1,0 +1,29 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\DriverHands\\ApendagesFabric2.fxobj",
+  "shader_name": "ApendagesFabric2",
+  "entry_index": 2,
+  "type": "vs",
+  "profile": "vs_3_0",
+  "ucode_offset_in_src": 19072,
+  "ucode_size_bytes": 372,
+  "ucode_size_dwords": 93,
+  "ascii_metadata": [
+    {
+      "offset": 18712,
+      "text": "matVP"
+    },
+    {
+      "offset": 18800,
+      "text": "vs_3_0"
+    },
+    {
+      "offset": 19503,
+      "text": "&c:\\Temp\\UPDB\\7e\\7ef448a1-5cd895c0.updb"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 11734316821128323584,
+  "xenos_shader_type": {
+    "name": "kVertex",
+    "value": 0
+  }
+}

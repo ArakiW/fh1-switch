@@ -1,0 +1,41 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_ui_v16.fxobj",
+  "shader_name": "shaders_ui_v16",
+  "entry_index": 492,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 966612,
+  "ucode_size_bytes": 104,
+  "ucode_size_dwords": 26,
+  "ascii_metadata": [
+    {
+      "offset": 966288,
+      "text": "BlackColor"
+    },
+    {
+      "offset": 966332,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 966364,
+      "text": "psFogColor"
+    },
+    {
+      "offset": 966392,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 966615,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\52\\52c6671e-f64ae163.updb"
+    },
+    {
+      "offset": 966732,
+      "text": "ps_3_0"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 10183679447516538159,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

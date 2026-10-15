@@ -1,0 +1,3 @@
+E:\AI\FH1_SWITCH\tools\Eden-Windows-v0.2.1-pgo\user\sdmc\switch\fh1\fh1-switch.nro.keep-hotglobal-20261006-004345
+E:\AI\FH1_SWITCH\tools\Eden-Windows-v0.2.1-pgo\user\sdmc\switch\fh1\fh1-switch.nro.keep-noprobe-20261005-225441
+E:\AI\FH1_SWITCH\tools\Eden-Windows-v0.2.1-pgo\user\sdmc\switch\fh1\fh1-switch.nro.keep-unpatched-20261005-215343

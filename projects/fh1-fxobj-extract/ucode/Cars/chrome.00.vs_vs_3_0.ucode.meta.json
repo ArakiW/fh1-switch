@@ -1,0 +1,85 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\chrome.fxobj",
+  "shader_name": "chrome",
+  "entry_index": 0,
+  "type": "vs",
+  "profile": "vs_3_0",
+  "ucode_offset_in_src": 10098,
+  "ucode_size_bytes": 504,
+  "ucode_size_dwords": 126,
+  "ascii_metadata": [
+    {
+      "offset": 9324,
+      "text": "ReflEnvDampnerMin"
+    },
+    {
+      "offset": 9360,
+      "text": "c_shadowTexMtxNear"
+    },
+    {
+      "offset": 9460,
+      "text": "c_vsEyePosWS"
+    },
+    {
+      "offset": 9508,
+      "text": "matW"
+    },
+    {
+      "offset": 9513,
+      "text": "matWVP"
+    },
+    {
+      "offset": 9520,
+      "text": "matWorldToCarRot"
+    },
+    {
+      "offset": 9588,
+      "text": "pack_partPosition"
+    },
+    {
+      "offset": 9606,
+      "text": "q_ModelToWorld"
+    },
+    {
+      "offset": 9621,
+      "text": "shCompressionFactors"
+    },
+    {
+      "offset": 9642,
+      "text": "shDirectionalLightI"
+    },
+    {
+      "offset": 9662,
+      "text": "shHemisphericalLightB"
+    },
+    {
+      "offset": 9684,
+      "text": "shHemisphericalLightG"
+    },
+    {
+      "offset": 9706,
+      "text": "shHemisphericalLightR"
+    },
+    {
+      "offset": 9728,
+      "text": "shLookupCubemapSampler"
+    },
+    {
+      "offset": 9768,
+      "text": "uv1CompressionFactors"
+    },
+    {
+      "offset": 9790,
+      "text": "vs_3_0"
+    },
+    {
+      "offset": 10887,
+      "text": "&c:\\Temp\\UPDB\\b3\\b31827de-9aa8783e.updb"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 1933286913963837175,
+  "xenos_shader_type": {
+    "name": "kVertex",
+    "value": 0
+  }
+}

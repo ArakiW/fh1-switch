@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_slod_v16.fxobj",
+  "shader_name": "shaders_slod_v16",
+  "entry_index": 458,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 854917,
+  "ucode_size_bytes": 1272,
+  "ucode_size_dwords": 318,
+  "ascii_metadata": [
+    {
+      "offset": 854068,
+      "text": "SpecularPower"
+    },
+    {
+      "offset": 854100,
+      "text": "StripeColor"
+    },
+    {
+      "offset": 854112,
+      "text": "StripePaintScale"
+    },
+    {
+      "offset": 854129,
+      "text": "TwoToneBias"
+    },
+    {
+      "offset": 854141,
+      "text": "TwoToneColor"
+    },
+    {
+      "offset": 854172,
+      "text": "TwoTonePower"
+    },
+    {
+      "offset": 854185,
+      "text": "TwoToneScale"
+    },
+    {
+      "offset": 854198,
+      "text": "UseDiffuseInsteadOfSH"
+    },
+    {
+      "offset": 854220,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 854236,
+      "text": "baseSampler"
+    },
+    {
+      "offset": 854248,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 854259,
+      "text": "envSampler"
+    },
+    {
+      "offset": 854270,
+      "text": "envStaticSampler"
+    },
+    {
+      "offset": 854287,
+      "text": "premultipliedAlpha"
+    },
+    {
+      "offset": 854324,
+      "text": "psDynCubeLogLuvDecode"
+    },
+    {
+      "offset": 854346,
+      "text": "psFogColor"
+    },
+    {
+      "offset": 854376,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 854408,
+      "text": "psLightMapColour"
+    },
+    {
+      "offset": 854425,
+      "text": "psStatCubeLogLuvDecode"
+    },
+    {
+      "offset": 854448,
+      "text": "reflectionScaler"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 1734735087388002471,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

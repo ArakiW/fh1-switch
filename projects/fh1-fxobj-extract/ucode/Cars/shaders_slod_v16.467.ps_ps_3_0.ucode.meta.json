@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_slod_v16.fxobj",
+  "shader_name": "shaders_slod_v16",
+  "entry_index": 467,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 874936,
+  "ucode_size_bytes": 484,
+  "ucode_size_dwords": 121,
+  "ascii_metadata": [
+    {
+      "offset": 874296,
+      "text": "BrakeSkyReflectionKill"
+    },
+    {
+      "offset": 874336,
+      "text": "FresnelMax"
+    },
+    {
+      "offset": 874364,
+      "text": "FresnelMin"
+    },
+    {
+      "offset": 874392,
+      "text": "FresnelPower"
+    },
+    {
+      "offset": 874405,
+      "text": "FresnelScale"
+    },
+    {
+      "offset": 874418,
+      "text": "MinShadowValue"
+    },
+    {
+      "offset": 874452,
+      "text": "PaintScale"
+    },
+    {
+      "offset": 874463,
+      "text": "ShadowMaskSamp"
+    },
+    {
+      "offset": 874478,
+      "text": "SpecularAmount"
+    },
+    {
+      "offset": 874512,
+      "text": "SpecularColor"
+    },
+    {
+      "offset": 874560,
+      "text": "SpecularPower"
+    },
+    {
+      "offset": 874592,
+      "text": "blurredCubemapSampler"
+    },
+    {
+      "offset": 874614,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 874644,
+      "text": "psDynCubeLogLuvDecode"
+    },
+    {
+      "offset": 874684,
+      "text": "psFogColor"
+    },
+    {
+      "offset": 874712,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 874744,
+      "text": "shDirectionalColour"
+    },
+    {
+      "offset": 874764,
+      "text": "shDirectionalColourAndLum"
+    },
+    {
+      "offset": 874808,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 875863,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\bd\\bdbf1dbc-087a3f94.updb"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 16296293518801383570,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_splitscreen_v16.fxobj",
+  "shader_name": "shaders_splitscreen_v16",
+  "entry_index": 310,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 616544,
+  "ucode_size_bytes": 592,
+  "ucode_size_dwords": 148,
+  "ascii_metadata": [
+    {
+      "offset": 615776,
+      "text": "ChromeMaxDiffuseShadowAmt"
+    },
+    {
+      "offset": 615820,
+      "text": "ChromeMaxReflectionShadowAmt"
+    },
+    {
+      "offset": 615849,
+      "text": "ChromeUseSHLerp"
+    },
+    {
+      "offset": 615865,
+      "text": "CubeScale"
+    },
+    {
+      "offset": 615875,
+      "text": "LightmapPower"
+    },
+    {
+      "offset": 615908,
+      "text": "MinDiffuse"
+    },
+    {
+      "offset": 615936,
+      "text": "MinShadowValue"
+    },
+    {
+      "offset": 615968,
+      "text": "N1_LengthThreshold"
+    },
+    {
+      "offset": 616004,
+      "text": "ShadowMaskSamp"
+    },
+    {
+      "offset": 616036,
+      "text": "UseDiffuseInsteadOfSH"
+    },
+    {
+      "offset": 616058,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 616092,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 616103,
+      "text": "envStaticSampler"
+    },
+    {
+      "offset": 616120,
+      "text": "lightsNormalSampler"
+    },
+    {
+      "offset": 616140,
+      "text": "psFogColor"
+    },
+    {
+      "offset": 616168,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 616216,
+      "text": "psLightMapColour"
+    },
+    {
+      "offset": 616233,
+      "text": "shDirectionalColour"
+    },
+    {
+      "offset": 616272,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 616522,
+      "text": "`<`B"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 10458331126084793807,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_16car_v16.fxobj",
+  "shader_name": "shaders_16car_v16",
+  "entry_index": 200,
+  "type": "vs",
+  "profile": "vs_3_0",
+  "ucode_offset_in_src": 324647,
+  "ucode_size_bytes": 304,
+  "ucode_size_dwords": 76,
+  "ascii_metadata": [
+    {
+      "offset": 323915,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\e6\\e6fbd075-37221fb2.updb"
+    },
+    {
+      "offset": 324171,
+      "text": "$matWVP"
+    },
+    {
+      "offset": 324260,
+      "text": "pack_partPosition"
+    },
+    {
+      "offset": 324312,
+      "text": "tireDefConstants"
+    },
+    {
+      "offset": 324348,
+      "text": "tireDeformation"
+    },
+    {
+      "offset": 324364,
+      "text": "tireRotation"
+    },
+    {
+      "offset": 324377,
+      "text": "wheelMorph"
+    },
+    {
+      "offset": 324388,
+      "text": "wheelScale"
+    },
+    {
+      "offset": 324399,
+      "text": "vs_3_0"
+    },
+    {
+      "offset": 324806,
+      "text": "zzL("
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 406145917820537260,
+  "xenos_shader_type": {
+    "name": "kVertex",
+    "value": 0
+  }
+}

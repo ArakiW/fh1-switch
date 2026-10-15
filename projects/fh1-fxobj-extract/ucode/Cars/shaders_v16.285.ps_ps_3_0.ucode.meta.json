@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_v16.fxobj",
+  "shader_name": "shaders_v16",
+  "entry_index": 285,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 571209,
+  "ucode_size_bytes": 996,
+  "ucode_size_dwords": 249,
+  "ascii_metadata": [
+    {
+      "offset": 570424,
+      "text": "SpecularColor"
+    },
+    {
+      "offset": 570472,
+      "text": "SpecularPower"
+    },
+    {
+      "offset": 570504,
+      "text": "StaticEnvSHLower"
+    },
+    {
+      "offset": 570540,
+      "text": "StaticEnvSHUpper"
+    },
+    {
+      "offset": 570576,
+      "text": "UseDiffuseInsteadOfSH"
+    },
+    {
+      "offset": 570598,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 570632,
+      "text": "baseSampler"
+    },
+    {
+      "offset": 570644,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 570655,
+      "text": "damageSampler"
+    },
+    {
+      "offset": 570669,
+      "text": "envSampler"
+    },
+    {
+      "offset": 570680,
+      "text": "envStaticSampler"
+    },
+    {
+      "offset": 570697,
+      "text": "premultipliedAlpha"
+    },
+    {
+      "offset": 570732,
+      "text": "psFogColor"
+    },
+    {
+      "offset": 570760,
+      "text": "psIsStockRaceCar"
+    },
+    {
+      "offset": 570777,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 570808,
+      "text": "psLightMapColour"
+    },
+    {
+      "offset": 570825,
+      "text": "reflectionScaler"
+    },
+    {
+      "offset": 570842,
+      "text": "shDirectionalColour"
+    },
+    {
+      "offset": 570862,
+      "text": "shDirectionalColourAndLum"
+    },
+    {
+      "offset": 570904,
+      "text": "useStaticCubeMap"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 2052766113683739582,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

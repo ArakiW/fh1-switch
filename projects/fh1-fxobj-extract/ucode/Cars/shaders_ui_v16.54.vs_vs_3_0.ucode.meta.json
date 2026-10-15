@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_ui_v16.fxobj",
+  "shader_name": "shaders_ui_v16",
+  "entry_index": 54,
+  "type": "vs",
+  "profile": "vs_3_0",
+  "ucode_offset_in_src": 114324,
+  "ucode_size_bytes": 1104,
+  "ucode_size_dwords": 276,
+  "ascii_metadata": [
+    {
+      "offset": 113332,
+      "text": "DirtCylinderHeight"
+    },
+    {
+      "offset": 113384,
+      "text": "DirtOffsetU"
+    },
+    {
+      "offset": 113412,
+      "text": "DirtOffsetV"
+    },
+    {
+      "offset": 113424,
+      "text": "farClipPlane_BGReflScale"
+    },
+    {
+      "offset": 113484,
+      "text": "matW"
+    },
+    {
+      "offset": 113572,
+      "text": "matWV"
+    },
+    {
+      "offset": 113578,
+      "text": "matWVP"
+    },
+    {
+      "offset": 113585,
+      "text": "pack_partPosition"
+    },
+    {
+      "offset": 113620,
+      "text": "q_ModelToWorld"
+    },
+    {
+      "offset": 113635,
+      "text": "shCompressionFactors"
+    },
+    {
+      "offset": 113656,
+      "text": "shCubeMapDampnerLight"
+    },
+    {
+      "offset": 113678,
+      "text": "shDirectionalLightI"
+    },
+    {
+      "offset": 113698,
+      "text": "shHemisphericalLightB"
+    },
+    {
+      "offset": 113720,
+      "text": "shHemisphericalLightG"
+    },
+    {
+      "offset": 113742,
+      "text": "shHemisphericalLightR"
+    },
+    {
+      "offset": 113764,
+      "text": "uv1CompressionFactors"
+    },
+    {
+      "offset": 113786,
+      "text": "uv2CompressionFactors"
+    },
+    {
+      "offset": 113808,
+      "text": "vs_3_0"
+    },
+    {
+      "offset": 114056,
+      "text": "Nnk(?"
+    },
+    {
+      "offset": 114069,
+      "text": "nk(>8v"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 14535020656400961496,
+  "xenos_shader_type": {
+    "name": "kVertex",
+    "value": 0
+  }
+}

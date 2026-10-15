@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_splitscreen_v16.fxobj",
+  "shader_name": "shaders_splitscreen_v16",
+  "entry_index": 370,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 736964,
+  "ucode_size_bytes": 752,
+  "ucode_size_dwords": 188,
+  "ascii_metadata": [
+    {
+      "offset": 736248,
+      "text": "CubeScale"
+    },
+    {
+      "offset": 736292,
+      "text": "FresnelIndex"
+    },
+    {
+      "offset": 736324,
+      "text": "FresnelScalar"
+    },
+    {
+      "offset": 736338,
+      "text": "GlassMaxOpacity"
+    },
+    {
+      "offset": 736354,
+      "text": "LightmapPower"
+    },
+    {
+      "offset": 736384,
+      "text": "PaintScale"
+    },
+    {
+      "offset": 736395,
+      "text": "ShadowMaskSamp"
+    },
+    {
+      "offset": 736428,
+      "text": "SpecularAmount"
+    },
+    {
+      "offset": 736460,
+      "text": "SpecularPower"
+    },
+    {
+      "offset": 736492,
+      "text": "StaticEnvLightmapDampner"
+    },
+    {
+      "offset": 736536,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 736568,
+      "text": "baseSampler"
+    },
+    {
+      "offset": 736580,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 736591,
+      "text": "envStaticSampler"
+    },
+    {
+      "offset": 736608,
+      "text": "premultipliedAlpha"
+    },
+    {
+      "offset": 736644,
+      "text": "psFogColor"
+    },
+    {
+      "offset": 736655,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 736684,
+      "text": "psLightMapColour"
+    },
+    {
+      "offset": 736701,
+      "text": "reflectionScaler"
+    },
+    {
+      "offset": 736718,
+      "text": "shDirectionalColour"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 11516400691504930732,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

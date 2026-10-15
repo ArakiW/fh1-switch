@@ -1,0 +1,29 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_v16.fxobj",
+  "shader_name": "shaders_v16",
+  "entry_index": 452,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 933780,
+  "ucode_size_bytes": 132,
+  "ucode_size_dwords": 33,
+  "ascii_metadata": [
+    {
+      "offset": 933963,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\cf\\cfe1c42d-9cd882ff.updb"
+    },
+    {
+      "offset": 934099,
+      "text": "PpsDropShadow"
+    },
+    {
+      "offset": 934148,
+      "text": "ps_3_0"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 6551763899119765292,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_ui_v16.fxobj",
+  "shader_name": "shaders_ui_v16",
+  "entry_index": 457,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 888812,
+  "ucode_size_bytes": 180,
+  "ucode_size_dwords": 45,
+  "ascii_metadata": [
+    {
+      "offset": 888147,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\52\\52c6671e-f64ae163.updb"
+    },
+    {
+      "offset": 888283,
+      "text": "PpsDropShadow"
+    },
+    {
+      "offset": 888332,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 888699,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\52\\52c6671e-f64ae163.updb"
+    },
+    {
+      "offset": 889316,
+      "text": "LightmapPower"
+    },
+    {
+      "offset": 889364,
+      "text": "MinDiffuse"
+    },
+    {
+      "offset": 889392,
+      "text": "MinShadowValue"
+    },
+    {
+      "offset": 889424,
+      "text": "PaintScale"
+    },
+    {
+      "offset": 889452,
+      "text": "SHLowerScale"
+    },
+    {
+      "offset": 889465,
+      "text": "SHTransition"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 18439978405907307296,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

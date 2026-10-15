@@ -1,0 +1,41 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_splitscreen_v16.fxobj",
+  "shader_name": "shaders_splitscreen_v16",
+  "entry_index": 201,
+  "type": "vs",
+  "profile": "vs_3_0",
+  "ucode_offset_in_src": 410827,
+  "ucode_size_bytes": 124,
+  "ucode_size_dwords": 31,
+  "ascii_metadata": [
+    {
+      "offset": 410963,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\61\\610b93c6-4c76ab91.updb"
+    },
+    {
+      "offset": 411160,
+      "text": "matWVP"
+    },
+    {
+      "offset": 411248,
+      "text": "pack_partPosition"
+    },
+    {
+      "offset": 411300,
+      "text": "vsUseMorph"
+    },
+    {
+      "offset": 411328,
+      "text": "wheelMorph"
+    },
+    {
+      "offset": 411339,
+      "text": "vs_3_0"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 7964357632075328608,
+  "xenos_shader_type": {
+    "name": "kVertex",
+    "value": 0
+  }
+}

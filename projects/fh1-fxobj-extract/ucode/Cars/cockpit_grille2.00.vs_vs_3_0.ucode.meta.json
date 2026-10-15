@@ -1,0 +1,57 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\cockpit_grille2.fxobj",
+  "shader_name": "cockpit_grille2",
+  "entry_index": 0,
+  "type": "vs",
+  "profile": "vs_3_0",
+  "ucode_offset_in_src": 10183,
+  "ucode_size_bytes": 440,
+  "ucode_size_dwords": 110,
+  "ascii_metadata": [
+    {
+      "offset": 9279,
+      "text": "&c:\\Temp\\UPDB\\5b\\5b3d15ab-bac889e8.updb"
+    },
+    {
+      "offset": 9491,
+      "text": "<c_shadowTexMtxNear"
+    },
+    {
+      "offset": 9592,
+      "text": "matW"
+    },
+    {
+      "offset": 9597,
+      "text": "matWVP"
+    },
+    {
+      "offset": 9604,
+      "text": "pack_partPosition"
+    },
+    {
+      "offset": 9656,
+      "text": "q_ModelToWorld"
+    },
+    {
+      "offset": 9671,
+      "text": "uv1CompressionFactors"
+    },
+    {
+      "offset": 9693,
+      "text": "uv2CompressionFactors"
+    },
+    {
+      "offset": 9715,
+      "text": "vs_3_0"
+    },
+    {
+      "offset": 10679,
+      "text": "&c:\\Temp\\UPDB\\5b\\5b3d15ab-bac889e8.updb"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 6658564754557693559,
+  "xenos_shader_type": {
+    "name": "kVertex",
+    "value": 0
+  }
+}

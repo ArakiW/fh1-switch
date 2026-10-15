@@ -1,0 +1,89 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\rim_brushed_metal2.fxobj",
+  "shader_name": "rim_brushed_metal2",
+  "entry_index": 0,
+  "type": "vs",
+  "profile": "vs_3_0",
+  "ucode_offset_in_src": 10075,
+  "ucode_size_bytes": 700,
+  "ucode_size_dwords": 175,
+  "ascii_metadata": [
+    {
+      "offset": 9336,
+      "text": "c_shadowTexMtxNear"
+    },
+    {
+      "offset": 9436,
+      "text": "c_vsEyePosWS"
+    },
+    {
+      "offset": 9484,
+      "text": "matW"
+    },
+    {
+      "offset": 9489,
+      "text": "matWInvT"
+    },
+    {
+      "offset": 9498,
+      "text": "matWVP"
+    },
+    {
+      "offset": 9505,
+      "text": "pack_partPosition"
+    },
+    {
+      "offset": 9523,
+      "text": "q_ModelToWorld"
+    },
+    {
+      "offset": 9538,
+      "text": "shCompressionFactors"
+    },
+    {
+      "offset": 9559,
+      "text": "shDirectionalLightI"
+    },
+    {
+      "offset": 9579,
+      "text": "shHemisphericalLightB"
+    },
+    {
+      "offset": 9601,
+      "text": "shHemisphericalLightG"
+    },
+    {
+      "offset": 9623,
+      "text": "shHemisphericalLightR"
+    },
+    {
+      "offset": 9645,
+      "text": "uv1CompressionFactors"
+    },
+    {
+      "offset": 9667,
+      "text": "uv2CompressionFactors"
+    },
+    {
+      "offset": 9689,
+      "text": "vsUseMorph"
+    },
+    {
+      "offset": 9716,
+      "text": "wheelMorph"
+    },
+    {
+      "offset": 9727,
+      "text": "vs_3_0"
+    },
+    {
+      "offset": 10927,
+      "text": "&c:\\Temp\\UPDB\\be\\be39107f-82e991ad.updb"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 14335805002575268760,
+  "xenos_shader_type": {
+    "name": "kVertex",
+    "value": 0
+  }
+}

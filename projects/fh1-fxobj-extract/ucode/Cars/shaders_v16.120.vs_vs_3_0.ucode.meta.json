@@ -1,0 +1,85 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_v16.fxobj",
+  "shader_name": "shaders_v16",
+  "entry_index": 120,
+  "type": "vs",
+  "profile": "vs_3_0",
+  "ucode_offset_in_src": 264528,
+  "ucode_size_bytes": 684,
+  "ucode_size_dwords": 171,
+  "ascii_metadata": [
+    {
+      "offset": 263679,
+      "text": "lboundingBoxOffset"
+    },
+    {
+      "offset": 263732,
+      "text": "boundingBoxScale"
+    },
+    {
+      "offset": 263749,
+      "text": "damageClamps"
+    },
+    {
+      "offset": 263796,
+      "text": "matW"
+    },
+    {
+      "offset": 263884,
+      "text": "matWInvT"
+    },
+    {
+      "offset": 263944,
+      "text": "matWVP"
+    },
+    {
+      "offset": 263951,
+      "text": "pack_partPosition"
+    },
+    {
+      "offset": 263969,
+      "text": "shCompressionFactors"
+    },
+    {
+      "offset": 263990,
+      "text": "shCubeMapDampnerLight"
+    },
+    {
+      "offset": 264012,
+      "text": "shDirectionalLightI"
+    },
+    {
+      "offset": 264032,
+      "text": "shHemisphericalLightB"
+    },
+    {
+      "offset": 264054,
+      "text": "shHemisphericalLightG"
+    },
+    {
+      "offset": 264076,
+      "text": "shHemisphericalLightR"
+    },
+    {
+      "offset": 264098,
+      "text": "uv1CompressionFactors"
+    },
+    {
+      "offset": 264120,
+      "text": "vsUseMorph"
+    },
+    {
+      "offset": 264148,
+      "text": "vs_3_0"
+    },
+    {
+      "offset": 265263,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\cf\\cfe1c42d-9cd882ff.updb"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 766256507139664863,
+  "xenos_shader_type": {
+    "name": "kVertex",
+    "value": 0
+  }
+}

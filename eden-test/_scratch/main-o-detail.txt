@@ -1,0 +1,254 @@
+﻿########## 1. every symbol this TU defines, project-owned only ##########
+  count: 79
+  const*, namespace)::tracef(char  ...) 0000000000000000 00000000000000dc t
+  const*, namespace)::WatchEmit(char  ...) 0000000000000000 000000000000012c t
+  T      0000000000000040  abort
+  T      0000000000000024  __assert
+  T      000000000000004c  __assert_func
+  r      000000000000001c  C.93.0
+  unsigned  const*,  char*) 0000000000000000 0000000000000068 T
+  unsigned namespace)::fh1_null_host_trap(PPCContext&,  char*) 0000000000000000 000000000000006c t
+  unsigned     int,  char*) 0000000000000000 00000000000000c0 T fh1_walk_probe(unsigned int, unsigned int, unsigned int, unsigned int,
+  unsigned namespace)::fh1_null_host_trap(PPCContext&,  char*)::calls 0000000000000000 0000000000000004 b
+  namespace)::say(char (anonymous  const*) 0000000000000000 0000000000000040
+  namespace)::dump_import_ring(char (anonymous  const*) 0000000000000000 0000000000000134
+  V      0000000000000008  DW.ref.__gxx_personality_v0
+  V      0000000000000008  DW.ref._ZTISt9exception
+  T      0000000000000058  fh1_atexit_marker
+  T      000000000000000c  fh1_boot_gate_report(rex::memory::Memory*)
+  T      0000000000000078  fh1_crash_handler
+  T      00000000000000a4  fh1_crash_note
+  T      0000000000000080  fh1_crash_note2
+  T      00000000000000c8  fh1_import_note
+  T      0000000000000108  fh1_pc_report()
+  T      0000000000000220  fh1_setup_trace
+  T      0000000000000120  fh1_terminate_handler
+  T      0000000000000134  fh1_walk_report()
+  V      0000000000000004  fh1_watch::g_all_indirect
+  V      0000000000000010  fh1_watch::g_hits
+  V      0000000000000040  fh1_watch::kTargets
+  T      0000000000000104  fh1_watch_report()
+  T      000000000000002c  __fortify_fail
+  t      0000000000000060  _GLOBAL__sub_D_fh1_switch_main_extdata.cpp
+  fh1_watch::Count(unsigned        T  int) 0000000000000000
+  namespace)::dump_stuck_struct(rex::system::KernelState*, (anonymous  int)::dumped 0000000000000000 0000000000000001
+  namespace)::dump_stuck_struct(rex::system::KernelState*, (anonymous  int)::last_field32 0000000000000000 0000000000000004
+  r      0000000000000000  .LC31
+  r      0000000000000000  .LC34
+  r      0000000000000008  .LC35
+  unsigned  char*),  long) 0000000000000000 0000000000000130 t (anonymous namespace)::LoadFacade((anonymous namespace)::FacadeModule&, char const*, void (* const*)(PPCContext&,
+  T      0000000000001340  main
+  (anonymous        t  namespace)::dump_import_totals(int) 0000000000000000
+  (anonymous        d  namespace)::g_crash_fd 0000000000000000
+  namespace)::(anonymous (anonymous  namespace)::g_import_counts 0000000000000000 0000000000000800
+  namespace)::(anonymous (anonymous  namespace)::g_import_fd 0000000000000000 0000000000000004
+  namespace)::(anonymous (anonymous  namespace)::g_import_head 0000000000000000 0000000000000004
+  namespace)::(anonymous (anonymous  namespace)::g_import_name_count 0000000000000000 0000000000000004
+  namespace)::(anonymous (anonymous  namespace)::g_import_names 0000000000000000 0000000000001000
+  namespace)::(anonymous (anonymous  namespace)::g_import_ring 0000000000000000 0000000000000800
+  namespace)::(anonymous (anonymous  namespace)::g_import_total 0000000000000000 0000000000000004
+  namespace)::(anonymous (anonymous  namespace)::g_import_totals_seq 0000000000000000 0000000000000004
+  (anonymous        b  namespace)::g_pc_entries 0000000000000000
+  (anonymous        b  namespace)::g_pc_samples 0000000000000000
+  (anonymous        b  namespace)::g_pc_written 0000000000000000
+  (anonymous        b  namespace)::g_ring_base 0000000000000000
+  (anonymous        b  namespace)::g_ring_fn 0000000000000000
+  (anonymous        d  namespace)::g_speech 0000000000000000
+  (anonymous        b  namespace)::g_walk_calls 0000000000000000
+  (anonymous        b  namespace)::g_walk_in_gap 0000000000000000
+  (anonymous        b  namespace)::g_walk_last_begin 0000000000000000
+  (anonymous        b  namespace)::g_walk_last_count 0000000000000000
+  (anonymous        b  namespace)::g_walk_last_elems 0000000000000000
+  (anonymous        b  namespace)::g_walk_last_end 0000000000000000
+  (anonymous        b  namespace)::g_walk_off_by_one 0000000000000000
+  (anonymous        d  namespace)::g_watch_fd 0000000000000000
+  (anonymous        d  namespace)::g_xmedia 0000000000000000
+  (anonymous        t  namespace)::RegisterSpeech(rex::runtime::IModuleRegistrar*) 0000000000000000
+  (anonymous        t  namespace)::RegisterXMedia(rex::runtime::IModuleRegistrar*) 0000000000000000
+  [clone fh1_boot_gate_report(rex::memory::Memory*)  .part.0] 0000000000000000 00000000000001d0
+  n      0000000000000000  rex::RuntimeConfig::~RuntimeConfig()
+  W      00000000000000a0  rex::RuntimeConfig::~RuntimeConfig()
+  W      00000000000000a0  rex::RuntimeConfig::~RuntimeConfig()
+  const&, namespace)::FacadeModule  rex::runtime::IModuleRegistrar*) 0000000000000000 00000000000000dc t (anonymous
+  (rex::Runtime*,     void  rex::system::KernelState*) 0000000000000000 0000000000000010 V typeinfo
+  (*)(rex::Runtime*,     void  rex::system::KernelState*) 0000000000000000 0000000000000020 V typeinfo
+  (rex::Runtime*,     void  rex::system::KernelState*) 0000000000000000 000000000000002c V typeinfo name
+  (*)(rex::Runtime*,     void  rex::system::KernelState*) 0000000000000000 000000000000002d V typeinfo name
+  V      0000000000000018  rex::system::StaticModuleRegistry::Entries()::entries
+  for    variable  rex::system::StaticModuleRegistry::Entries()::entries 0000000000000000 0000000000000008 V
+  V      000000000000000c  rex::system::StaticModuleRegistry::Mutex()::mutex
+  T      0000000000000030  __stack_chk_fail
+  t      0000000000000084  __tcf_ZZN3rex6system20StaticModuleRegistry7EntriesEvE7entries
+
+########## 2. symbols needed from OTHER TUs (guest sub_* noise removed) ##########
+                   U __aarch64_read_tp
+                   U appletMainLoop
+                   U atexit
+                   U closedir
+                   U __cxa_allocate_exception
+                   U __cxa_begin_catch
+                   U __cxa_end_catch
+                   U __cxa_guard_abort
+                   U __cxa_guard_acquire
+                   U __cxa_guard_release
+                   w __cxa_pure_virtual
+                   U __cxa_rethrow
+                   U __cxa_thread_atexit
+                   U __cxa_throw
+                   U __errno
+                   U _exit
+                   U fclose
+                   U fflush
+                   U fh1_extdata::kHostTable
+                   U fh1_extdata::kHostTableSize
+                   U fh1_extdata_speech::kHostTable
+                   U fh1_extdata_speech::kHostTableSize
+                   U fh1_extdata_xmedia::kHostTable
+                   U fh1_extdata_xmedia::kHostTableSize
+                   U fh1_guest_gap::tick(rex::memory::Memory*, char const*)
+                   U fh1_handle_census::tick(rex::system::KernelState*, char const*)
+                   U fh1_handle_table_dump(rex::memory::Memory*)
+                   U fh1_hostptr_scan::init()
+                   U fh1_hostptr_scan::tick(rex::memory::Memory*, char const*)
+                   U fh1_waiter_search_job_queue_tick(rex::memory::Memory*)
+                   U fh1_waiter_search_tick(rex::memory::Memory*, unsigned int, unsigned int)
+                   U fh1_worker_vtable_dump(rex::memory::Memory*, unsigned int, unsigned int, char const*)
+                   U fopen
+                   U fprintf
+                   U fputc
+                   U fputs
+                   U fread
+                   U free
+                   U fseek
+                   U ftell
+                   U fwrite
+                   U getpid
+                   U __getreent
+                   U gmtime_r
+                   U __gxx_personality_v0
+                   U localtime_r
+                   U malloc
+                   U memcmp
+                   U memcpy
+                   U memset
+                   U open
+                   U opendir
+                   U operator delete(void*, unsigned long)
+                   U operator new(unsigned long)
+                   U pthread_mutex_lock
+                   U pthread_mutex_unlock
+                   U pthread_self
+                   U raise
+                   U readdir
+                   U RegisterRecompiledModules(rex::system::KernelState*)
+                   U rex::AddSink(std::shared_ptr<spdlog::sinks::sink>)
+                   U rex::GetAllCategories()
+                   U rex::GetLoggerRaw(rex::LogCategoryId)
+                   U rex_gpu_abi_version
+                   U rex_gpu_backend_name
+                   U rex_gpu_create
+                   U rex::InitLoggingEarly()
+                   U rex::kernel::InitializeKernel(rex::Runtime*, rex::system::KernelState*)
+                   U rex::memory::Memory::LookupHeap(unsigned int) const
+                   U rex::RegisterLogCategory(char const*)
+                   U rex::Runtime::LaunchModule()
+                   U rex::Runtime::LoadXexImage(std::basic_string_view<char, std::char_traits<char> >)
+                   U rex::Runtime::~Runtime()
+                   U rex::Runtime::Runtime(std::filesystem::__cxx11::path const&, std::filesystem::__cxx11::path const&, std::filesystem::__cxx11::path const&, std::filesystem::__cxx11::path const&, std::filesystem::__cxx11::path const&)
+                   U rex::Runtime::Setup(rex::PPCImageInfo const&, rex::RuntimeConfig)
+                   U rex::SetAllLevels(spdlog::level::level_enum)
+                   U rex::system::KernelState::SnapshotThreads()
+                   U rex::system::NormalizeGuestPath[abi:cxx11](std::basic_string_view<char, std::char_traits<char> >)
+                   U rex::system::XObject::Release()
+                   U signal
+                   U snprintf
+                   U std::bad_alloc::~bad_alloc()
+                   U std::chrono::_V2::system_clock::now()
+                   U std::current_exception()
+                   U std::__detail::_Prime_rehash_policy::_M_need_rehash(unsigned long, unsigned long, unsigned long) const
+                   U std::exception::~exception()
+                   U std::__exception_ptr::exception_ptr::_M_addref()
+                   U std::__exception_ptr::exception_ptr::_M_release()
+                   U std::filesystem::__cxx11::path::_List::_Impl_deleter::operator()(std::filesystem::__cxx11::path::_List::_Impl*) const
+                   U std::filesystem::__cxx11::path::_List::_List()
+                   U std::filesystem::__cxx11::path::_List::_List(std::filesystem::__cxx11::path::_List const&)
+                   U std::filesystem::__cxx11::path::_M_split_cmpts()
+                   U std::filesystem::__cxx11::path::operator/=(std::filesystem::__cxx11::path const&)
+                   U std::_Hash_bytes(void const*, unsigned long, unsigned long)
+                   U std::_Rb_tree_decrement(std::_Rb_tree_node_base*)
+                   U std::_Rb_tree_increment(std::_Rb_tree_node_base*)
+                   U std::rethrow_exception(std::__exception_ptr::exception_ptr)
+                   U std::set_terminate(void (*)())
+                   U std::__throw_bad_alloc()
+                   U std::__throw_bad_array_new_length()
+                   U std::__throw_bad_function_call()
+                   U std::__throw_length_error(char const*)
+                   U std::__throw_logic_error(char const*)
+                   U std::__throw_system_error(int)
+                   U strcmp
+                   U strerror
+                   U strftime
+                   U strlen
+                   U strrchr
+                   U svcSleepThread
+                   U typeinfo for std::bad_alloc
+                   U typeinfo for std::exception
+                   U _Unwind_Resume
+                   U vsnprintf
+                   U vtable for __cxxabiv1::__class_type_info
+                   U vtable for __cxxabiv1::__function_type_info
+                   U vtable for __cxxabiv1::__pointer_type_info
+                   U vtable for __cxxabiv1::__si_class_type_info
+                   U vtable for std::bad_alloc
+                   U write
+
+########## 3. string literals, in emission order (.rodata offset) ##########
+  
+  /work/out/fh1-trace/main.o:     file format elf64-littleaarch64
+  
+
+########## 4. main(): the boot sequence, as relocations ##########
+
+########## 5. per-function .text size, project symbols, largest first ##########
+  0000000000000008  .LC35
+  0000000000000000  .LC34
+  0000000000000000  .LC31
+  0000000000000000  rex::RuntimeConfig::~RuntimeConfig()
+  b  namespace)::g_ring_fn 0000000000000000 0000000000002000
+  0000000000001340  main 0000000000000000
+  b  namespace)::g_ring_base 0000000000000000 0000000000001000
+  (anonymous  namespace)::g_import_names 0000000000000000 0000000000001000 b
+  (anonymous  namespace)::g_import_ring 0000000000000000 0000000000000800 b
+  (anonymous  namespace)::g_import_counts 0000000000000000 0000000000000800 b
+  0000000000000220  fh1_setup_trace 0000000000000000
+  fh1_boot_gate_report(rex::memory::Memory*)  .part.0] 0000000000000000 00000000000001d0 t
+  0000000000000134  fh1_walk_report() 0000000000000000
+  (anonymous  const*) 0000000000000000 0000000000000134 t
+  char*),  long) 0000000000000000 0000000000000130 t (anonymous namespace)::LoadFacade((anonymous namespace)::FacadeModule&, char const*, void (* const*)(PPCContext&, unsigned
+  namespace)::WatchEmit(char  ...) 0000000000000000 000000000000012c t (anonymous
+  0000000000000120  fh1_terminate_handler 0000000000000000
+  0000000000000108  fh1_pc_report() 0000000000000000
+  0000000000000104  fh1_watch_report() 0000000000000000
+  t  namespace)::dump_import_totals(int) 0000000000000000 00000000000000f8
+  namespace)::tracef(char  ...) 0000000000000000 00000000000000dc t (anonymous
+  namespace)::FacadeModule  rex::runtime::IModuleRegistrar*) 0000000000000000 00000000000000dc t (anonymous namespace)::RegisterTable((anonymous
+  T  int) 0000000000000000 00000000000000d8
+  00000000000000c8  fh1_import_note 0000000000000000
+  int,  char*) 0000000000000000 00000000000000c0 T fh1_walk_probe(unsigned int, unsigned int, unsigned int, unsigned int, unsigned
+  00000000000000a4  fh1_crash_note 0000000000000000
+  00000000000000a0  rex::RuntimeConfig::~RuntimeConfig() 0000000000000000
+  00000000000000a0  rex::RuntimeConfig::~RuntimeConfig() 0000000000000000
+  0000000000000084  __tcf_ZZN3rex6system20StaticModuleRegistry7EntriesEvE7entries 0000000000000000
+  0000000000000080  fh1_crash_note2 0000000000000000
+  0000000000000078  fh1_crash_handler 0000000000000000
+  d  namespace)::g_xmedia 0000000000000000 0000000000000070
+  d  namespace)::g_speech 0000000000000000 0000000000000070
+  namespace)::fh1_null_host_trap(PPCContext&,  char*) 0000000000000000 000000000000006c t (anonymous
+  const*,  char*) 0000000000000000 0000000000000068 T fh1_pc_sample(char
+  0000000000000060  _GLOBAL__sub_D_fh1_switch_main_extdata.cpp 0000000000000000
+  0000000000000058  fh1_atexit_marker 0000000000000000
+  000000000000004c  __assert_func 0000000000000000
+  0000000000000040  fh1_watch::kTargets 0000000000000000
+  (anonymous  const*) 0000000000000000 0000000000000040 t
+
+DONE

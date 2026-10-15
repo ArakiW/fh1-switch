@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\lights_red.fxobj",
+  "shader_name": "lights_red",
+  "entry_index": 1,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 12693,
+  "ucode_size_bytes": 5664,
+  "ucode_size_dwords": 1416,
+  "ascii_metadata": [
+    {
+      "offset": 11048,
+      "text": "AmbientColor"
+    },
+    {
+      "offset": 11096,
+      "text": "AnglePower"
+    },
+    {
+      "offset": 11140,
+      "text": "BulbColor"
+    },
+    {
+      "offset": 11168,
+      "text": "DiffuseColorMultiply"
+    },
+    {
+      "offset": 11208,
+      "text": "DynamicEnvLightmapDampner"
+    },
+    {
+      "offset": 11252,
+      "text": "LightsSampler"
+    },
+    {
+      "offset": 11284,
+      "text": "MinShadowValue"
+    },
+    {
+      "offset": 11316,
+      "text": "ReflectionAmount"
+    },
+    {
+      "offset": 11352,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 11384,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 11395,
+      "text": "envSampler"
+    },
+    {
+      "offset": 11406,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 11452,
+      "text": "trackLightmapSampler"
+    },
+    {
+      "offset": 11473,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 11917,
+      "text": "(@a?"
+    },
+    {
+      "offset": 12696,
+      "text": "vs_available134"
+    },
+    {
+      "offset": 12712,
+      "text": "vs_available135"
+    },
+    {
+      "offset": 12728,
+      "text": "vs_availableRecorded117"
+    },
+    {
+      "offset": 12752,
+      "text": "vs_availableRecorded118"
+    },
+    {
+      "offset": 12776,
+      "text": "vs_availableRecorded119"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 4457463529728815726,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

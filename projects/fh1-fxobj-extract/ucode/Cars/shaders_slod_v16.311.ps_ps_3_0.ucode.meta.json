@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_slod_v16.fxobj",
+  "shader_name": "shaders_slod_v16",
+  "entry_index": 311,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 505372,
+  "ucode_size_bytes": 340,
+  "ucode_size_dwords": 85,
+  "ascii_metadata": [
+    {
+      "offset": 504403,
+      "text": "|DamageGlassSampler"
+    },
+    {
+      "offset": 504440,
+      "text": "FresnelIndex"
+    },
+    {
+      "offset": 504488,
+      "text": "FresnelScalar"
+    },
+    {
+      "offset": 504520,
+      "text": "GlassColor"
+    },
+    {
+      "offset": 504554,
+      "text": "\\)=u"
+    },
+    {
+      "offset": 504564,
+      "text": "GlassMaxOpacity"
+    },
+    {
+      "offset": 504580,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 504596,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 504624,
+      "text": "envSampler"
+    },
+    {
+      "offset": 504635,
+      "text": "glassdamageAmount"
+    },
+    {
+      "offset": 504672,
+      "text": "psDynCubeLogLuvDecode"
+    },
+    {
+      "offset": 504712,
+      "text": "psFogColor"
+    },
+    {
+      "offset": 504740,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 504788,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 505763,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\bd\\bdbf1dbc-087a3f94.updb"
+    },
+    {
+      "offset": 506380,
+      "text": "FresnelIndex"
+    },
+    {
+      "offset": 506428,
+      "text": "FresnelScalar"
+    },
+    {
+      "offset": 506460,
+      "text": "GlassColor"
+    },
+    {
+      "offset": 506494,
+      "text": "\\)=u"
+    },
+    {
+      "offset": 506504,
+      "text": "GlassMaxOpacity"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 674217968467681535,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

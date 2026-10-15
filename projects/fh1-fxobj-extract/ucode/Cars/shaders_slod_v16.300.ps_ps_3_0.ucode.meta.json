@@ -1,0 +1,69 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_slod_v16.fxobj",
+  "shader_name": "shaders_slod_v16",
+  "entry_index": 300,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 488268,
+  "ucode_size_bytes": 248,
+  "ucode_size_dwords": 62,
+  "ascii_metadata": [
+    {
+      "offset": 487347,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\bd\\bdbf1dbc-087a3f94.updb"
+    },
+    {
+      "offset": 487524,
+      "text": "BlackColor"
+    },
+    {
+      "offset": 487568,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 487600,
+      "text": "psFogColor"
+    },
+    {
+      "offset": 487628,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 487831,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\bd\\bdbf1dbc-087a3f94.updb"
+    },
+    {
+      "offset": 488488,
+      "text": "FresnelIndex"
+    },
+    {
+      "offset": 488536,
+      "text": "FresnelScalar"
+    },
+    {
+      "offset": 488568,
+      "text": "LightmapPower"
+    },
+    {
+      "offset": 488600,
+      "text": "MinDiffuse"
+    },
+    {
+      "offset": 488628,
+      "text": "MinShadowValue"
+    },
+    {
+      "offset": 488660,
+      "text": "PristinePaintScale"
+    },
+    {
+      "offset": 488679,
+      "text": "ShadowMaskSamp"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 2102807280036146766,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

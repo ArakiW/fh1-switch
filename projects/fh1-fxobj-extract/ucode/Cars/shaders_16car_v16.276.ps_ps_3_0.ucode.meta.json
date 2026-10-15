@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_16car_v16.fxobj",
+  "shader_name": "shaders_16car_v16",
+  "entry_index": 276,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 449032,
+  "ucode_size_bytes": 276,
+  "ucode_size_dwords": 69,
+  "ascii_metadata": [
+    {
+      "offset": 448123,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\e6\\e6fbd075-37221fb2.updb"
+    },
+    {
+      "offset": 448339,
+      "text": "DGhostFadePower"
+    },
+    {
+      "offset": 448388,
+      "text": "GhostInteriorColor"
+    },
+    {
+      "offset": 448440,
+      "text": "GhostMaxTransparency"
+    },
+    {
+      "offset": 448480,
+      "text": "GhostMinTransparency"
+    },
+    {
+      "offset": 448520,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 448552,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 448801,
+      "text": "lll "
+    },
+    {
+      "offset": 448895,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\e6\\e6fbd075-37221fb2.updb"
+    },
+    {
+      "offset": 449792,
+      "text": "DirtMaskSampler"
+    },
+    {
+      "offset": 449824,
+      "text": "DirtSpecularKillAmount"
+    },
+    {
+      "offset": 449880,
+      "text": "FresnelIndex"
+    },
+    {
+      "offset": 449912,
+      "text": "FresnelScalar"
+    },
+    {
+      "offset": 449944,
+      "text": "LightmapPower"
+    },
+    {
+      "offset": 449976,
+      "text": "MetalBias"
+    },
+    {
+      "offset": 450004,
+      "text": "MetalColor"
+    },
+    {
+      "offset": 450048,
+      "text": "MetalPower"
+    },
+    {
+      "offset": 450076,
+      "text": "MetalScale"
+    },
+    {
+      "offset": 450087,
+      "text": "MinDiffuse"
+    },
+    {
+      "offset": 450098,
+      "text": "MinShadowValue"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 9983351392578653321,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

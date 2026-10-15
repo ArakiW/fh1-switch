@@ -1,0 +1,61 @@
+=== nc-cbcc58-tmp.cpp : rc=1  diagnostics=14591 B ===
+  In file included from /work/.local/pinyon-shift/.local/rexglue/include/rex/memory.h:27,
+                   from /work/.local/pinyon-shift/.local/rexglue/include/rex/string.h:20,
+                   from /work/.local/pinyon-shift/.local/rexglue/include/rex/filesystem.h:22,
+                   from /work/.local/pinyon-shift/.local/rexglue/include/rex/filesystem/entry.h:19,
+                   from /work/.local/pinyon-shift/.local/rexglue/include/rex/filesystem/device.h:17,
+                   from /work/.local/pinyon-shift/.local/rexglue/include/rex/filesystem/vfs.h:19,
+                   from /work/.local/pinyon-shift/.local/rexglue/include/rex/runtime.h:24,
+                   from /work/projects/nro-slimming/src/nc-cbcc58-tmp.cpp:55:
+  /work/.local/pinyon-shift/.local/rexglue/include/rex/system/xmemory.h: In member function 'virtual bool rex::memory::BaseHeap::IsHostPageWriteWatched(uint32_t) const':
+  /work/.local/pinyon-shift/.local/rexglue/include/rex/system/xmemory.h:268:48: warning: unused parameter 'host_page_number' [-Wunused-parameter]
+    268 |   virtual bool IsHostPageWriteWatched(uint32_t host_page_number) const { return false; }
+        |                                       ~~~~~~~~~^~~~~~~~~~~~~~~~
+  In file included from /work/projects/nro-slimming/src/nc-cbcc58-tmp.cpp:91:
+  /work/projects/nro-slimming/src/fh1_trace.h: In lambda function:
+  /work/projects/nro-slimming/src/fh1_trace.h:213:40: warning: format '%s' expects argument of type 'char*', but argument 4 has type 'const spdlog::string_view_t' {aka 'const fmt::v12::basic_string_view<char>'} [-Wformat=]
+    213 |             head, sizeof(head), "SDK [%s %.*s:%u] ",
+        |                                       ~^
+        |                                        |
+        |                                        char*
+    214 |             spdlog::level::to_string_view(m.level),
+        |             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        |                                          |
+        |                                          const spdlog::string_view_t {aka const fmt::v12::basic_string_view<char>}
+  /work/projects/nro-slimming/src/nc-cbcc58-tmp.cpp: In function 'void fh1_cbcc58_probe(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t)':
+  /work/projects/nro-slimming/src/nc-cbcc58-tmp.cpp:646:41: error: expected primary-expression before ']' token
+    646 |   fh1_cbcc::g_ring[n % fh1_cbcc::kRing +] = {stage, r1, r3, r4, r6, r7, r8, r11, lr};
+        |                                         ^
+  /work/projects/nro-slimming/src/nc-cbcc58-tmp.cpp: In function 'void fh1_cbcc58_report()':
+  /work/projects/nro-slimming/src/nc-cbcc58-tmp.cpp:653:95: error: expected primary-expression before ',' token
+    653 |                         "CBCC58 total=%u ring=%u window=LAST %u calls\n", n, fh1_cbcc::kRing +,
+        |                                                                                               ^
+  /work/projects/nro-slimming/src/nc-cbcc58-tmp.cpp:654:47: error: expected primary-expression before '?' token
+    654 |                         n < fh1_cbcc::kRing + ? n : fh1_cbcc::kRing);
+        |                                               ^
+  /work/projects/nro-slimming/src/nc-cbcc58-tmp.cpp:657:53: error: expected primary-expression before '?' token
+    657 |   const std::uint32_t shown = n < fh1_cbcc::kRing + ? n : fh1_cbcc::kRing;
+        |                                                     ^
+  /work/projects/nro-slimming/src/nc-cbcc58-tmp.cpp:658:53: error: expected primary-expression before '?' token
+    658 |   const std::uint32_t start = n < fh1_cbcc::kRing + ? 0u : (n - fh1_cbcc::kRing);
+        |                                                     ^
+  /work/projects/nro-slimming/src/nc-cbcc58-tmp.cpp:660:69: error: expected primary-expression before ']' token
+    660 |     const auto& r = fh1_cbcc::g_ring[(start + i) % fh1_cbcc::kRing +];
+        |                                                                     ^
+  /work/projects/nro-slimming/src/nc-cbcc58-tmp.cpp: In function 'void fh1_boot_gate_report(rex::memory::Memory*)':
+  /work/projects/nro-slimming/src/nc-cbcc58-tmp.cpp:808:8: warning: unused variable 'line' [-Wunused-variable]
+    808 |   char line[256];
+        |        ^~~~
+  /work/projects/nro-slimming/src/nc-cbcc58-tmp.cpp: In function 'void {anonymous}::dump_import_totals(int)':
+  /work/projects/nro-slimming/src/nc-cbcc58-tmp.cpp:1699:13: warning: unused variable 'ignored' [-Wunused-variable]
+   1699 |     ssize_t ignored = write(fd, line, static_cast<size_t>(n));
+        |             ^~~~~~~
+  /work/projects/nro-slimming/src/nc-cbcc58-tmp.cpp:1705:15: warning: unused variable 'ignored' [-Wunused-variable]
+   1705 |       ssize_t ignored = write(fd, line, static_cast<size_t>(n));
+        |               ^~~~~~~
+  /work/projects/nro-slimming/src/nc-cbcc58-tmp.cpp: In function 'void {anonymous}::dump_import_ring(const char*)':
+  /work/projects/nro-slimming/src/nc-cbcc58-tmp.cpp:1720:13: warning: unused variable 'ignored' [-Wunused-variable]
+   1720 |     ssize_t ignored = write(fd, line, static_cast<size_t>(n));
+        |             ^~~~~~~
+  /work/projects/nro-slimming/src/nc-cbcc58-tmp.cpp:1731:15: warning: unused variable 'ignored' [-Wunused-variable]
+   1731 |       ssize_t ignored = write(fd, line, static_cast<size_t>(n));

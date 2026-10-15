@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\rim_chrome.fxobj",
+  "shader_name": "rim_chrome",
+  "entry_index": 1,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 12613,
+  "ucode_size_bytes": 5408,
+  "ucode_size_dwords": 1352,
+  "ascii_metadata": [
+    {
+      "offset": 11076,
+      "text": "AmbientColor"
+    },
+    {
+      "offset": 11124,
+      "text": "DiffuseColor"
+    },
+    {
+      "offset": 11155,
+      "text": "?DynamicEnvLightmapDampner"
+    },
+    {
+      "offset": 11216,
+      "text": "MinShadowValue"
+    },
+    {
+      "offset": 11248,
+      "text": "ReflectionColor"
+    },
+    {
+      "offset": 11280,
+      "text": "ReflectionScale"
+    },
+    {
+      "offset": 11312,
+      "text": "WheelDiffuseSampler"
+    },
+    {
+      "offset": 11348,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 11364,
+      "text": "blurRimGeomTexBlend"
+    },
+    {
+      "offset": 11384,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 11395,
+      "text": "envSampler"
+    },
+    {
+      "offset": 11406,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 11452,
+      "text": "trackLightmapSampler"
+    },
+    {
+      "offset": 11473,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 11690,
+      "text": "`!P'"
+    },
+    {
+      "offset": 12187,
+      "text": "{,!l"
+    },
+    {
+      "offset": 12616,
+      "text": "vs_available134"
+    },
+    {
+      "offset": 12632,
+      "text": "vs_available135"
+    },
+    {
+      "offset": 12648,
+      "text": "vs_availableRecorded117"
+    },
+    {
+      "offset": 12672,
+      "text": "vs_availableRecorded118"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 4898986152668902134,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

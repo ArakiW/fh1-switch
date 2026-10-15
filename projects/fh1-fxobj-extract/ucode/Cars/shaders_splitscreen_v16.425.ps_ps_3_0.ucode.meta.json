@@ -1,0 +1,73 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_splitscreen_v16.fxobj",
+  "shader_name": "shaders_splitscreen_v16",
+  "entry_index": 425,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 859872,
+  "ucode_size_bytes": 380,
+  "ucode_size_dwords": 95,
+  "ascii_metadata": [
+    {
+      "offset": 859288,
+      "text": "Grille2Sampler"
+    },
+    {
+      "offset": 859320,
+      "text": "GrilleColor"
+    },
+    {
+      "offset": 859364,
+      "text": "LightmapPower"
+    },
+    {
+      "offset": 859412,
+      "text": "MinDiffuse"
+    },
+    {
+      "offset": 859440,
+      "text": "MinShadowValue"
+    },
+    {
+      "offset": 859472,
+      "text": "ShadowMaskSamp"
+    },
+    {
+      "offset": 859487,
+      "text": "UseDiffuseInsteadOfSH"
+    },
+    {
+      "offset": 859509,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 859544,
+      "text": "psFogColor"
+    },
+    {
+      "offset": 859572,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 859620,
+      "text": "psLightMapColour"
+    },
+    {
+      "offset": 859637,
+      "text": "shDirectionalColour"
+    },
+    {
+      "offset": 859676,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 860303,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\61\\610b93c6-4c76ab91.updb"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 8226754487644457762,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

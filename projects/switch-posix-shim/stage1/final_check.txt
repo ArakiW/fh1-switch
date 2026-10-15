@@ -1,0 +1,10 @@
+=== full-NRO undefined count (baseline, no backend) ===
+0
+=== full-NRO undefined count (with backend) ===
+0
+=== .nro size ===
+95776824
+=== deko3d backend symbols that made it into the full NRO ===
+000000000430e550 W rex::system::IGraphicsSystem::SetInterruptCallback(unsigned int, unsigned int)
+000000000430e560 W rex::system::IGraphicsSystem::InitializeRingBuffer(unsigned int, unsigned int)
+000000000430e570 W rex::system::IGraphicsSystem::EnableReadPointerWriteBack(unsigned int, unsigned int)

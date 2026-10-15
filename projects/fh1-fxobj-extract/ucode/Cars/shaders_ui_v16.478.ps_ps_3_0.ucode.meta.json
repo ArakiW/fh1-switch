@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_ui_v16.fxobj",
+  "shader_name": "shaders_ui_v16",
+  "entry_index": 478,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 946133,
+  "ucode_size_bytes": 924,
+  "ucode_size_dwords": 231,
+  "ascii_metadata": [
+    {
+      "offset": 945353,
+      "text": "ChromeUseSHLerp"
+    },
+    {
+      "offset": 945388,
+      "text": "CubeScale"
+    },
+    {
+      "offset": 945398,
+      "text": "LightmapPower"
+    },
+    {
+      "offset": 945428,
+      "text": "MinDiffuse"
+    },
+    {
+      "offset": 945456,
+      "text": "MinShadowValue"
+    },
+    {
+      "offset": 945488,
+      "text": "ShadowMaskSamp"
+    },
+    {
+      "offset": 945520,
+      "text": "UseDiffuseInsteadOfSH"
+    },
+    {
+      "offset": 945542,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 945576,
+      "text": "blurRimGeomTexBlend"
+    },
+    {
+      "offset": 945596,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 945607,
+      "text": "envSampler"
+    },
+    {
+      "offset": 945618,
+      "text": "envStaticSampler"
+    },
+    {
+      "offset": 945635,
+      "text": "psDynCubeLogLuvDecode"
+    },
+    {
+      "offset": 945676,
+      "text": "psFogColor"
+    },
+    {
+      "offset": 945704,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 945752,
+      "text": "psLightMapColour"
+    },
+    {
+      "offset": 945769,
+      "text": "psStatCubeLogLuvDecode"
+    },
+    {
+      "offset": 945792,
+      "text": "shDirectionalColour"
+    },
+    {
+      "offset": 945828,
+      "text": "useStaticCubeMap"
+    },
+    {
+      "offset": 945845,
+      "text": "ps_3_0"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 18193375986325519204,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

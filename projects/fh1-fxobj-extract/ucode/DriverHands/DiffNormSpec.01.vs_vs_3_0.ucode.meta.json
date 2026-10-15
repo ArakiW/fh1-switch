@@ -1,0 +1,33 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\DriverHands\\DiffNormSpec.fxobj",
+  "shader_name": "DiffNormSpec",
+  "entry_index": 1,
+  "type": "vs",
+  "profile": "vs_3_0",
+  "ucode_offset_in_src": 14962,
+  "ucode_size_bytes": 356,
+  "ucode_size_dwords": 89,
+  "ascii_metadata": [
+    {
+      "offset": 14316,
+      "text": "matVInv"
+    },
+    {
+      "offset": 14404,
+      "text": "matVP"
+    },
+    {
+      "offset": 14410,
+      "text": "vs_3_0"
+    },
+    {
+      "offset": 15539,
+      "text": "|BoneMatrices"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 9066942980116554054,
+  "xenos_shader_type": {
+    "name": "kVertex",
+    "value": 0
+  }
+}

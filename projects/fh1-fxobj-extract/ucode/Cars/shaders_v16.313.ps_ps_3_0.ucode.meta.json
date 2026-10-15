@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_v16.fxobj",
+  "shader_name": "shaders_v16",
+  "entry_index": 313,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 634938,
+  "ucode_size_bytes": 1080,
+  "ucode_size_dwords": 270,
+  "ascii_metadata": [
+    {
+      "offset": 634134,
+      "text": "FresnelIndex"
+    },
+    {
+      "offset": 634164,
+      "text": "FresnelScalar"
+    },
+    {
+      "offset": 634196,
+      "text": "LightmapPower"
+    },
+    {
+      "offset": 634228,
+      "text": "MinDiffuse"
+    },
+    {
+      "offset": 634239,
+      "text": "MinShadowValue"
+    },
+    {
+      "offset": 634272,
+      "text": "ShadowMaskSamp"
+    },
+    {
+      "offset": 634287,
+      "text": "StaticEnvSHLower"
+    },
+    {
+      "offset": 634320,
+      "text": "StaticEnvSHUpper"
+    },
+    {
+      "offset": 634356,
+      "text": "UseDiffuseInsteadOfSH"
+    },
+    {
+      "offset": 634378,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 634412,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 634423,
+      "text": "envBackgroundSampler"
+    },
+    {
+      "offset": 634444,
+      "text": "envSampler"
+    },
+    {
+      "offset": 634455,
+      "text": "envStaticSampler"
+    },
+    {
+      "offset": 634472,
+      "text": "psFogColor"
+    },
+    {
+      "offset": 634500,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 634532,
+      "text": "psLightMapColour"
+    },
+    {
+      "offset": 634549,
+      "text": "psUseBackgroundMap"
+    },
+    {
+      "offset": 634584,
+      "text": "reflectionScaler"
+    },
+    {
+      "offset": 634601,
+      "text": "shDirectionalColour"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 2202091458375661899,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

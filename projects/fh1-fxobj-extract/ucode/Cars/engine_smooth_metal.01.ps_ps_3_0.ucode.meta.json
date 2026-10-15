@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\engine_smooth_metal.fxobj",
+  "shader_name": "engine_smooth_metal",
+  "entry_index": 1,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 13286,
+  "ucode_size_bytes": 5412,
+  "ucode_size_dwords": 1353,
+  "ascii_metadata": [
+    {
+      "offset": 11144,
+      "text": "AOLight"
+    },
+    {
+      "offset": 11168,
+      "text": "AmbientColor"
+    },
+    {
+      "offset": 11216,
+      "text": "BlurredCubeMapBias"
+    },
+    {
+      "offset": 11235,
+      "text": "CubeScale"
+    },
+    {
+      "offset": 11264,
+      "text": "DiffuseColorMultiply"
+    },
+    {
+      "offset": 11304,
+      "text": "DynamicEnvLightmapDampner"
+    },
+    {
+      "offset": 11330,
+      "text": "EngineAOSampler"
+    },
+    {
+      "offset": 11364,
+      "text": "EngineDiffuseSampler"
+    },
+    {
+      "offset": 11385,
+      "text": "FresnelIndex"
+    },
+    {
+      "offset": 11416,
+      "text": "FresnelScalar"
+    },
+    {
+      "offset": 11430,
+      "text": "MinShadowValue"
+    },
+    {
+      "offset": 11464,
+      "text": "ReflectionColor"
+    },
+    {
+      "offset": 11480,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 11496,
+      "text": "blurredCubemapSampler"
+    },
+    {
+      "offset": 11518,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 11529,
+      "text": "envSampler"
+    },
+    {
+      "offset": 11540,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 11588,
+      "text": "reflectionScaler"
+    },
+    {
+      "offset": 11605,
+      "text": "trackLightmapSampler"
+    },
+    {
+      "offset": 11626,
+      "text": "ps_3_0"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 10150426710042481788,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

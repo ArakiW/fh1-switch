@@ -1,0 +1,6 @@
+/tmp/probe.cc:6:34: error: narrowing conversion of '-1' from 'int' to 'long unsigned int' [-Wnarrowing]
+    6 | int probe[SWITCH_DEFINED ? 1 : -1];
+      |                                  ^
+/tmp/probe.cc:6:26: error: size '-1' of array 'probe' is negative
+    6 | int probe[SWITCH_DEFINED ? 1 : -1];
+      |                          ^

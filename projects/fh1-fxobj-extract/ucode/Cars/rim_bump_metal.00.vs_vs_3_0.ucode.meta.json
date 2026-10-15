@@ -1,0 +1,93 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\rim_bump_metal.fxobj",
+  "shader_name": "rim_bump_metal",
+  "entry_index": 0,
+  "type": "vs",
+  "profile": "vs_3_0",
+  "ucode_offset_in_src": 10432,
+  "ucode_size_bytes": 664,
+  "ucode_size_dwords": 166,
+  "ascii_metadata": [
+    {
+      "offset": 9572,
+      "text": "ReflEnvDampnerMin"
+    },
+    {
+      "offset": 9608,
+      "text": "c_shadowTexMtxNear"
+    },
+    {
+      "offset": 9708,
+      "text": "c_vsEyePosWS"
+    },
+    {
+      "offset": 9756,
+      "text": "matW"
+    },
+    {
+      "offset": 9761,
+      "text": "matWVP"
+    },
+    {
+      "offset": 9768,
+      "text": "matWorldToCarRot"
+    },
+    {
+      "offset": 9836,
+      "text": "pack_partPosition"
+    },
+    {
+      "offset": 9854,
+      "text": "q_ModelToWorld"
+    },
+    {
+      "offset": 9869,
+      "text": "shCompressionFactors"
+    },
+    {
+      "offset": 9890,
+      "text": "shDirectionalLightI"
+    },
+    {
+      "offset": 9910,
+      "text": "shHemisphericalLightB"
+    },
+    {
+      "offset": 9932,
+      "text": "shHemisphericalLightG"
+    },
+    {
+      "offset": 9954,
+      "text": "shHemisphericalLightR"
+    },
+    {
+      "offset": 9976,
+      "text": "shLookupCubemapSampler"
+    },
+    {
+      "offset": 10016,
+      "text": "uv1CompressionFactors"
+    },
+    {
+      "offset": 10038,
+      "text": "vsUseMorph"
+    },
+    {
+      "offset": 10049,
+      "text": "wheelMorph"
+    },
+    {
+      "offset": 10060,
+      "text": "vs_3_0"
+    },
+    {
+      "offset": 11235,
+      "text": "&c:\\Temp\\UPDB\\bd\\bdac0c85-d77a74a5.updb"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 3529640181072655411,
+  "xenos_shader_type": {
+    "name": "kVertex",
+    "value": 0
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\cockpit_smooth_plastic.fxobj",
+  "shader_name": "cockpit_smooth_plastic",
+  "entry_index": 1,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 12902,
+  "ucode_size_bytes": 5408,
+  "ucode_size_dwords": 1352,
+  "ascii_metadata": [
+    {
+      "offset": 11064,
+      "text": "AODark"
+    },
+    {
+      "offset": 11104,
+      "text": "AOLight"
+    },
+    {
+      "offset": 11128,
+      "text": "AmbientColor"
+    },
+    {
+      "offset": 11176,
+      "text": "CockpitAOSampler"
+    },
+    {
+      "offset": 11212,
+      "text": "CockpitInteriorHiSampler"
+    },
+    {
+      "offset": 11237,
+      "text": "CubeScale"
+    },
+    {
+      "offset": 11247,
+      "text": "DynamicEnvLightmapDampner"
+    },
+    {
+      "offset": 11273,
+      "text": "FresnelIndex"
+    },
+    {
+      "offset": 11304,
+      "text": "FresnelScalar"
+    },
+    {
+      "offset": 11318,
+      "text": "Glossiness"
+    },
+    {
+      "offset": 11348,
+      "text": "MinShadowValue"
+    },
+    {
+      "offset": 11380,
+      "text": "SpecularColor"
+    },
+    {
+      "offset": 11412,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 11428,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 11439,
+      "text": "envSampler"
+    },
+    {
+      "offset": 11450,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 11496,
+      "text": "reflectionScaler"
+    },
+    {
+      "offset": 11513,
+      "text": "trackLightmapSampler"
+    },
+    {
+      "offset": 11534,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 11770,
+      "text": "`/P5"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 3202098276090425451,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_16car_v16.fxobj",
+  "shader_name": "shaders_16car_v16",
+  "entry_index": 413,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 720740,
+  "ucode_size_bytes": 656,
+  "ucode_size_dwords": 164,
+  "ascii_metadata": [
+    {
+      "offset": 720084,
+      "text": "GlassColor"
+    },
+    {
+      "offset": 720118,
+      "text": "\\)=u"
+    },
+    {
+      "offset": 720128,
+      "text": "GlassMaxOpacity"
+    },
+    {
+      "offset": 720144,
+      "text": "LightmapPower"
+    },
+    {
+      "offset": 720176,
+      "text": "LightsSampler"
+    },
+    {
+      "offset": 720208,
+      "text": "MinDiffuse"
+    },
+    {
+      "offset": 720236,
+      "text": "PaintScale"
+    },
+    {
+      "offset": 720247,
+      "text": "ShadowMaskSamp"
+    },
+    {
+      "offset": 720262,
+      "text": "SpecularAmount"
+    },
+    {
+      "offset": 720296,
+      "text": "SpecularPower"
+    },
+    {
+      "offset": 720328,
+      "text": "StaticEnvSHLower"
+    },
+    {
+      "offset": 720364,
+      "text": "StaticEnvSHUpper"
+    },
+    {
+      "offset": 720400,
+      "text": "UseDiffuseInsteadOfSH"
+    },
+    {
+      "offset": 720422,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 720438,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 720449,
+      "text": "envStaticSampler"
+    },
+    {
+      "offset": 720466,
+      "text": "psFogColor"
+    },
+    {
+      "offset": 720477,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 720508,
+      "text": "psLightMapColour"
+    },
+    {
+      "offset": 720525,
+      "text": "reflectionScaler"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 7690173175676367774,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

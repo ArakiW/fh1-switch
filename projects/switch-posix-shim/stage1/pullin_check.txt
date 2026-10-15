@@ -1,0 +1,5 @@
+=== any 'rex_gpu' or 'deko3d' or 'IGraphicsSystem' symbols in the full ELF ===
+000000000430e550 W rex::system::IGraphicsSystem::SetInterruptCallback(unsigned int, unsigned int)
+000000000430e560 W rex::system::IGraphicsSystem::InitializeRingBuffer(unsigned int, unsigned int)
+000000000430e570 W rex::system::IGraphicsSystem::EnableReadPointerWriteBack(unsigned int, unsigned int)
+=== backend's own obj -- was its .text pulled in? ===

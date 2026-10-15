@@ -1,0 +1,41 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\track\\reference.fxobj",
+  "shader_name": "reference",
+  "entry_index": 0,
+  "type": "vs",
+  "profile": "vs_3_0",
+  "ucode_offset_in_src": 1732,
+  "ucode_size_bytes": 152,
+  "ucode_size_dwords": 38,
+  "ascii_metadata": [
+    {
+      "offset": 1855,
+      "text": "XpositionOffset"
+    },
+    {
+      "offset": 1904,
+      "text": "positionScale"
+    },
+    {
+      "offset": 1936,
+      "text": "uvOffsetScale"
+    },
+    {
+      "offset": 1968,
+      "text": "viewInv"
+    },
+    {
+      "offset": 2040,
+      "text": "world"
+    },
+    {
+      "offset": 2116,
+      "text": "vs_3_0"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 11485154376038854669,
+  "xenos_shader_type": {
+    "name": "kVertex",
+    "value": 0
+  }
+}

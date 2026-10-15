@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\Delorean_Paint.fxobj",
+  "shader_name": "Delorean_Paint",
+  "entry_index": 1,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 12840,
+  "ucode_size_bytes": 3540,
+  "ucode_size_dwords": 885,
+  "ascii_metadata": [
+    {
+      "offset": 11024,
+      "text": "Ambient"
+    },
+    {
+      "offset": 11064,
+      "text": "BlurredCubeMapBias"
+    },
+    {
+      "offset": 11116,
+      "text": "BrushTile"
+    },
+    {
+      "offset": 11144,
+      "text": "CustomPaintBaseSampler"
+    },
+    {
+      "offset": 11184,
+      "text": "CustomPaintDetailSampler"
+    },
+    {
+      "offset": 11209,
+      "text": "DiffuseColorMultiply"
+    },
+    {
+      "offset": 11248,
+      "text": "Glossiness"
+    },
+    {
+      "offset": 11259,
+      "text": "MinShadowValue"
+    },
+    {
+      "offset": 11292,
+      "text": "ReflectionIntensity"
+    },
+    {
+      "offset": 11328,
+      "text": "SpecularColor"
+    },
+    {
+      "offset": 11360,
+      "text": "UVTile"
+    },
+    {
+      "offset": 11384,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 11416,
+      "text": "blurredCubemapSampler"
+    },
+    {
+      "offset": 11438,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 11449,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 11496,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 12372,
+      "text": "FoU/"
+    },
+    {
+      "offset": 12840,
+      "text": "vs_available134"
+    },
+    {
+      "offset": 12856,
+      "text": "vs_available135"
+    },
+    {
+      "offset": 12872,
+      "text": "vs_availableRecorded117"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 17412042998846177746,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

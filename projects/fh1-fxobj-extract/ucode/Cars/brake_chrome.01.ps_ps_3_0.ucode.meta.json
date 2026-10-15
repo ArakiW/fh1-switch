@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\brake_chrome.fxobj",
+  "shader_name": "brake_chrome",
+  "entry_index": 1,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 12151,
+  "ucode_size_bytes": 5340,
+  "ucode_size_dwords": 1335,
+  "ascii_metadata": [
+    {
+      "offset": 10748,
+      "text": "AmbientColor"
+    },
+    {
+      "offset": 10796,
+      "text": "BrakeDiffuseSampler"
+    },
+    {
+      "offset": 10832,
+      "text": "DiffuseColor"
+    },
+    {
+      "offset": 10863,
+      "text": "?DynamicEnvLightmapDampner"
+    },
+    {
+      "offset": 10924,
+      "text": "MinShadowValue"
+    },
+    {
+      "offset": 10956,
+      "text": "ReflectionColor"
+    },
+    {
+      "offset": 10988,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 11020,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 11031,
+      "text": "envSampler"
+    },
+    {
+      "offset": 11042,
+      "text": "trackLightmapSampler"
+    },
+    {
+      "offset": 11063,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 11485,
+      "text": "( A?"
+    },
+    {
+      "offset": 12152,
+      "text": "vs_available134"
+    },
+    {
+      "offset": 12168,
+      "text": "vs_available135"
+    },
+    {
+      "offset": 12184,
+      "text": "vs_availableRecorded117"
+    },
+    {
+      "offset": 12208,
+      "text": "vs_availableRecorded118"
+    },
+    {
+      "offset": 12232,
+      "text": "vs_availableRecorded119"
+    },
+    {
+      "offset": 12256,
+      "text": "ps_available47"
+    },
+    {
+      "offset": 12271,
+      "text": "D3DRS_DepthBias"
+    },
+    {
+      "offset": 12287,
+      "text": "D3DRS_SlopeScaleDepthBias"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 2323173954183931660,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

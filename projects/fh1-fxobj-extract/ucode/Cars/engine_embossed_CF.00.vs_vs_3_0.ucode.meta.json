@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\engine_embossed_CF.fxobj",
+  "shader_name": "engine_embossed_CF",
+  "entry_index": 0,
+  "type": "vs",
+  "profile": "vs_3_0",
+  "ucode_offset_in_src": 10688,
+  "ucode_size_bytes": 640,
+  "ucode_size_dwords": 160,
+  "ascii_metadata": [
+    {
+      "offset": 9776,
+      "text": "ReflEnvDampnerMin"
+    },
+    {
+      "offset": 9812,
+      "text": "c_shadowTexMtxNear"
+    },
+    {
+      "offset": 9912,
+      "text": "c_vsEyePosWS"
+    },
+    {
+      "offset": 9960,
+      "text": "matW"
+    },
+    {
+      "offset": 9965,
+      "text": "matWVP"
+    },
+    {
+      "offset": 9972,
+      "text": "matWorldToCarRot"
+    },
+    {
+      "offset": 10040,
+      "text": "pack_partPosition"
+    },
+    {
+      "offset": 10058,
+      "text": "q_ModelToWorld"
+    },
+    {
+      "offset": 10073,
+      "text": "shCompressionFactors"
+    },
+    {
+      "offset": 10094,
+      "text": "shDirectionalLightI"
+    },
+    {
+      "offset": 10114,
+      "text": "shHemisphericalLightB"
+    },
+    {
+      "offset": 10136,
+      "text": "shHemisphericalLightG"
+    },
+    {
+      "offset": 10158,
+      "text": "shHemisphericalLightR"
+    },
+    {
+      "offset": 10180,
+      "text": "shLookupCubemapSampler"
+    },
+    {
+      "offset": 10220,
+      "text": "uv1CompressionFactors"
+    },
+    {
+      "offset": 10242,
+      "text": "uv2CompressionFactors"
+    },
+    {
+      "offset": 10264,
+      "text": "vs_3_0"
+    },
+    {
+      "offset": 10606,
+      "text": "`@`F"
+    },
+    {
+      "offset": 11527,
+      "text": "&c:\\Temp\\UPDB\\5b\\5b489e51-77d6cb5b.updb"
+    },
+    {
+      "offset": 12040,
+      "text": "AmbientColor"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 107640778526694141,
+  "xenos_shader_type": {
+    "name": "kVertex",
+    "value": 0
+  }
+}

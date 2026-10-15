@@ -1,0 +1,81 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_16car_v16.fxobj",
+  "shader_name": "shaders_16car_v16",
+  "entry_index": 341,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 570680,
+  "ucode_size_bytes": 320,
+  "ucode_size_dwords": 80,
+  "ascii_metadata": [
+    {
+      "offset": 570064,
+      "text": "CockpitClothTextureScale"
+    },
+    {
+      "offset": 570124,
+      "text": "CockpitInteriorHiSampler"
+    },
+    {
+      "offset": 570168,
+      "text": "LightmapPower"
+    },
+    {
+      "offset": 570200,
+      "text": "MinCockpitShadow"
+    },
+    {
+      "offset": 570236,
+      "text": "PaintScale"
+    },
+    {
+      "offset": 570247,
+      "text": "ShadowMaskSamp"
+    },
+    {
+      "offset": 570262,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 570296,
+      "text": "psFogColor"
+    },
+    {
+      "offset": 570324,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 570372,
+      "text": "psLightMapColour"
+    },
+    {
+      "offset": 570389,
+      "text": "shDirectionalColour"
+    },
+    {
+      "offset": 570428,
+      "text": "shLightScalars"
+    },
+    {
+      "offset": 570476,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 571051,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\e6\\e6fbd075-37221fb2.updb"
+    },
+    {
+      "offset": 571508,
+      "text": "CockpitInteriorHiSampler"
+    },
+    {
+      "offset": 571552,
+      "text": "CockpitPlasticPaintScale"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 4582880611561534690,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

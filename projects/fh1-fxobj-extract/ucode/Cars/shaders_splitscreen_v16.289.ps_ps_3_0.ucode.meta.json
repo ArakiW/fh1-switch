@@ -1,0 +1,53 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_splitscreen_v16.fxobj",
+  "shader_name": "shaders_splitscreen_v16",
+  "entry_index": 289,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 572464,
+  "ucode_size_bytes": 144,
+  "ucode_size_dwords": 36,
+  "ascii_metadata": [
+    {
+      "offset": 571777,
+      "text": "lll |"
+    },
+    {
+      "offset": 571955,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\61\\610b93c6-4c76ab91.updb"
+    },
+    {
+      "offset": 572152,
+      "text": "DamageLightsSampler"
+    },
+    {
+      "offset": 572188,
+      "text": "GlassColor"
+    },
+    {
+      "offset": 572222,
+      "text": "\\)=u"
+    },
+    {
+      "offset": 572232,
+      "text": "LightsSampler"
+    },
+    {
+      "offset": 572246,
+      "text": "psFogColor"
+    },
+    {
+      "offset": 572276,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 572659,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\61\\610b93c6-4c76ab91.updb"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 2416476112879012719,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

@@ -1,0 +1,198 @@
+#!/bin/bash
+# link-trace.sh -- build the instrumented ("trace") NRO.
+#
+# Same link as the merged NRO, with two differences:
+#   1. fh1_switch_main_extdata.cpp mirrors every guest line into
+#      sdmc:/fh1_trace.log, and the SDK's own log is funnelled there too.
+#   2. Ten SDK translation units are recompiled from source and substituted for
+#      their prebuilt counterparts, so checkpoints can be placed inside them.
+#      Each is guarded by -DFH1_SETUP_MARKS and is a byte-for-byte no-op when
+#      that macro is absent.
+#
+# Why the defines must stay identical to build-sdk-aarch64.sh: adding -DNDEBUG
+# would change kDefaultLogLevel in types.h, an inline constexpr shared by all
+# 220 prebuilt objects, and ODR-violate the rest of the archive.  REXGLUE_BUILD_CONFIG
+# is a *string* macro on purpose and is never -DNDEBUG.
+#
+# src/system/xthread.cpp IS rebuilt, and it matters for correctness, not
+# just instrumentation: the prebuilt sdk-obj/system_xthread.o asks AllocRange
+# for a 3 GiB stack at 1 GiB alignment, which cannot fit the 240 MiB
+# v40000000 heap, while the current source asks for 128 KiB + 2 guard pages
+# at page alignment. The prebuilt is a regression against the source.
+#
+# The three XThread symbols the prebuilt carries (Reenter, SelfSuspend,
+# IsReentryTraceEnabled) are NOT in the current source for Switch, so
+# src/system/xthread_switch.cpp supplies them and the prebuilt object is
+# excluded from the archive to avoid duplicate symbols.
+set -u
+export DEVKITPRO=/opt/devkitpro
+export PATH=$DEVKITPRO/devkitA64/bin:$DEVKITPRO/tools/bin:$PATH
+GEN=/work/.local/pinyon-shift/.local/generated
+# NOTE: /work/sdk does NOT work here -- E:\AI\FH1_SWITCH\sdk is an EMPTY
+# directory, so the include path silently resolves to nothing and the build
+# dies on <rex/ppc.h>.  The real SDK is the rexglue checkout.
+SDK=/work/.local/pinyon-shift/.local/rexglue
+BE=/work/projects/m3-deko3d-backend-skeleton
+SL=/work/projects/nro-slimming
+OUT=/work/out/fh1-trace
+rm -rf "$OUT"
+mkdir -p "$OUT"
+cd "$GEN" || exit 1
+
+echo "########## 0. inputs ##########"
+for f in "$SL/stage/kHostTable.cpp" "$SL/stage/ppc_func_mappings.bin" \
+         "$BE/build/libdeko3d_backend.a" "$DEVKITPRO/libnx/lib/libdeko3d.a"; do
+  [ -f "$f" ] && echo "  OK  $f ($(stat -c%s "$f") B)" || echo "  MISSING  $f"
+done
+
+echo ""
+echo "########## 1. archives ##########"
+NOGPL="$OUT/librexglue-nogpl.a"
+aarch64-none-elf-ar rcs "$NOGPL" \
+    $(ls sdk-obj/*.o | grep -v 'graphics_plugin_main.o$' \
+    | grep -v 'system_runtime.o$' \
+    | grep -v 'system_xmemory.o$' \
+    | grep -v 'core_memory_posix.o$' \
+    | grep -v 'core_mman_switch.o$' \
+    | grep -v 'core_filesystem_posix.o$' \
+    | grep -v 'filesystem_devices_host_path_device.o$' \
+    | grep -v 'core_mapped_memory_posix.o$' \
+    | grep -v 'system_xex_module.o$' \
+    | grep -v 'system_user_module.o$' \
+    | grep -v 'system_kernel_state.o$' \
+    | grep -v 'system_xthread.o$' \
+    | grep -v 'system_xdbf_utils.o$' | grep -v 'kernel_xboxkrnl_memory.o$' \
+    | grep -v 'system_thread_state.o$' | grep -v 'host_path_entry.o$' \
+    | grep -v 'kernel_xboxkrnl_xboxkrnl_threading.o$' \
+    | grep -v 'kernel_crt_threading.o$' \
+    | grep -v 'system_xam_content_manager.o$' | grep -v 'kernel_xam_xam_ui.o$' | grep -v 'kernel_xam_xam_content.o$')
+GUEST="$OUT/librexguest-noinit.a"
+aarch64-none-elf-ar rcs "$GUEST" $(ls obj-aarch64/*.o | grep -v 'pinyon_shift_init.o$')
+
+echo ""
+echo "########## 1b. recompile the instrumented SDK TUs ##########"
+SDK_INC="-D__SWITCH__ -DSPDLOG_NO_TZ_OFFSET -DVULKAN_HPP_ENABLE_DYNAMIC_LOADER_TOOL=0
+ -DREXGLUE_BUILD_CONFIG=\"Release\"
+ -DFH1_SETUP_MARKS
+ -DREX_GUEST_PREPLACE_ADDR=0x182000000ull -DREX_GUEST_PREPLACE_SIZE=0x01620000ull
+ -DREX_GUEST_PREPLACE2_ADDR=0x183620000ull -DREX_GUEST_PREPLACE2_SIZE=0x01c40000ull
+ -march=armv8-a+crc+crypto -mtune=cortex-a57 -mtp=soft -fPIC
+ -I$SDK -I$SDK/include -I$SDK/src
+ -I$SDK/include/rex/platform/switch_posix
+ -isystem $DEVKITPRO/libnx/include
+ -isystem $DEVKITPRO/portlibs/switch/include
+ -I$GEN/default
+ -I$SDK/thirdparty -I$SDK/thirdparty/fmt/include
+ -I$SDK/thirdparty/spdlog/include -I$SDK/thirdparty/xxHash
+ -I$SDK/thirdparty/o1heap/o1heap -I$SDK/thirdparty/stb
+ -I$SDK/thirdparty/simde -I$SDK/thirdparty/utfcpp/source
+ -I$SDK/thirdparty/inja/include -I$SDK/thirdparty/catch2
+ -I$SDK/thirdparty/imgui -I$SDK/thirdparty/sdl3/include
+ -I$SDK/thirdparty/libmspack/cabextract/mspack
+ -I$SDK/thirdparty/FFmpeg -I$SDK/thirdparty/libavcodec
+ -I$SDK/thirdparty/libavutil"
+
+# name:source
+REBUILD="system_runtime_marks.o:src/system/runtime.cpp
+system_xmemory_marks.o:src/system/xmemory.cpp
+core_memory_posix_switch.o:src/core/memory_posix.cpp
+core_mman_switch.o:src/core/mman_switch.cpp
+core_filesystem_posix.o:src/core/filesystem_posix.cpp
+host_path_device.o:src/filesystem/devices/host_path_device.cpp
+core_mapped_memory_posix.o:src/core/mapped_memory_posix.cpp
+system_xex_module.o:src/system/xex_module.cpp
+system_user_module.o:src/system/user_module.cpp
+system_kernel_state.o:src/system/kernel_state.cpp
+system_xthread.o:src/system/xthread.cpp
+system_xthread_switch.o:src/system/xthread_switch.cpp
+system_xdbf_utils.o:src/system/util/xdbf_utils.cpp
+kernel_xboxkrnl_memory.o:src/kernel/xboxkrnl/xboxkrnl_memory.cpp
+system_thread_state.o:src/system/thread_state.cpp
+filesystem_host_path_entry.o:src/filesystem/devices/host_path_entry.cpp
+kernel_xboxkrnl_threading.o:src/kernel/xboxkrnl/xboxkrnl_threading.cpp
+kernel_crt_threading.o:src/kernel/crt/threading.cpp
+system_xam_content_manager.o:src/system/xam/content_manager.cpp
+kernel_xam_ui.o:src/kernel/xam/xam_ui.cpp
+kernel_xam_content.o:src/kernel/xam/xam_content.cpp"
+
+for entry in $REBUILD; do
+  out="${entry%%:*}"
+  src="$SDK/${entry##*:}"
+  aarch64-none-elf-g++ -std=gnu++23 -O2 -w -fPIC \
+    -c "$src" $SDK_INC -o "$OUT/$out" 2>"$OUT/${out%.o}.err" \
+    && echo "  $out OK ($(stat -c%s "$OUT/$out") B)" \
+    || { echo "  $out FAILED"; head -25 "$OUT/${out%.o}.err"; echo "DONE"; exit 1; }
+done
+
+echo ""
+echo "########## 2. compile main + host table ##########"
+INC="-D__SWITCH__ -DSPDLOG_NO_TZ_OFFSET -DREXGLUE_BUILD_CONFIG=\"Release\"
+ -DFH1_GAME_ROOT=\"sdmc:/switch/fh1\"
+ -march=armv8-a+crc+crypto -mtune=cortex-a57 -mtp=soft -fPIC
+ -isystem $DEVKITPRO/libnx/include -isystem $DEVKITPRO/portlibs/switch/include
+ -I$GEN/default -I$SDK/include -I$SDK/src
+ -I$SDK/include/rex/platform/switch_posix
+ -I$SDK/thirdparty -I$SDK/thirdparty/fmt/include
+ -I$SDK/thirdparty/spdlog/include -I$SDK/thirdparty/xxHash
+ -I$SDK/thirdparty/o1heap/o1heap -I$SDK/thirdparty/stb
+ -I$SDK/thirdparty/simde -I$SDK/thirdparty/utfcpp/source
+ -I$SDK/thirdparty/inja/include -I$SDK/thirdparty/catch2
+ -I$SDK/thirdparty/imgui -I$SDK/thirdparty/sdl3/include
+ -I$SDK/thirdparty/libmspack/cabextract/mspack
+ -I$SDK/thirdparty/FFmpeg -I$SDK/thirdparty/libavcodec
+ -I$SDK/thirdparty/libavutil"
+SLIM_FLAGS="-fdata-sections -ffunction-sections"
+
+aarch64-none-elf-g++ -std=gnu++23 -O2 -w -fPIC $SLIM_FLAGS \
+  -c "$SL/stage/kHostTable.cpp" $INC \
+  -o "$OUT/kHostTable.o" 2>"$OUT/kHostTable.err" \
+  && echo "  kHostTable.o OK ($(stat -c%s "$OUT/kHostTable.o") B)" \
+  || { echo "  kHostTable FAILED"; head -25 "$OUT/kHostTable.err"; echo "DONE"; exit 1; }
+
+aarch64-none-elf-g++ -std=gnu++23 -O2 -w -fPIC $SLIM_FLAGS \
+  -c "$SL/src/fh1_switch_main_extdata.cpp" $INC \
+  -o "$OUT/main.o" 2>"$OUT/main.err" \
+  && echo "  main.o OK ($(stat -c%s "$OUT/main.o") B)" \
+  || { echo "  MAIN FAILED"; head -40 "$OUT/main.err"; echo "DONE"; exit 1; }
+
+echo ""
+echo "########## 3. link ##########"
+OBJS=""
+for entry in $REBUILD; do OBJS="$OBJS $OUT/${entry%%:*}"; done
+aarch64-none-elf-g++ \
+  -specs=$DEVKITPRO/libnx/switch.specs \
+  -march=armv8-a+crc+crypto -mtune=cortex-a57 -mtp=soft -fPIE \
+  -Wl,--nx-module-name=fh1-switch \
+  -Wl,-z,nopack-relative-relocs \
+  -Wl,--gc-sections -ffunction-sections -fdata-sections \
+  -L "$GEN/ffbuild" -L "$BE/build" \
+  -L $DEVKITPRO/portlibs/switch/lib -L $DEVKITPRO/libnx/lib \
+  -o "$OUT/fh1-switch.elf" \
+  -Wl,--start-group "$NOGPL" "$GUEST" $OBJS \
+  "$BE/build/libdeko3d_backend.a" \
+  "$GEN"/ffbuild/libavcodec.a "$GEN"/ffbuild/libavutil.a \
+  "$OUT/main.o" "$OUT/kHostTable.o" \
+  "$DEVKITPRO/libnx/lib/libdeko3d.a" "$DEVKITPRO/libnx/lib/libnx.a" \
+  -Wl,--end-group \
+  -lavcodec -lavutil -lm 2>"$OUT/link.err"
+RC=$?
+if [ $RC -ne 0 ]; then
+  echo "  LINK FAILED (rc=$RC)"; sed "s/^/    /" "$OUT/link.err" | head -20; echo "DONE"; exit 1
+fi
+echo "  LINK OK"
+aarch64-none-elf-size "$OUT/fh1-switch.elf" | tail -2
+cp "$GEN/fh1-switch/fh1-switch.nacp" "$OUT/" 2>/dev/null
+elf2nro "$OUT/fh1-switch.elf" "$OUT/fh1-switch.nro" --nacp="$OUT/fh1-switch.nacp" \
+  2>"$OUT/elf2nro.err" \
+  && echo "  NRO OK  $(stat -c%s "$OUT/fh1-switch.nro") B ($(awk "BEGIN{printf \"%.2f\", $(stat -c%s "$OUT/fh1-switch.nro")/1048576}") MiB)" \
+  || { echo "  elf2nro FAILED"; head -10 "$OUT/elf2nro.err"; }
+cp "$SL/stage/ppc_func_mappings.bin" "$OUT/" 2>/dev/null
+
+echo ""
+echo "########## 4. ACCEPTANCE ##########"
+for s in rex_gpu_create rex_gpu_abi_version fh1::deko3d::Init dk:: nvAddressSpaceMap kHostTable; do
+  n=$(aarch64-none-elf-nm -C "$OUT/fh1-switch.elf" 2>/dev/null | grep -c "$s")
+  printf '  %-26s %s\n' "$s" "$([ "$n" -gt 0 ] && echo "PRESENT ($n)" || echo "ABSENT")"
+done
+echo "  trace strings in the NRO: $(strings "$OUT/fh1-switch.elf" 2>/dev/null | grep -c 'fh1_trace.log')"
+echo "DONE"

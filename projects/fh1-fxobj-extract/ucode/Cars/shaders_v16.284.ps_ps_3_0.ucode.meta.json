@@ -1,0 +1,85 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_v16.fxobj",
+  "shader_name": "shaders_v16",
+  "entry_index": 284,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 569904,
+  "ucode_size_bytes": 208,
+  "ucode_size_dwords": 52,
+  "ascii_metadata": [
+    {
+      "offset": 568863,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\cf\\cfe1c42d-9cd882ff.updb"
+    },
+    {
+      "offset": 569040,
+      "text": "BlackColor"
+    },
+    {
+      "offset": 569084,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 569116,
+      "text": "psFogColor"
+    },
+    {
+      "offset": 569144,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 569347,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\cf\\cfe1c42d-9cd882ff.updb"
+    },
+    {
+      "offset": 570084,
+      "text": "DirtMaskSampler"
+    },
+    {
+      "offset": 570116,
+      "text": "DirtSpecularKillAmount"
+    },
+    {
+      "offset": 570172,
+      "text": "DynamicEnvLightmapDampner"
+    },
+    {
+      "offset": 570216,
+      "text": "FresnelIndex"
+    },
+    {
+      "offset": 570248,
+      "text": "FresnelScalar"
+    },
+    {
+      "offset": 570280,
+      "text": "LightmapPower"
+    },
+    {
+      "offset": 570312,
+      "text": "MinDiffuse"
+    },
+    {
+      "offset": 570323,
+      "text": "MinShadowValue"
+    },
+    {
+      "offset": 570356,
+      "text": "PristinePaintScale"
+    },
+    {
+      "offset": 570375,
+      "text": "ShadowMaskSamp"
+    },
+    {
+      "offset": 570390,
+      "text": "SpecularAmount"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 13967018081336708642,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

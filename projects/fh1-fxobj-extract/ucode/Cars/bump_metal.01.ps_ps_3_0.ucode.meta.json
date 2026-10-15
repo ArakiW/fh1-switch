@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\bump_metal.fxobj",
+  "shader_name": "bump_metal",
+  "entry_index": 1,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 13478,
+  "ucode_size_bytes": 5388,
+  "ucode_size_dwords": 1347,
+  "ascii_metadata": [
+    {
+      "offset": 11180,
+      "text": "BlurredCubeMapBias"
+    },
+    {
+      "offset": 11232,
+      "text": "BumpScale"
+    },
+    {
+      "offset": 11260,
+      "text": "BumpTile"
+    },
+    {
+      "offset": 11288,
+      "text": "CubeScale"
+    },
+    {
+      "offset": 11316,
+      "text": "DynamicEnvLightmapDampner"
+    },
+    {
+      "offset": 11342,
+      "text": "ExteriorMetalNormalSampler"
+    },
+    {
+      "offset": 11388,
+      "text": "ExteriorMetalSampler"
+    },
+    {
+      "offset": 11409,
+      "text": "FresnelIndex"
+    },
+    {
+      "offset": 11440,
+      "text": "FresnelScalar"
+    },
+    {
+      "offset": 11454,
+      "text": "MinShadowValue"
+    },
+    {
+      "offset": 11488,
+      "text": "ReflectionColor"
+    },
+    {
+      "offset": 11520,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 11536,
+      "text": "blurredCubemapSampler"
+    },
+    {
+      "offset": 11558,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 11569,
+      "text": "envSampler"
+    },
+    {
+      "offset": 11580,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 11628,
+      "text": "reflectionScaler"
+    },
+    {
+      "offset": 11645,
+      "text": "trackLightmapSampler"
+    },
+    {
+      "offset": 11666,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 11982,
+      "text": "`<`B"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 4205517609103349982,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\cockpit_brushed_metal.fxobj",
+  "shader_name": "cockpit_brushed_metal",
+  "entry_index": 0,
+  "type": "vs",
+  "profile": "vs_3_0",
+  "ucode_offset_in_src": 9914,
+  "ucode_size_bytes": 584,
+  "ucode_size_dwords": 146,
+  "ascii_metadata": [
+    {
+      "offset": 9240,
+      "text": "c_shadowTexMtxNear"
+    },
+    {
+      "offset": 9340,
+      "text": "matW"
+    },
+    {
+      "offset": 9345,
+      "text": "matWVP"
+    },
+    {
+      "offset": 9352,
+      "text": "pack_partPosition"
+    },
+    {
+      "offset": 9404,
+      "text": "q_ModelToWorld"
+    },
+    {
+      "offset": 9419,
+      "text": "shCompressionFactors"
+    },
+    {
+      "offset": 9440,
+      "text": "shCubeMapDampnerLight"
+    },
+    {
+      "offset": 9462,
+      "text": "shDirectionalLightI"
+    },
+    {
+      "offset": 9482,
+      "text": "shHemisphericalLightB"
+    },
+    {
+      "offset": 9504,
+      "text": "shHemisphericalLightG"
+    },
+    {
+      "offset": 9526,
+      "text": "shHemisphericalLightR"
+    },
+    {
+      "offset": 9548,
+      "text": "uv1CompressionFactors"
+    },
+    {
+      "offset": 9570,
+      "text": "vs_3_0"
+    },
+    {
+      "offset": 10555,
+      "text": "&c:\\Temp\\UPDB\\b8\\b8e96b08-6aae18f6.updb"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 7284893754722434002,
+  "xenos_shader_type": {
+    "name": "kVertex",
+    "value": 0
+  }
+}

@@ -1,0 +1,20 @@
+FILE pinyon_shift_recomp.84.cpp START 19399
+19399	DEFINE_REX_FUNC(sub_82A81080) {
+19400		REX_FUNC_PROLOGUE();
+19401		ctx.dispatch_address = 0;
+19402		// lis r11,-31966
+19403		ctx.r11.s64 = -2094923776;
+19404		// rlwinm r10,r3,1,0,30
+19405		ctx.r10.u64 = __builtin_rotateleft64(ctx.r3.u32 | (ctx.r3.u64 << 32), 1) & 0xFFFFFFFE;
+19406		// addi r11,r11,-10016
+19407		ctx.r11.s64 = ctx.r11.s64 + -10016;
+19408		// lwz r11,200(r11)
+19409		ctx.r11.u64 = REX_LOAD_U32(ctx.r11.u32 + 200);
+19410		// lhzx r11,r10,r11
+19411		ctx.r11.u64 = REX_LOAD_U16(ctx.r10.u32 + ctx.r11.u32);
+19412		// andi. r3,r11,259
+19413		ctx.r3.u64 = ctx.r11.u64 & 259;
+19414		ctx.cr0.compare<int32_t>(ctx.r3.s32, 0, ctx.xer);
+19415		// blr 
+19416		return;
+19417	}

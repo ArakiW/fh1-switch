@@ -1,0 +1,41 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_ui_v16.fxobj",
+  "shader_name": "shaders_ui_v16",
+  "entry_index": 485,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 962512,
+  "ucode_size_bytes": 140,
+  "ucode_size_dwords": 35,
+  "ascii_metadata": [
+    {
+      "offset": 961943,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\52\\52c6671e-f64ae163.updb"
+    },
+    {
+      "offset": 962139,
+      "text": "(TrackDynamicShadowColor"
+    },
+    {
+      "offset": 962196,
+      "text": "TrackGeoShadowAlpha"
+    },
+    {
+      "offset": 962248,
+      "text": "TrackLightmapDarkColor_Point"
+    },
+    {
+      "offset": 962296,
+      "text": "TrackLightmapLightColor_Point"
+    },
+    {
+      "offset": 962344,
+      "text": "ps_3_0"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 430176415603181910,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

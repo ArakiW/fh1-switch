@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_slod_v16.fxobj",
+  "shader_name": "shaders_slod_v16",
+  "entry_index": 351,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 595104,
+  "ucode_size_bytes": 488,
+  "ucode_size_dwords": 122,
+  "ascii_metadata": [
+    {
+      "offset": 594412,
+      "text": "CockpitInteriorHiSampler"
+    },
+    {
+      "offset": 594437,
+      "text": "DiffuseColorMultiply"
+    },
+    {
+      "offset": 594492,
+      "text": "Glossiness"
+    },
+    {
+      "offset": 594520,
+      "text": "LightmapPower"
+    },
+    {
+      "offset": 594552,
+      "text": "MinCockpitShadow"
+    },
+    {
+      "offset": 594588,
+      "text": "MottleDark"
+    },
+    {
+      "offset": 594599,
+      "text": "MottleLight"
+    },
+    {
+      "offset": 594611,
+      "text": "MottleTile"
+    },
+    {
+      "offset": 594640,
+      "text": "ShadowMaskSamp"
+    },
+    {
+      "offset": 594655,
+      "text": "SpecularColor"
+    },
+    {
+      "offset": 594688,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 594720,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 594731,
+      "text": "psFogColor"
+    },
+    {
+      "offset": 594742,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 594772,
+      "text": "psLightMapColour"
+    },
+    {
+      "offset": 594789,
+      "text": "shDirectionalColour"
+    },
+    {
+      "offset": 594809,
+      "text": "shDirectionalColourAndLum"
+    },
+    {
+      "offset": 594852,
+      "text": "shLightScalars"
+    },
+    {
+      "offset": 594900,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 595302,
+      "text": ";9LA"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 5911022003306302724,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

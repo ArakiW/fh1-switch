@@ -1,0 +1,45 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\DriverHands\\ApendagesFabric.fxobj",
+  "shader_name": "ApendagesFabric",
+  "entry_index": 1,
+  "type": "vs",
+  "profile": "vs_3_0",
+  "ucode_offset_in_src": 14880,
+  "ucode_size_bytes": 612,
+  "ucode_size_dwords": 153,
+  "ascii_metadata": [
+    {
+      "offset": 14300,
+      "text": "UVtile"
+    },
+    {
+      "offset": 14340,
+      "text": "matVInv"
+    },
+    {
+      "offset": 14428,
+      "text": "matVP"
+    },
+    {
+      "offset": 14434,
+      "text": "vsLightDirWS"
+    },
+    {
+      "offset": 14480,
+      "text": "vs_3_0"
+    },
+    {
+      "offset": 15543,
+      "text": "&c:\\Temp\\UPDB\\b0\\b03a8c4d-17967aa1.updb"
+    },
+    {
+      "offset": 15655,
+      "text": "|BoneMatrices"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 8687028469037073844,
+  "xenos_shader_type": {
+    "name": "kVertex",
+    "value": 0
+  }
+}

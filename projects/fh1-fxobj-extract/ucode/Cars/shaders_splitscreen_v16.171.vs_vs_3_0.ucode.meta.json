@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_splitscreen_v16.fxobj",
+  "shader_name": "shaders_splitscreen_v16",
+  "entry_index": 171,
+  "type": "vs",
+  "profile": "vs_3_0",
+  "ucode_offset_in_src": 364959,
+  "ucode_size_bytes": 420,
+  "ucode_size_dwords": 105,
+  "ascii_metadata": [
+    {
+      "offset": 364184,
+      "text": "DirtOffsetU"
+    },
+    {
+      "offset": 364212,
+      "text": "DirtOffsetV"
+    },
+    {
+      "offset": 364224,
+      "text": "boundingBoxOffset"
+    },
+    {
+      "offset": 364260,
+      "text": "boundingBoxScale"
+    },
+    {
+      "offset": 364277,
+      "text": "damageClamps"
+    },
+    {
+      "offset": 364324,
+      "text": "matW"
+    },
+    {
+      "offset": 364412,
+      "text": "matWInvT"
+    },
+    {
+      "offset": 364472,
+      "text": "matWVP"
+    },
+    {
+      "offset": 364479,
+      "text": "pack_partPosition"
+    },
+    {
+      "offset": 364497,
+      "text": "shCompressionFactors"
+    },
+    {
+      "offset": 364518,
+      "text": "shCubeMapDampnerLight"
+    },
+    {
+      "offset": 364540,
+      "text": "shDirectionalLightI"
+    },
+    {
+      "offset": 364560,
+      "text": "shHemisphericalLightB"
+    },
+    {
+      "offset": 364582,
+      "text": "shHemisphericalLightG"
+    },
+    {
+      "offset": 364604,
+      "text": "shHemisphericalLightR"
+    },
+    {
+      "offset": 364626,
+      "text": "uv1CompressionFactors"
+    },
+    {
+      "offset": 364648,
+      "text": "vsUseMorph"
+    },
+    {
+      "offset": 364659,
+      "text": "vs_3_0"
+    },
+    {
+      "offset": 364874,
+      "text": "Z6>8v"
+    },
+    {
+      "offset": 364982,
+      "text": "`D`J"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 4363150829320614829,
+  "xenos_shader_type": {
+    "name": "kVertex",
+    "value": 0
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_v16.fxobj",
+  "shader_name": "shaders_v16",
+  "entry_index": 288,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 576209,
+  "ucode_size_bytes": 348,
+  "ucode_size_dwords": 87,
+  "ascii_metadata": [
+    {
+      "offset": 575528,
+      "text": "DamageLightsSampler"
+    },
+    {
+      "offset": 575564,
+      "text": "Direct"
+    },
+    {
+      "offset": 575604,
+      "text": "DynamicEnvLightmapDampner"
+    },
+    {
+      "offset": 575648,
+      "text": "FresnelBiasA"
+    },
+    {
+      "offset": 575661,
+      "text": "FresnelPower"
+    },
+    {
+      "offset": 575692,
+      "text": "FresnelScale"
+    },
+    {
+      "offset": 575724,
+      "text": "Glancing"
+    },
+    {
+      "offset": 575752,
+      "text": "ShadowMaskSamp"
+    },
+    {
+      "offset": 575767,
+      "text": "StaticEnvLightmapDampner"
+    },
+    {
+      "offset": 575792,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 575820,
+      "text": "envBackgroundSampler"
+    },
+    {
+      "offset": 575841,
+      "text": "envSampler"
+    },
+    {
+      "offset": 575852,
+      "text": "envStaticSampler"
+    },
+    {
+      "offset": 575869,
+      "text": "psFogColor"
+    },
+    {
+      "offset": 575896,
+      "text": "psUseBackgroundMap"
+    },
+    {
+      "offset": 575932,
+      "text": "useStaticCubeMap"
+    },
+    {
+      "offset": 575949,
+      "text": "ps_3_0"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 1050773120548044326,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

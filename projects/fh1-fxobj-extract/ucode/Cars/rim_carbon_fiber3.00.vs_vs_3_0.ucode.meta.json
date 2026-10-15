@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\rim_carbon_fiber3.fxobj",
+  "shader_name": "rim_carbon_fiber3",
+  "entry_index": 0,
+  "type": "vs",
+  "profile": "vs_3_0",
+  "ucode_offset_in_src": 9532,
+  "ucode_size_bytes": 856,
+  "ucode_size_dwords": 214,
+  "ascii_metadata": [
+    {
+      "offset": 8636,
+      "text": "c_shadowTexMtxNear"
+    },
+    {
+      "offset": 8736,
+      "text": "c_vsEyePosWS"
+    },
+    {
+      "offset": 8784,
+      "text": "matW"
+    },
+    {
+      "offset": 8789,
+      "text": "matWVP"
+    },
+    {
+      "offset": 8796,
+      "text": "matWorldToCarRot"
+    },
+    {
+      "offset": 8864,
+      "text": "pack_partPosition"
+    },
+    {
+      "offset": 8882,
+      "text": "q_ModelToWorld"
+    },
+    {
+      "offset": 8897,
+      "text": "shCompressionFactors"
+    },
+    {
+      "offset": 8918,
+      "text": "shDirectionalLightI"
+    },
+    {
+      "offset": 8938,
+      "text": "shHemisphericalLightB"
+    },
+    {
+      "offset": 8960,
+      "text": "shHemisphericalLightG"
+    },
+    {
+      "offset": 8982,
+      "text": "shHemisphericalLightR"
+    },
+    {
+      "offset": 9004,
+      "text": "shLookupCubemapSampler"
+    },
+    {
+      "offset": 9044,
+      "text": "trackLightmapWVPS"
+    },
+    {
+      "offset": 9080,
+      "text": "uv1CompressionFactors"
+    },
+    {
+      "offset": 9102,
+      "text": "vsUseMorph"
+    },
+    {
+      "offset": 9113,
+      "text": "wheelMorph"
+    },
+    {
+      "offset": 9124,
+      "text": "vs_3_0"
+    },
+    {
+      "offset": 9450,
+      "text": "`<`B"
+    },
+    {
+      "offset": 9462,
+      "text": "`H`N"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 5970522486598386749,
+  "xenos_shader_type": {
+    "name": "kVertex",
+    "value": 0
+  }
+}

@@ -1,0 +1,96 @@
+﻿# =====================================================================
+# FH1 Switch 转译工程 —— 版本控制边界
+#
+# 原则：**入库的是"人写的、丢了就没了"的东西**；
+#       一切可由构建/解码/跑轮重新生成的产物一律排除。
+#
+# 本仓库原本不是 git 仓库，落地时全目录 21.5 GB（不含 .local 之外的 tools）。
+# 分项：.local 21.7 GB / tools 18.4 GB / eden-test 1.0 GB / out 795 MB
+#       / projects 760 MB / gen 522 MB / deploy 81 MB。
+# 全部排除后入库体积见提交说明。
+# =====================================================================
+
+# ---- 生成的客机代码（重编译流水线产物，21.7 GB，可完全重建）----
+.local/
+
+# ---- 第三方模拟器 / ROM / SD 卡镜像（18.4 GB，非本工程代码）----
+tools/
+
+# ---- 构建输出 ----
+out/
+gen/
+deploy/
+build/
+stage/
+obj/
+obj-aarch64/
+obj-noprobe/
+sdk-obj/
+
+# ---- 跑轮产物：每次运行 1–50 MB 日志 + NRO，累计近 1 GB ----
+eden-test/runs/
+eden-test/sdmc/
+eden-test/gdb-runs/
+eden-test/_stale_*/
+
+# ---- 二进制产物（源码树里也散落着，单个最大 292 MB）----
+*.nro
+*.elf
+*.a
+*.o
+*.so
+*.dll
+*.lib
+*.exe
+*.bin          # 含解密映像 dump 等数据块
+*.img
+*.iso
+*.xex
+*.xvd
+*.vxd
+*.app
+
+# ---- 媒体素材（FH1 游戏数据，单个体积很大且非工程代码）----
+*.fev
+*.fsb
+*.xds
+*.wav
+*.mp3
+*.png
+*.jpg
+*.dds
+*.bik
+# 但保留工程用到的极小配置/图示
+!docs/**/*.png
+!docs/**/*.jpg
+
+# ---- 日志与临时产物 ----
+*.log
+*.tmp
+*.bak-20*
+*.orig
+*.rej
+verify_tmp/
+.verify_tmp/
+
+# ---- 脚本运行产物 ----
+__pycache__/
+*.pyc
+*.pyo
+node_modules/
+
+# ---- 本地密钥/凭据（不要进版本库）----
+*.pem
+*.key
+*.p12
+*.pfx
+.env
+.env.*
+
+# ---- 编辑器 ----
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db

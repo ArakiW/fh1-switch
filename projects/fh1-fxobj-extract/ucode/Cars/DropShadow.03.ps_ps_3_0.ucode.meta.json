@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\DropShadow.fxobj",
+  "shader_name": "DropShadow",
+  "entry_index": 3,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 4964,
+  "ucode_size_bytes": 248,
+  "ucode_size_dwords": 62,
+  "ascii_metadata": [
+    {
+      "offset": 3831,
+      "text": "!c:\\updb\\7b\\7b788154-4292c377.updb"
+    },
+    {
+      "offset": 4000,
+      "text": "c_shadowColor"
+    },
+    {
+      "offset": 4048,
+      "text": "fadeDistance"
+    },
+    {
+      "offset": 4080,
+      "text": "psFogColor"
+    },
+    {
+      "offset": 4091,
+      "text": "psSceneShadowFadeParams"
+    },
+    {
+      "offset": 4132,
+      "text": "s_dropShadow"
+    },
+    {
+      "offset": 4164,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 4735,
+      "text": "c_DisplaceDropShadow"
+    },
+    {
+      "offset": 4756,
+      "text": "vsFogParameters"
+    },
+    {
+      "offset": 4772,
+      "text": "vsCameraPos"
+    },
+    {
+      "offset": 4784,
+      "text": "vsSceneShadowFadeParams"
+    },
+    {
+      "offset": 4808,
+      "text": "c_shadowColor"
+    },
+    {
+      "offset": 4822,
+      "text": "fadeDistance"
+    },
+    {
+      "offset": 4835,
+      "text": "psFogColor"
+    },
+    {
+      "offset": 4846,
+      "text": "psSceneShadowFadeParams"
+    },
+    {
+      "offset": 4870,
+      "text": "s_dropShadow"
+    },
+    {
+      "offset": 4883,
+      "text": "Stencil"
+    },
+    {
+      "offset": 4891,
+      "text": "Rendering"
+    },
+    {
+      "offset": 4901,
+      "text": "Default"
+    },
+    {
+      "offset": 4909,
+      "text": "StencilRaw"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 3094315956110996018,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

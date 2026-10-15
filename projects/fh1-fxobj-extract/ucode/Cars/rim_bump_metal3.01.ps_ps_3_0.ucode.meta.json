@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\rim_bump_metal3.fxobj",
+  "shader_name": "rim_bump_metal3",
+  "entry_index": 1,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 13080,
+  "ucode_size_bytes": 3512,
+  "ucode_size_dwords": 878,
+  "ascii_metadata": [
+    {
+      "offset": 11312,
+      "text": "AmbientColor"
+    },
+    {
+      "offset": 11360,
+      "text": "BlurredCubeMapBias"
+    },
+    {
+      "offset": 11412,
+      "text": "BumpScale"
+    },
+    {
+      "offset": 11440,
+      "text": "DiffuseColorMultiply"
+    },
+    {
+      "offset": 11480,
+      "text": "Metal3NormalSuperSampler"
+    },
+    {
+      "offset": 11524,
+      "text": "MinShadowValue"
+    },
+    {
+      "offset": 11556,
+      "text": "ReflectionColor"
+    },
+    {
+      "offset": 11588,
+      "text": "UVTile"
+    },
+    {
+      "offset": 11612,
+      "text": "WheelDiffuseSampler"
+    },
+    {
+      "offset": 11632,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 11648,
+      "text": "blurRimGeomTexBlend"
+    },
+    {
+      "offset": 11668,
+      "text": "blurredCubemapSampler"
+    },
+    {
+      "offset": 11690,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 11701,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 11748,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 13080,
+      "text": "vs_available134"
+    },
+    {
+      "offset": 13096,
+      "text": "vs_available135"
+    },
+    {
+      "offset": 13112,
+      "text": "vs_availableRecorded117"
+    },
+    {
+      "offset": 13136,
+      "text": "vs_availableRecorded118"
+    },
+    {
+      "offset": 13160,
+      "text": "vs_availableRecorded119"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 2809059912922982509,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

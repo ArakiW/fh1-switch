@@ -1,0 +1,61 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_16car_v16.fxobj",
+  "shader_name": "shaders_16car_v16",
+  "entry_index": 438,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 775822,
+  "ucode_size_bytes": 252,
+  "ucode_size_dwords": 63,
+  "ascii_metadata": [
+    {
+      "offset": 775444,
+      "text": "DirtMaskSampler"
+    },
+    {
+      "offset": 775476,
+      "text": "DirtSampler"
+    },
+    {
+      "offset": 775488,
+      "text": "LightmapPower"
+    },
+    {
+      "offset": 775536,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 775584,
+      "text": "baseSampler"
+    },
+    {
+      "offset": 775596,
+      "text": "premultipliedAlpha"
+    },
+    {
+      "offset": 775648,
+      "text": "psFogColor"
+    },
+    {
+      "offset": 775676,
+      "text": "psIsStockRaceCar"
+    },
+    {
+      "offset": 775693,
+      "text": "psLightMapColour"
+    },
+    {
+      "offset": 775710,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 776123,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\e6\\e6fbd075-37221fb2.updb"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 3812726523514266518,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

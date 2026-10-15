@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_splitscreen_v16.fxobj",
+  "shader_name": "shaders_splitscreen_v16",
+  "entry_index": 368,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 733164,
+  "ucode_size_bytes": 396,
+  "ucode_size_dwords": 99,
+  "ascii_metadata": [
+    {
+      "offset": 732503,
+      "text": "$MetalBias"
+    },
+    {
+      "offset": 732548,
+      "text": "MetalColor"
+    },
+    {
+      "offset": 732592,
+      "text": "MetalPower"
+    },
+    {
+      "offset": 732620,
+      "text": "MetalScale"
+    },
+    {
+      "offset": 732631,
+      "text": "PaintColor"
+    },
+    {
+      "offset": 732660,
+      "text": "PaintScale"
+    },
+    {
+      "offset": 732688,
+      "text": "ShadowMaskSamp"
+    },
+    {
+      "offset": 732720,
+      "text": "StripeColor"
+    },
+    {
+      "offset": 732732,
+      "text": "StripePaintScale"
+    },
+    {
+      "offset": 732749,
+      "text": "TwoToneBias"
+    },
+    {
+      "offset": 732761,
+      "text": "TwoToneColor"
+    },
+    {
+      "offset": 732792,
+      "text": "TwoTonePower"
+    },
+    {
+      "offset": 732805,
+      "text": "TwoToneScale"
+    },
+    {
+      "offset": 732818,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 732834,
+      "text": "baseSampler"
+    },
+    {
+      "offset": 732846,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 732857,
+      "text": "psFogColor"
+    },
+    {
+      "offset": 732884,
+      "text": "shDirectionalColour"
+    },
+    {
+      "offset": 732936,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 733611,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\61\\610b93c6-4c76ab91.updb"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 18245477157745712572,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_16car_v16.fxobj",
+  "shader_name": "shaders_16car_v16",
+  "entry_index": 433,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 764904,
+  "ucode_size_bytes": 636,
+  "ucode_size_dwords": 159,
+  "ascii_metadata": [
+    {
+      "offset": 764147,
+      "text": "\\ChromeDiffuseScale"
+    },
+    {
+      "offset": 764200,
+      "text": "ChromeMaxDiffuseShadowAmt"
+    },
+    {
+      "offset": 764244,
+      "text": "ChromeMaxReflectionShadowAmt"
+    },
+    {
+      "offset": 764273,
+      "text": "ChromeUseSHLerp"
+    },
+    {
+      "offset": 764308,
+      "text": "CubeScale"
+    },
+    {
+      "offset": 764318,
+      "text": "LightmapPower"
+    },
+    {
+      "offset": 764348,
+      "text": "MinDiffuse"
+    },
+    {
+      "offset": 764376,
+      "text": "MinShadowValue"
+    },
+    {
+      "offset": 764408,
+      "text": "ShadowMaskSamp"
+    },
+    {
+      "offset": 764440,
+      "text": "UseDiffuseInsteadOfSH"
+    },
+    {
+      "offset": 764462,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 764496,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 764507,
+      "text": "envStaticSampler"
+    },
+    {
+      "offset": 764524,
+      "text": "psFogColor"
+    },
+    {
+      "offset": 764552,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 764600,
+      "text": "psLightMapColour"
+    },
+    {
+      "offset": 764617,
+      "text": "shDirectionalColour"
+    },
+    {
+      "offset": 764656,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 765591,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\e6\\e6fbd075-37221fb2.updb"
+    },
+    {
+      "offset": 766648,
+      "text": "DirtMaskSampler"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 8603774651809910965,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

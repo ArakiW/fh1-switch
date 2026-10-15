@@ -1,0 +1,81 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_v16.fxobj",
+  "shader_name": "shaders_v16",
+  "entry_index": 46,
+  "type": "vs",
+  "profile": "vs_3_0",
+  "ucode_offset_in_src": 121348,
+  "ucode_size_bytes": 820,
+  "ucode_size_dwords": 205,
+  "ascii_metadata": [
+    {
+      "offset": 120588,
+      "text": "boundingBoxOffset"
+    },
+    {
+      "offset": 120640,
+      "text": "boundingBoxScale"
+    },
+    {
+      "offset": 120657,
+      "text": "damageClamps"
+    },
+    {
+      "offset": 120704,
+      "text": "farClipPlane_BGReflScale"
+    },
+    {
+      "offset": 120764,
+      "text": "matW"
+    },
+    {
+      "offset": 120852,
+      "text": "matWInvT"
+    },
+    {
+      "offset": 120912,
+      "text": "matWV"
+    },
+    {
+      "offset": 120918,
+      "text": "matWVP"
+    },
+    {
+      "offset": 120925,
+      "text": "pack_partPosition"
+    },
+    {
+      "offset": 120943,
+      "text": "uv1CompressionFactors"
+    },
+    {
+      "offset": 120965,
+      "text": "vsUseMorph"
+    },
+    {
+      "offset": 120992,
+      "text": "vs_3_0"
+    },
+    {
+      "offset": 121176,
+      "text": "Nnk(?"
+    },
+    {
+      "offset": 121193,
+      "text": "nk(?"
+    },
+    {
+      "offset": 121302,
+      "text": "`E`K"
+    },
+    {
+      "offset": 122251,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\cf\\cfe1c42d-9cd882ff.updb"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 16445137940702033621,
+  "xenos_shader_type": {
+    "name": "kVertex",
+    "value": 0
+  }
+}

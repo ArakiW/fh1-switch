@@ -1,0 +1,77 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\cockpit_chrome_bump.fxobj",
+  "shader_name": "cockpit_chrome_bump",
+  "entry_index": 0,
+  "type": "vs",
+  "profile": "vs_3_0",
+  "ucode_offset_in_src": 10132,
+  "ucode_size_bytes": 376,
+  "ucode_size_dwords": 94,
+  "ascii_metadata": [
+    {
+      "offset": 9372,
+      "text": "c_shadowTexMtxNear"
+    },
+    {
+      "offset": 9472,
+      "text": "matW"
+    },
+    {
+      "offset": 9477,
+      "text": "matWVP"
+    },
+    {
+      "offset": 9484,
+      "text": "pack_partPosition"
+    },
+    {
+      "offset": 9536,
+      "text": "q_ModelToWorld"
+    },
+    {
+      "offset": 9551,
+      "text": "shCompressionFactors"
+    },
+    {
+      "offset": 9572,
+      "text": "shCubeMapDampnerLight"
+    },
+    {
+      "offset": 9594,
+      "text": "shDirectionalLightI"
+    },
+    {
+      "offset": 9614,
+      "text": "shHemisphericalLightB"
+    },
+    {
+      "offset": 9636,
+      "text": "shHemisphericalLightG"
+    },
+    {
+      "offset": 9658,
+      "text": "shHemisphericalLightR"
+    },
+    {
+      "offset": 9680,
+      "text": "uv1CompressionFactors"
+    },
+    {
+      "offset": 9702,
+      "text": "uv2CompressionFactors"
+    },
+    {
+      "offset": 9724,
+      "text": "vs_3_0"
+    },
+    {
+      "offset": 10803,
+      "text": "&c:\\Temp\\UPDB\\3c\\3c143428-0a9a5553.updb"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 14687604048433619431,
+  "xenos_shader_type": {
+    "name": "kVertex",
+    "value": 0
+  }
+}

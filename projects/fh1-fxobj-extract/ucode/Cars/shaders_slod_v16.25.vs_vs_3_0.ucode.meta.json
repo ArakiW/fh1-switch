@@ -1,0 +1,65 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_slod_v16.fxobj",
+  "shader_name": "shaders_slod_v16",
+  "entry_index": 25,
+  "type": "vs",
+  "profile": "vs_3_0",
+  "ucode_offset_in_src": 66531,
+  "ucode_size_bytes": 412,
+  "ucode_size_dwords": 103,
+  "ascii_metadata": [
+    {
+      "offset": 65884,
+      "text": "matW"
+    },
+    {
+      "offset": 65972,
+      "text": "matWInvT"
+    },
+    {
+      "offset": 66032,
+      "text": "matWVP"
+    },
+    {
+      "offset": 66039,
+      "text": "pack_partPosition"
+    },
+    {
+      "offset": 66092,
+      "text": "shCompressionFactors"
+    },
+    {
+      "offset": 66113,
+      "text": "shCubeMapDampnerLight"
+    },
+    {
+      "offset": 66135,
+      "text": "shDirectionalLightI"
+    },
+    {
+      "offset": 66155,
+      "text": "shHemisphericalLightB"
+    },
+    {
+      "offset": 66177,
+      "text": "shHemisphericalLightG"
+    },
+    {
+      "offset": 66199,
+      "text": "shHemisphericalLightR"
+    },
+    {
+      "offset": 66221,
+      "text": "uv1CompressionFactors"
+    },
+    {
+      "offset": 66243,
+      "text": "vs_3_0"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 6686508583004739433,
+  "xenos_shader_type": {
+    "name": "kVertex",
+    "value": 0
+  }
+}

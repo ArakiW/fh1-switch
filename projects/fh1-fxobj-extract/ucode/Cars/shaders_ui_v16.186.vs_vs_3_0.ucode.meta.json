@@ -1,0 +1,85 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_ui_v16.fxobj",
+  "shader_name": "shaders_ui_v16",
+  "entry_index": 186,
+  "type": "vs",
+  "profile": "vs_3_0",
+  "ucode_offset_in_src": 328378,
+  "ucode_size_bytes": 540,
+  "ucode_size_dwords": 135,
+  "ascii_metadata": [
+    {
+      "offset": 327560,
+      "text": "SHDirectionalLowerScale"
+    },
+    {
+      "offset": 327616,
+      "text": "SHDirectionalTransition"
+    },
+    {
+      "offset": 327656,
+      "text": "SHDirectionalTransitionWidth"
+    },
+    {
+      "offset": 327704,
+      "text": "SHDirectionalUpperScale"
+    },
+    {
+      "offset": 327728,
+      "text": "c_shadowTexMtxNear"
+    },
+    {
+      "offset": 327828,
+      "text": "matW"
+    },
+    {
+      "offset": 327833,
+      "text": "matWVP"
+    },
+    {
+      "offset": 327840,
+      "text": "pack_partPosition"
+    },
+    {
+      "offset": 327892,
+      "text": "q_ModelToWorld"
+    },
+    {
+      "offset": 327907,
+      "text": "shCompressionFactors"
+    },
+    {
+      "offset": 327928,
+      "text": "shDirectionalLightI"
+    },
+    {
+      "offset": 327948,
+      "text": "shHemisphericalLightB"
+    },
+    {
+      "offset": 327970,
+      "text": "shHemisphericalLightG"
+    },
+    {
+      "offset": 327992,
+      "text": "shHemisphericalLightR"
+    },
+    {
+      "offset": 328014,
+      "text": "uv1CompressionFactors"
+    },
+    {
+      "offset": 328036,
+      "text": "uv2CompressionFactors"
+    },
+    {
+      "offset": 328058,
+      "text": "vs_3_0"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 3898276251269012481,
+  "xenos_shader_type": {
+    "name": "kVertex",
+    "value": 0
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_v16.fxobj",
+  "shader_name": "shaders_v16",
+  "entry_index": 258,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 503761,
+  "ucode_size_bytes": 1632,
+  "ucode_size_dwords": 408,
+  "ascii_metadata": [
+    {
+      "offset": 502883,
+      "text": "TwoToneBias"
+    },
+    {
+      "offset": 502895,
+      "text": "TwoToneColor"
+    },
+    {
+      "offset": 502924,
+      "text": "TwoTonePower"
+    },
+    {
+      "offset": 502937,
+      "text": "TwoToneScale"
+    },
+    {
+      "offset": 502950,
+      "text": "UseDiffuseInsteadOfSH"
+    },
+    {
+      "offset": 502972,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 502988,
+      "text": "baseSampler"
+    },
+    {
+      "offset": 503000,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 503011,
+      "text": "damageSampler"
+    },
+    {
+      "offset": 503025,
+      "text": "dynamicLights4"
+    },
+    {
+      "offset": 503040,
+      "text": "dynamicLights5"
+    },
+    {
+      "offset": 503055,
+      "text": "envBackgroundSampler"
+    },
+    {
+      "offset": 503076,
+      "text": "envSampler"
+    },
+    {
+      "offset": 503087,
+      "text": "envStaticSampler"
+    },
+    {
+      "offset": 503104,
+      "text": "premultipliedAlpha"
+    },
+    {
+      "offset": 503140,
+      "text": "psDeferredHeadlightEnable"
+    },
+    {
+      "offset": 503166,
+      "text": "psFogColor"
+    },
+    {
+      "offset": 503196,
+      "text": "psIsStockRaceCar"
+    },
+    {
+      "offset": 503213,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 503260,
+      "text": "psLightMapColour"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 16320189168192341539,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

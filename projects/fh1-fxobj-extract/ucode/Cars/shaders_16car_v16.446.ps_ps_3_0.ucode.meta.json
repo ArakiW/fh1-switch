@@ -1,0 +1,45 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_16car_v16.fxobj",
+  "shader_name": "shaders_16car_v16",
+  "entry_index": 446,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 785184,
+  "ucode_size_bytes": 212,
+  "ucode_size_dwords": 53,
+  "ascii_metadata": [
+    {
+      "offset": 784563,
+      "text": "Qc:\\scratch\\p4\\horizon\\Graphics\\Xbox 360\\Profile\\Shaders\\e6\\e6fbd075-37221fb2.updb"
+    },
+    {
+      "offset": 784780,
+      "text": "CSMFadingParams"
+    },
+    {
+      "offset": 784828,
+      "text": "CSMFilterTaps"
+    },
+    {
+      "offset": 784892,
+      "text": "CSMRangesSqr"
+    },
+    {
+      "offset": 784905,
+      "text": "CSMShadowMapLevel0Samp"
+    },
+    {
+      "offset": 784944,
+      "text": "CamPosWorld"
+    },
+    {
+      "offset": 784972,
+      "text": "ps_3_0"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 6792282454495940014,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

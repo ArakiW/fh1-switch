@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_ui_v16.fxobj",
+  "shader_name": "shaders_ui_v16",
+  "entry_index": 397,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 760445,
+  "ucode_size_bytes": 1044,
+  "ucode_size_dwords": 261,
+  "ascii_metadata": [
+    {
+      "offset": 759652,
+      "text": "FresnelScalar"
+    },
+    {
+      "offset": 759666,
+      "text": "GlassMaxOpacity"
+    },
+    {
+      "offset": 759682,
+      "text": "LightmapPower"
+    },
+    {
+      "offset": 759712,
+      "text": "LightsSampler"
+    },
+    {
+      "offset": 759744,
+      "text": "PaintScale"
+    },
+    {
+      "offset": 759755,
+      "text": "ShadowMaskSamp"
+    },
+    {
+      "offset": 759770,
+      "text": "SpecularAmount"
+    },
+    {
+      "offset": 759804,
+      "text": "SpecularPower"
+    },
+    {
+      "offset": 759836,
+      "text": "StaticEnvLightmapDampner"
+    },
+    {
+      "offset": 759861,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 759877,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 759888,
+      "text": "dynamicLights2"
+    },
+    {
+      "offset": 759903,
+      "text": "dynamicLightsAmount"
+    },
+    {
+      "offset": 759923,
+      "text": "envSampler"
+    },
+    {
+      "offset": 759934,
+      "text": "envStaticSampler"
+    },
+    {
+      "offset": 759951,
+      "text": "psDynCubeLogLuvDecode"
+    },
+    {
+      "offset": 759992,
+      "text": "psFogColor"
+    },
+    {
+      "offset": 760003,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 760032,
+      "text": "psLightMapColour"
+    },
+    {
+      "offset": 760049,
+      "text": "psStatCubeLogLuvDecode"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 6570281341742368143,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\DriverHands\\SML_Logo.fxobj",
+  "shader_name": "SML_Logo",
+  "entry_index": 4,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 22268,
+  "ucode_size_bytes": 2332,
+  "ucode_size_dwords": 583,
+  "ascii_metadata": [
+    {
+      "offset": 20487,
+      "text": "'d:\\shader_pdb\\c5\\c5587ecf-5a8e841c.updb"
+    },
+    {
+      "offset": 20720,
+      "text": "DiffuseTextureScale"
+    },
+    {
+      "offset": 20772,
+      "text": "LogoSmallNMLSampler"
+    },
+    {
+      "offset": 20808,
+      "text": "NormalMapBias"
+    },
+    {
+      "offset": 20840,
+      "text": "NormalMapScale"
+    },
+    {
+      "offset": 20872,
+      "text": "ShadowMaskSamp"
+    },
+    {
+      "offset": 20887,
+      "text": "diffuseLogoSmallSampler"
+    },
+    {
+      "offset": 20911,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 20956,
+      "text": "shDirectionalColour"
+    },
+    {
+      "offset": 20992,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 22268,
+      "text": "D3DRS_DepthBias"
+    },
+    {
+      "offset": 22284,
+      "text": "D3DRS_SlopeScaleDepthBias"
+    },
+    {
+      "offset": 22310,
+      "text": "matWVP"
+    },
+    {
+      "offset": 22317,
+      "text": "matWV"
+    },
+    {
+      "offset": 22323,
+      "text": "matW"
+    },
+    {
+      "offset": 22328,
+      "text": "matWInvT"
+    },
+    {
+      "offset": 22337,
+      "text": "matVInv"
+    },
+    {
+      "offset": 22345,
+      "text": "matP"
+    },
+    {
+      "offset": 22350,
+      "text": "matV"
+    },
+    {
+      "offset": 22355,
+      "text": "matVP"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 6378625427743412766,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

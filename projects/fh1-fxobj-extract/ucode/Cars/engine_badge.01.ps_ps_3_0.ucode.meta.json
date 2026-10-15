@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\engine_badge.fxobj",
+  "shader_name": "engine_badge",
+  "entry_index": 1,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 12184,
+  "ucode_size_bytes": 3488,
+  "ucode_size_dwords": 872,
+  "ascii_metadata": [
+    {
+      "offset": 10923,
+      "text": "0AODark"
+    },
+    {
+      "offset": 10964,
+      "text": "AOLight"
+    },
+    {
+      "offset": 10988,
+      "text": "AmbientColor"
+    },
+    {
+      "offset": 11036,
+      "text": "EngineAOSampler"
+    },
+    {
+      "offset": 11068,
+      "text": "EngineDiffuseSampler"
+    },
+    {
+      "offset": 11089,
+      "text": "Glossiness"
+    },
+    {
+      "offset": 11116,
+      "text": "MinShadowValue"
+    },
+    {
+      "offset": 11148,
+      "text": "SpecularColor"
+    },
+    {
+      "offset": 11180,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 11196,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 11207,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 11252,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 11657,
+      "text": "lll\""
+    },
+    {
+      "offset": 12184,
+      "text": "vs_available134"
+    },
+    {
+      "offset": 12200,
+      "text": "vs_available135"
+    },
+    {
+      "offset": 12216,
+      "text": "vs_availableRecorded117"
+    },
+    {
+      "offset": 12240,
+      "text": "vs_availableRecorded118"
+    },
+    {
+      "offset": 12264,
+      "text": "vs_availableRecorded119"
+    },
+    {
+      "offset": 12288,
+      "text": "ps_available47"
+    },
+    {
+      "offset": 12303,
+      "text": "D3DRS_DepthBias"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 6035259346048936276,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\v2\\effects\\particle_glass.fxobj",
+  "shader_name": "particle_glass",
+  "entry_index": 1,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 2244,
+  "ucode_size_bytes": 204,
+  "ucode_size_dwords": 51,
+  "ascii_metadata": [
+    {
+      "offset": 2028,
+      "text": "FogColor"
+    },
+    {
+      "offset": 2072,
+      "text": "lightColor"
+    },
+    {
+      "offset": 2100,
+      "text": "lightDir"
+    },
+    {
+      "offset": 2109,
+      "text": "particleSampler"
+    },
+    {
+      "offset": 2144,
+      "text": "ps_3_0"
+    },
+    {
+      "offset": 2792,
+      "text": "ViewProj"
+    },
+    {
+      "offset": 2801,
+      "text": "FogColor"
+    },
+    {
+      "offset": 2810,
+      "text": "Camera"
+    },
+    {
+      "offset": 2817,
+      "text": "lightColor"
+    },
+    {
+      "offset": 2828,
+      "text": "lightDir"
+    },
+    {
+      "offset": 2837,
+      "text": "particleSampler"
+    },
+    {
+      "offset": 2853,
+      "text": "Default"
+    },
+    {
+      "offset": 2861,
+      "text": "Rendering"
+    },
+    {
+      "offset": 2871,
+      "text": "Cleanup"
+    },
+    {
+      "offset": 2879,
+      "text": "D3DX9.1 Effect Compiler"
+    },
+    {
+      "offset": 2903,
+      "text": "manual"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 10901640859781462970,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\DriverHands\\LRG_Logo02.fxobj",
+  "shader_name": "LRG_Logo02",
+  "entry_index": 2,
+  "type": "vs",
+  "profile": "vs_3_0",
+  "ucode_offset_in_src": 18892,
+  "ucode_size_bytes": 372,
+  "ucode_size_dwords": 93,
+  "ascii_metadata": [
+    {
+      "offset": 18532,
+      "text": "matVP"
+    },
+    {
+      "offset": 18620,
+      "text": "vs_3_0"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 11886816000434741681,
+  "xenos_shader_type": {
+    "name": "kVertex",
+    "value": 0
+  }
+}

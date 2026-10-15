@@ -1,0 +1,33 @@
+﻿########## 1. recovered lines are byte-for-byte ##########
+  range    1- 129   129 lines  verbatim at output line 1
+  range  225- 559   335 lines  verbatim at output line 281
+  range  620- 739   120 lines  verbatim at output line 693
+  range  755- 989   235 lines  verbatim at output line 849
+  range 1436-1495    60 lines  verbatim at output line 1487
+  range 1700-1821   122 lines  verbatim at output line 1750
+  ranges checked : 6
+  lines checked  : 1001
+  MISMATCHED     : 0
+  PASS  all 1001 recovered lines identical to the fragment
+
+########## 2. the three linker symbols, both builds ##########
+  census build rc=0   default build rc=0
+  -- census --
+  PASS  census defines fh1_pc_sample  [0000000000000000 T _Z13fh1_pc_samplePKcPh]
+  PASS  census defines fh1_walk_probe  [0000000000000000 T _Z14fh1_walk_probejjjjjPh]
+  PASS  census defines fh1_watch5CountEj  [0000000000000000 T _ZN9fh1_watch5CountEj]
+  -- default --
+  PASS  default defines fh1_pc_sample  [0000000000000000 T _Z13fh1_pc_samplePKcPh]
+  PASS  default defines fh1_walk_probe  [0000000000000000 T _Z14fh1_walk_probejjjjjPh]
+  PASS  default defines fh1_watch5CountEj  [0000000000000000 T _ZN9fh1_watch5CountEj]
+
+########## 3. the census report formats a downstream reader parses ##########
+  PASS  format present in object: PC-SAMPLE entries=%u samples=%u stride=%u ring=%u
+  PASS  format present in object: i=%-4u fn=%s base=%08X
+  PASS  format present in object: CALL-CENSUS all_indirect=%u
+  PASS  format present in object: watched_total=%u
+  PASS  format present in object: WALK calls=%u last_count=%u
+  PASS  format present in object and in the real log: LOOP NEVER ENTERED
+  PASS  format present in object: slot[%2u] @%08X = %08X
+
+ALL CHECKS PASSED

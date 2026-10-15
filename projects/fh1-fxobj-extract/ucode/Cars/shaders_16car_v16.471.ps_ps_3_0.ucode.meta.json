@@ -1,0 +1,97 @@
+{
+  "src": "projects\\fh1-fxobj-extract\\shaders\\Cars\\shaders_16car_v16.fxobj",
+  "shader_name": "shaders_16car_v16",
+  "entry_index": 471,
+  "type": "ps",
+  "profile": "ps_3_0",
+  "ucode_offset_in_src": 824252,
+  "ucode_size_bytes": 852,
+  "ucode_size_dwords": 213,
+  "ascii_metadata": [
+    {
+      "offset": 823500,
+      "text": "SpecularColor"
+    },
+    {
+      "offset": 823548,
+      "text": "SpecularPower"
+    },
+    {
+      "offset": 823580,
+      "text": "StaticEnvSHLower"
+    },
+    {
+      "offset": 823616,
+      "text": "StaticEnvSHUpper"
+    },
+    {
+      "offset": 823633,
+      "text": "TintColor"
+    },
+    {
+      "offset": 823643,
+      "text": "UseDiffuseInsteadOfSH"
+    },
+    {
+      "offset": 823665,
+      "text": "alphaDirtAmount"
+    },
+    {
+      "offset": 823700,
+      "text": "blurRimGeomTexBlend"
+    },
+    {
+      "offset": 823720,
+      "text": "blurRimSampler1"
+    },
+    {
+      "offset": 823736,
+      "text": "blurRimSampler2"
+    },
+    {
+      "offset": 823752,
+      "text": "blurRimSampler3"
+    },
+    {
+      "offset": 823768,
+      "text": "blurRimSampler4"
+    },
+    {
+      "offset": 823784,
+      "text": "blurRimTexBlendAmounts"
+    },
+    {
+      "offset": 823807,
+      "text": "c_eyePosWS"
+    },
+    {
+      "offset": 823818,
+      "text": "envStaticSampler"
+    },
+    {
+      "offset": 823835,
+      "text": "psFogColor"
+    },
+    {
+      "offset": 823864,
+      "text": "psLightDirWS"
+    },
+    {
+      "offset": 823896,
+      "text": "psLightMapColour"
+    },
+    {
+      "offset": 823913,
+      "text": "reflectionScaler"
+    },
+    {
+      "offset": 823930,
+      "text": "shDirectionalColour"
+    }
+  ],
+  "ucode_data_hash_xxh3_64": 16325034266844917985,
+  "xenos_shader_type": {
+    "name": "kPixel",
+    "value": 1
+  }
+}
