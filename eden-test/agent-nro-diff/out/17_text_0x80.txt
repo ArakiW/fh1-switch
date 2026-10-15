@@ -1,0 +1,110 @@
+﻿
+E:\AI\FH1_SWITCH\out\fh1-merged\fh1-switch.elf:	file format elf64-littleaarch64
+
+Disassembly of section .text:
+      80: f100001f     	cmp	x0, #0x0
+      84: ba411824     	ccmn	x1, #0x1, #0x4, ne
+      88: 54000040     	b.eq	0x90 <_start+0x90>
+      8c: 14010672     	b	0x41a54 <__libnx_exception_entry>
+      90: aa0003f9     	mov	x25, x0
+      94: aa0103fa     	mov	x26, x1
+      98: aa1e03fb     	mov	x27, x30
+      9c: 910003fc     	mov	x28, sp
+      a0: 10fffb00     	adr	x0, 0x0 <_start>
+      a4: 10000261     	adr	x1, 0xf0 <__nx_mod0>
+      a8: 9400fad2     	bl	0x3ebf0 <__nx_dynamic>
+      ac: b0026d89     	adrp	x9, 0x4db1000 <handles+0x1ee0>
+      b0: f904553c     	str	x28, [x9, #0x8a8]
+      b4: aa1903e0     	mov	x0, x25
+      b8: aa1a03e1     	mov	x1, x26
+      bc: aa1b03e2     	mov	x2, x27
+      c0: 9400fbd0     	bl	0x3f000 <__libnx_init>
+      c4: b0026d80     	adrp	x0, 0x4db1000 <handles+0x1ee0>
+      c8: b94a2000     	ldr	w0, [x0, #0xa20]
+      cc: b0026d81     	adrp	x1, 0x4db1000 <handles+0x1ee0>
+      d0: f9450c21     	ldr	x1, [x1, #0xa18]
+      d4: 9002681e     	adrp	x30, 0x4d00000 <__got_start__+0x2de8>
+      d8: f94353de     	ldr	x30, [x30, #0x6a0]
+      dc: 14002121     	b	0x8560 <main>
+
+00000000000000e0 <__nx_exit>:
+      e0: b0026d88     	adrp	x8, 0x4db1000 <handles+0x1ee0>
+      e4: f9445508     	ldr	x8, [x8, #0x8a8]
+      e8: 9100011f     	mov	sp, x8
+      ec: d61f0020     	br	x1
+
+00000000000000f0 <__nx_mod0>:
+      f0: 4d 4f 44 30  	.word	0x30444f4d
+      f4: 08 d0 cf 04  	.word	0x04cfd008
+      f8: 90 11 db 04  	.word	0x04db1190
+      fc: 20 11 ea 04  	.word	0x04ea1120
+     100: dd 88 84 04  	.word	0x048488dd
+     104: dd 88 84 04  	.word	0x048488dd
+     108: 00 00 00 00  	.word	0x00000000
+     10c: 4c 4e 59 30  	.word	0x30594e4c
+     110: 28 d1 cf 04  	.word	0x04cfd128
+     114: 90 42 d0 04  	.word	0x04d04290
+     118: 4c 4e 59 31  	.word	0x31594e4c
+     11c: 10 8f cd 04  	.word	0x04cd8f10
+     120: 10 4f d0 04  	.word	0x04d04f10
+     124: 4c 4e 59 32  	.word	0x32594e4c
+     128: 01 00 00 00  	.word	0x00000001
+     12c: 00 00 00 00  	.word	0x00000000
+
+0000000000000130 <_ZN3fmt3v1212report_errorEPKc>:
+     130: a9be7bfd     	stp	x29, x30, [sp, #-0x20]!
+     134: 910003fd     	mov	x29, sp
+     138: a90153f3     	stp	x19, x20, [sp, #0x10]
+     13c: aa0003f4     	mov	x20, x0
+     140: d2800200     	mov	x0, #0x10               // =16
+     144: 95100337     	bl	0x4400e20 <__cxa_allocate_exception>
+     148: aa1403e1     	mov	x1, x20
+     14c: aa0003f3     	mov	x19, x0
+     150: 95102b2c     	bl	0x440ae00 <_ZNSt13runtime_errorC2EPKc>
+     154: d00267e0     	adrp	x0, 0x4cfe000 <__got_start__+0xde8>
+     158: f940c400     	ldr	x0, [x0, #0x188]
+     15c: 90026802     	adrp	x2, 0x4d00000 <__got_start__+0x2de8>
+     160: f9428042     	ldr	x2, [x2, #0x500]
+     164: f00267e1     	adrp	x1, 0x4cff000 <__got_start__+0x1de8>
+     168: f941cc21     	ldr	x1, [x1, #0x398]
+     16c: 91004000     	add	x0, x0, #0x10
+     170: f9000260     	str	x0, [x19]
+     174: aa1303e0     	mov	x0, x19
+     178: 95100812     	bl	0x44021c0 <__cxa_throw>
+     17c: aa0003f4     	mov	x20, x0
+     180: aa1303e0     	mov	x0, x19
+     184: 9510033f     	bl	0x4400e80 <__cxa_free_exception>
+     188: aa1403e0     	mov	x0, x20
+     18c: 95118485     	bl	0x44613a0 <_Unwind_Resume>
+
+0000000000000190 <_ZNK4toml2v34impl13error_builder6finishERKNS0_15source_positionERKSt10shared_ptrIKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEE>:
+     190: a9bd7bfd     	stp	x29, x30, [sp, #-0x30]!
+     194: 910003fd     	mov	x29, sp
+     198: a90153f3     	stp	x19, x20, [sp, #0x10]
+     19c: aa0003f3     	mov	x19, x0
+     1a0: f9410000     	ldr	x0, [x0, #0x200]
+     1a4: 3900001f     	strb	wzr, [x0]
+     1a8: d2800600     	mov	x0, #0x30               // =48
+     1ac: a90207e2     	stp	x2, x1, [sp, #0x20]
+     1b0: 9510031c     	bl	0x4400e20 <__cxa_allocate_exception>
+     1b4: a9420be3     	ldp	x3, x2, [sp, #0x20]
+     1b8: aa1303e1     	mov	x1, x19
+     1bc: aa0003f4     	mov	x20, x0
+     1c0: 9401ab1c     	bl	0x6ae30 <_ZN4toml2v32ex11parse_errorC2EPKcRKNS0_15source_positionERKSt10shared_ptrIKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEE>
+     1c4: 90026802     	adrp	x2, 0x4d00000 <__got_start__+0x2de8>
+     1c8: f9452c42     	ldr	x2, [x2, #0xa58]
+     1cc: aa1403e0     	mov	x0, x20
+     1d0: d0026801     	adrp	x1, 0x4d02000 <__got_start__+0x4de8>
+     1d4: f9459821     	ldr	x1, [x1, #0xb30]
+     1d8: 951007fa     	bl	0x44021c0 <__cxa_throw>
+
+00000000000001dc <_ZN4toml2v35table5eraseESt23_Rb_tree_const_iteratorISt4pairIKNS0_3keyESt10unique_ptrINS0_4nodeESt14default_deleteIS7_EEEE.isra.0>:
+     1dc: a9be7bfd     	stp	x29, x30, [sp, #-0x20]!
+     1e0: 910003fd     	mov	x29, sp
+     1e4: a90153f3     	stp	x19, x20, [sp, #0x10]
+     1e8: aa0003f4     	mov	x20, x0
+     1ec: aa0103e0     	mov	x0, x1
+     1f0: 9100c281     	add	x1, x20, #0x30
+     1f4: 9510156b     	bl	0x44057a0 <_ZSt28_Rb_tree_rebalance_for_erasePSt18_Rb_tree_node_baseRS_>
+     1f8: aa0003f3     	mov	x19, x0
+     1fc: f9403000     	ldr	x0, [x0, #0x60]

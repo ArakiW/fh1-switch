@@ -1,0 +1,32 @@
+﻿name              file_size        total  flags    txt_off     txt_sz     ro_off      ro_sz   data_off    data_sz     bss_sz
+lad000.nro          204,856      188,416 0x0000          0      21000      21000       8000      29000       5000       4000
+lad008.nro        9,642,040    9,625,600 0x0000          0      21000      21000     808000     829000     105000       4000
+lad016.nro       19,079,224   19,062,784 0x0000          0      21000      21000    1008000    1029000     205000       4000
+lad024.nro       28,516,408   28,499,968 0x0000          0      21000      21000    1808000    1829000     305000       4000
+lad032.nro       37,953,592   37,937,152 0x0000          0      21000      21000    2008000    2029000     405000       4000
+lad048.nro       55,779,384   55,762,944 0x0000          0      21000      21000    3008000    3029000     505000       4000
+lad064.nro       74,653,752   74,637,312 0x0000          0      21000      21000    4008000    4029000     705000       4000
+lad080.nro       93,528,120   93,511,680 0x0000          0      21000      21000    5008000    5029000     905000       4000
+lad094.nro      108,208,184  108,191,744 0x0000          0      21000      21000    5D08000    5D29000     A05000       4000
+
+Monotonicity check (file_size vs total_size vs text_sz):
+  lad000.nro      dSize=   +204857  dTotal=   +188417  dText=   +135169  OK
+  lad008.nro      dSize=  +9437184  dTotal=  +9437184  dText=        +0  OK
+  lad016.nro      dSize=  +9437184  dTotal=  +9437184  dText=        +0  OK
+  lad024.nro      dSize=  +9437184  dTotal=  +9437184  dText=        +0  OK
+  lad032.nro      dSize=  +9437184  dTotal=  +9437184  dText=        +0  OK
+  lad048.nro      dSize= +17825792  dTotal= +17825792  dText=        +0  OK
+  lad064.nro      dSize= +18874368  dTotal= +18874368  dText=        +0  OK
+  lad080.nro      dSize= +18874368  dTotal= +18874368  dText=        +0  OK
+  lad094.nro      dSize= +14680064  dTotal= +14680064  dText=        +0  OK
+
+ASET detection (look for 'ASET' at file offset = total_size):
+  lad000.nro      total=    188416  next4='ASET'
+  lad008.nro      total=   9625600  next4='ASET'
+  lad016.nro      total=  19062784  next4='ASET'
+  lad024.nro      total=  28499968  next4='ASET'
+  lad032.nro      total=  37937152  next4='ASET'
+  lad048.nro      total=  55762944  next4='ASET'
+  lad064.nro      total=  74637312  next4='ASET'
+  lad080.nro      total=  93511680  next4='ASET'
+  lad094.nro      total= 108191744  next4='ASET'

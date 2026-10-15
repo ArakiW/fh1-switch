@@ -13,8 +13,26 @@
 # ---- 生成的客机代码（重编译流水线产物，21.7 GB，可完全重建）----
 .local/
 
+# ---- 游戏资产：从 FH1 里提取出来的内容，不进仓库 ----
+# 13,064 个文件 / 70 MB（2,920 个 GPU 微码 .ucode.bin、5 个 3 MB 级 .fxobj
+# 着色器、analyzed.json 14.3 MB、glsl/spirv/dksh 反编译产物）。
+# 它们由本仓库自带的 projects/fh1-fxobj-extract/tools/ 生成，可重跑。
+# 注意 tools/ 这个子目录里是提取器源码，必须保留 —— 所以只排数据子目录。
+/projects/fh1-fxobj-extract/ucode/
+/projects/fh1-fxobj-extract/shaders/
+/projects/fh1-fxobj-extract/spirv/
+/projects/fh1-fxobj-extract/spirv-smoke/
+/projects/fh1-fxobj-extract/glsl/
+/projects/fh1-fxobj-extract/dksh/
+/projects/fh1-fxobj-extract/analyzed.json
+/projects/fh1-fxobj-extract/parsed.json
+/projects/fh1-fxobj-extract/*.log
+
 # ---- 第三方模拟器 / ROM / SD 卡镜像（18.4 GB，非本工程代码）----
-tools/
+# 必须用前导 / 锚定到仓库根。只写 tools/ 会连
+# projects/nro-slimming/tools/ 和 projects/fh1-fxobj-extract/tools/
+# 这两个源码目录一起吞掉（踩过一次）。
+/tools/
 
 # 模拟器二进制里提取出来的字符串/符号表 —— 属于 Eden，不属于本工程
 eden-test/agent-diagnostics/cli_strings.txt
@@ -31,16 +49,22 @@ eden-test/_scratch/*name2addrs*.json
 eden-test/_scratch/segments*.json
 eden-test/_scratch/*.nrsyms
 
-# ---- 构建输出 ----
-out/
-gen/
-deploy/
-build/
-stage/
-obj/
-obj-aarch64/
-obj-noprobe/
-sdk-obj/
+# ---- 构建输出（一律锚定到仓库根；projects/*/stage 是源码，见下）----
+/out/
+/gen/
+/deploy/
+/build/
+/sdk-obj/
+/obj-aarch64/
+/obj-noprobe/
+/verify_tmp/
+/.verify_tmp/
+
+# 嵌套的构建中间产物。
+# 注意：这里刻意没有 stage/ 和 tools/ 的通用规则 —— projects/nro-slimming/stage/
+# （link-trace.sh 直接引用的 kHostTable.cpp 所在处）与 projects/*/tools/ 都是源码。
+**/build/
+**/obj/
 
 # ---- 跑轮产物：每次运行 1–50 MB 日志 + NRO，累计近 1 GB ----
 eden-test/runs/

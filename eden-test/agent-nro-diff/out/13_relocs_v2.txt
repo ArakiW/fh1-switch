@@ -1,0 +1,2 @@
+﻿
+E:\AI\FH1_SWITCH\out\fh1-merged\fh1-switch.elf:	file format elf64-littleaarch64

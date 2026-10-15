@@ -1,0 +1,19 @@
+﻿
+Elf file type is DYN (Shared object file)
+Entry point 0x0
+There are 4 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  LOAD           0x010000 0x0000000000000000 0x0000000000000000 0x4495c88 0x4495c88 R E 0x10000
+  LOAD           0x44a6000 0x0000000004496000 0x0000000004496000 0x842b10 0x842b10 R   0x10000
+  LOAD           0x4ce9000 0x0000000004cd9000 0x0000000004cd9000 0x0d8270 0x1c8210 RW  0x10000
+  DYNAMIC        0x4d0d0f8 0x0000000004cfd0f8 0x0000000004cfd0f8 0x000120 0x000120 RW  0x8
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     .text .init .plt .fini 
+   01     .nx-module-name .rela.dyn .hash .dynsym .dynstr .rodata .tls.align .gcc_except_table .eh_frame .note.gnu.build-id 
+   02     .init_array .fini_array .data.rel.ro .dynamic .got .got.plt .data .bss .main.tls 
+   03     .dynamic 
+   None   .tdata .tbss .debug_aranges .debug_info .debug_abbrev .debug_line .debug_str .debug_loclists .debug_rnglists .debug_line_str .symtab .strtab .shstrtab 

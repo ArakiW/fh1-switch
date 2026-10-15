@@ -1,0 +1,18 @@
+﻿
+E:\AI\FH1_SWITCH\out\fh1-merged\fh1-switch.elf:	file format elf64-littleaarch64
+
+Disassembly of section .text:
+
+000000000003f000 <__libnx_init>:
+   3f000: a9bf7bfd     	stp	x29, x30, [sp, #-0x10]!
+   3f004: 910003fd     	mov	x29, sp
+   3f008: 97ffeeba     	bl	0x3aaf0 <envSetup>
+   3f00c: 9400026d     	bl	0x3f9c0 <newlibSetup>
+   3f010: 97fff758     	bl	0x3cd70 <virtmemSetup>
+   3f014: 97ffff77     	bl	0x3edf0 <__libnx_initheap>
+   3f018: 94000c2e     	bl	0x420d0 <__libnx_init_thread>
+   3f01c: 97fffe2d     	bl	0x3e8d0 <argvSetup>
+   3f020: 97ffffa8     	bl	0x3eec0 <__appInit>
+   3f024: a8c17bfd     	ldp	x29, x30, [sp], #0x10
+   3f028: 1510d796     	b	0x4474e80 <__libc_init_array>
+   3f02c: 00000000     	udf	#0x0

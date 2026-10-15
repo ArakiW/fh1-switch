@@ -1,0 +1,9 @@
+﻿
+E:\AI\FH1_SWITCH\out\fh1-merged\fh1-switch.elf:	file format elf64-littleaarch64
+
+Disassembly of section .text:
+		...
+      80: f100001f     	cmp	x0, #0x0
+      84: ba411824     	ccmn	x1, #0x1, #0x4, ne
+      88: 54000040     	b.eq	0x90 <_start+0x90>
+      8c: 14010672     	b	0x41a54 <__libnx_exception_entry>

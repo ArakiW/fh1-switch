@@ -1,0 +1,48 @@
+﻿
+E:\AI\FH1_SWITCH\out\fh1-merged\fh1-switch.elf:	file format elf64-littleaarch64
+
+Disassembly of section .text:
+
+0000000004474e80 <__libc_init_array>:
+ 4474e80: a9bd7bfd     	stp	x29, x30, [sp, #-0x30]!
+ 4474e84: 910003fd     	mov	x29, sp
+ 4474e88: a90153f3     	stp	x19, x20, [sp, #0x10]
+ 4474e8c: f0004474     	adrp	x20, 0x4d03000 <__got_start__+0x5de8>
+ 4474e90: f9476694     	ldr	x20, [x20, #0xec8]
+ 4474e94: f90013f5     	str	x21, [sp, #0x20]
+ 4474e98: d0004455     	adrp	x21, 0x4cfe000 <__got_start__+0xde8>
+ 4474e9c: f942eeb5     	ldr	x21, [x21, #0x5d8]
+ 4474ea0: eb15029f     	cmp	x20, x21
+ 4474ea4: 54000180     	b.eq	0x4474ed4 <__libc_init_array+0x54>
+ 4474ea8: cb150294     	sub	x20, x20, x21
+ 4474eac: d2800013     	mov	x19, #0x0               // =0
+ 4474eb0: 9343fe94     	asr	x20, x20, #3
+ 4474eb4: d503201f     	nop
+ 4474eb8: d503201f     	nop
+ 4474ebc: d503201f     	nop
+ 4474ec0: f8737aa0     	ldr	x0, [x21, x19, lsl #3]
+ 4474ec4: 91000673     	add	x19, x19, #0x1
+ 4474ec8: d63f0000     	blr	x0
+ 4474ecc: eb13029f     	cmp	x20, x19
+ 4474ed0: 54ffff88     	b.hi	0x4474ec0 <__libc_init_array+0x40>
+ 4474ed4: b0004474     	adrp	x20, 0x4d01000 <__got_start__+0x3de8>
+ 4474ed8: f9421294     	ldr	x20, [x20, #0x420]
+ 4474edc: 9400834f     	bl	0x4495c18 <_init>
+ 4474ee0: b0004475     	adrp	x21, 0x4d01000 <__got_start__+0x3de8>
+ 4474ee4: f94352b5     	ldr	x21, [x21, #0x6a0]
+ 4474ee8: eb15029f     	cmp	x20, x21
+ 4474eec: 54000140     	b.eq	0x4474f14 <__libc_init_array+0x94>
+ 4474ef0: cb150294     	sub	x20, x20, x21
+ 4474ef4: d2800013     	mov	x19, #0x0               // =0
+ 4474ef8: 9343fe94     	asr	x20, x20, #3
+ 4474efc: d503201f     	nop
+ 4474f00: f8737aa0     	ldr	x0, [x21, x19, lsl #3]
+ 4474f04: 91000673     	add	x19, x19, #0x1
+ 4474f08: d63f0000     	blr	x0
+ 4474f0c: eb13029f     	cmp	x20, x19
+ 4474f10: 54ffff88     	b.hi	0x4474f00 <__libc_init_array+0x80>
+ 4474f14: f94013f5     	ldr	x21, [sp, #0x20]
+ 4474f18: a94153f3     	ldp	x19, x20, [sp, #0x10]
+ 4474f1c: a8c37bfd     	ldp	x29, x30, [sp], #0x30
+ 4474f20: d65f03c0     	ret
+		...

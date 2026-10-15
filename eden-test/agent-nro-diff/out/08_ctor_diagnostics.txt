@@ -1,0 +1,29 @@
+﻿
+E:\AI\FH1_SWITCH\out\fh1-merged\fh1-switch.elf:	file format elf64-littleaarch64
+
+Disassembly of section .text:
+
+0000000004400188 <_GLOBAL__sub_I_pinyon_shift_diagnostics_switch.cpp>:
+ 4400188: a9be7bfd     	stp	x29, x30, [sp, #-0x20]!
+ 440018c: 910003fd     	mov	x29, sp
+ 4400190: f9000bf3     	str	x19, [sp, #0x10]
+ 4400194: b00054f3     	adrp	x19, 0x4e9d000 <ff_cos_128+0xe0>
+ 4400198: 911d8273     	add	x19, x19, #0x760
+ 440019c: 91004260     	add	x0, x19, #0x10
+ 44001a0: a9007e60     	stp	x0, xzr, [x19]
+ 44001a4: 3900427f     	strb	wzr, [x19, #0x10]
+ 44001a8: 91008260     	add	x0, x19, #0x20
+ 44001ac: 94013aa5     	bl	0x444ec40 <_ZNSt10filesystem7__cxx114path5_ListC2Ev>
+ 44001b0: 91012261     	add	x1, x19, #0x48
+ 44001b4: a903fe61     	stp	x1, xzr, [x19, #0x38]
+ 44001b8: 3901227f     	strb	wzr, [x19, #0x48]
+ 44001bc: 91016260     	add	x0, x19, #0x58
+ 44001c0: 94013aa0     	bl	0x444ec40 <_ZNSt10filesystem7__cxx114path5_ListC2Ev>
+ 44001c4: d0004801     	adrp	x1, 0x4d02000 <__got_start__+0x4de8>
+ 44001c8: f9457821     	ldr	x1, [x1, #0xaf0]
+ 44001cc: f9400020     	ldr	x0, [x1]
+ 44001d0: 91000400     	add	x0, x0, #0x1
+ 44001d4: f9000020     	str	x0, [x1]
+ 44001d8: f9400bf3     	ldr	x19, [sp, #0x10]
+ 44001dc: a8c27bfd     	ldp	x29, x30, [sp], #0x20
+ 44001e0: d65f03c0     	ret

@@ -1,0 +1,134 @@
+﻿
+E:\AI\FH1_SWITCH\out\fh1-merged\fh1-switch.elf:	file format elf64-littleaarch64
+
+Disassembly of section .text:
+
+000000000003ebf0 <__nx_dynamic>:
+   3ebf0: b9400022     	ldr	w2, [x1]
+   3ebf4: aa0003e4     	mov	x4, x0
+   3ebf8: 5289e9a0     	mov	w0, #0x4f4d             // =20301
+   3ebfc: 72a60880     	movk	w0, #0x3044, lsl #16
+   3ec00: 6b00005f     	cmp	w2, w0
+   3ec04: 54000a21     	b.ne	0x3ed48 <__nx_dynamic+0x158>
+   3ec08: a9be7bfd     	stp	x29, x30, [sp, #-0x20]!
+   3ec0c: 910003fd     	mov	x29, sp
+   3ec10: aa0103e8     	mov	x8, x1
+   3ec14: 69410820     	ldpsw	x0, x2, [x1, #0x8]
+   3ec18: 8b000020     	add	x0, x1, x0
+   3ec1c: 8b020022     	add	x2, x1, x2
+   3ec20: eb00005f     	cmp	x2, x0
+   3ec24: 540000c0     	b.eq	0x3ec3c <__nx_dynamic+0x4c>
+   3ec28: cb000042     	sub	x2, x2, x0
+   3ec2c: 52800001     	mov	w1, #0x0                // =0
+   3ec30: a90123e4     	stp	x4, x8, [sp, #0x10]
+   3ec34: 9510ade3     	bl	0x446a3c0 <memset>
+   3ec38: a94123e4     	ldp	x4, x8, [sp, #0x10]
+   3ec3c: b9800500     	ldrsw	x0, [x8, #0x4]
+   3ec40: f8606902     	ldr	x2, [x8, x0]
+   3ec44: 8b000105     	add	x5, x8, x0
+   3ec48: b4000402     	cbz	x2, 0x3ecc8 <__nx_dynamic+0xd8>
+   3ec4c: b201f3e1     	mov	x1, #-0x5555555555555556 // =-6148914691236517206
+   3ec50: d2800007     	mov	x7, #0x0                // =0
+   3ec54: d2800006     	mov	x6, #0x0                // =0
+   3ec58: d2800000     	mov	x0, #0x0                // =0
+   3ec5c: d2800003     	mov	x3, #0x0                // =0
+   3ec60: f2955561     	movk	x1, #0xaaab
+   3ec64: 1400000a     	b	0x3ec8c <__nx_dynamic+0x9c>
+   3ec68: f1001c5f     	cmp	x2, #0x7
+   3ec6c: 54000680     	b.eq	0x3ed3c <__nx_dynamic+0x14c>
+   3ec70: f100205f     	cmp	x2, #0x8
+   3ec74: 54000081     	b.ne	0x3ec84 <__nx_dynamic+0x94>
+   3ec78: f94004a0     	ldr	x0, [x5, #0x8]
+   3ec7c: 9bc17c00     	umulh	x0, x0, x1
+   3ec80: d344fc00     	lsr	x0, x0, #4
+   3ec84: f8410ca2     	ldr	x2, [x5, #0x10]!
+   3ec88: b4000142     	cbz	x2, 0x3ecb0 <__nx_dynamic+0xc0>
+   3ec8c: f1008c5f     	cmp	x2, #0x23
+   3ec90: 54000500     	b.eq	0x3ed30 <__nx_dynamic+0x140>
+   3ec94: 54fffead     	b.le	0x3ec68 <__nx_dynamic+0x78>
+   3ec98: f100905f     	cmp	x2, #0x24
+   3ec9c: 54ffff41     	b.ne	0x3ec84 <__nx_dynamic+0x94>
+   3eca0: f94004a6     	ldr	x6, [x5, #0x8]
+   3eca4: f8410ca2     	ldr	x2, [x5, #0x10]!
+   3eca8: 8b060086     	add	x6, x4, x6
+   3ecac: b5ffff02     	cbnz	x2, 0x3ec8c <__nx_dynamic+0x9c>
+   3ecb0: f100007f     	cmp	x3, #0x0
+   3ecb4: fa401804     	ccmp	x0, #0x0, #0x4, ne
+   3ecb8: 54000581     	b.ne	0x3ed68 <__nx_dynamic+0x178>
+   3ecbc: f10000df     	cmp	x6, #0x0
+   3ecc0: fa4018e4     	ccmp	x7, #0x0, #0x4, ne
+   3ecc4: 540005e1     	b.ne	0x3ed80 <__nx_dynamic+0x190>
+   3ecc8: b9401d01     	ldr	w1, [x8, #0x1c]
+   3eccc: 5289c980     	mov	w0, #0x4e4c             // =20044
+   3ecd0: 72a60b20     	movk	w0, #0x3059, lsl #16
+   3ecd4: 6b00003f     	cmp	w1, w0
+   3ecd8: 54000060     	b.eq	0x3ece4 <__nx_dynamic+0xf4>
+   3ecdc: a8c27bfd     	ldp	x29, x30, [sp], #0x20
+   3ece0: d65f03c0     	ret
+   3ece4: b9402901     	ldr	w1, [x8, #0x28]
+   3ece8: 5289c980     	mov	w0, #0x4e4c             // =20044
+   3ecec: 72a62b20     	movk	w0, #0x3159, lsl #16
+   3ecf0: 6b00003f     	cmp	w1, w0
+   3ecf4: 54ffff41     	b.ne	0x3ecdc <__nx_dynamic+0xec>
+   3ecf8: 69458500     	ldpsw	x0, x1, [x8, #0x2c]
+   3ecfc: 52800022     	mov	w2, #0x1                // =1
+   3ed00: cb000021     	sub	x1, x1, x0
+   3ed04: 8b000108     	add	x8, x8, x0
+   3ed08: aa0803e0     	mov	x0, x8
+   3ed0c: a90107e8     	stp	x8, x1, [sp, #0x10]
+   3ed10: 97fff604     	bl	0x3c520 <svcSetMemoryPermission>
+   3ed14: f9400fe1     	ldr	x1, [sp, #0x18]
+   3ed18: 35000680     	cbnz	w0, 0x3ede8 <__nx_dynamic+0x1f8>
+   3ed1c: 52800203     	mov	w3, #0x10               // =16
+   3ed20: f9400be0     	ldr	x0, [sp, #0x10]
+   3ed24: 2a0303e2     	mov	w2, w3
+   3ed28: a8c27bfd     	ldp	x29, x30, [sp], #0x20
+   3ed2c: 17fff5ff     	b	0x3c528 <svcSetMemoryAttribute>
+   3ed30: f94004a7     	ldr	x7, [x5, #0x8]
+   3ed34: d343fce7     	lsr	x7, x7, #3
+   3ed38: 17ffffd3     	b	0x3ec84 <__nx_dynamic+0x94>
+   3ed3c: f94004a3     	ldr	x3, [x5, #0x8]
+   3ed40: 8b030083     	add	x3, x4, x3
+   3ed44: 17ffffd0     	b	0x3ec84 <__nx_dynamic+0x94>
+   3ed48: d65f03c0     	ret
+   3ed4c: f9400861     	ldr	x1, [x3, #0x10]
+   3ed50: f9400062     	ldr	x2, [x3]
+   3ed54: 8b040021     	add	x1, x1, x4
+   3ed58: f8246841     	str	x1, [x2, x4]
+   3ed5c: f1000400     	subs	x0, x0, #0x1
+   3ed60: 91006063     	add	x3, x3, #0x18
+   3ed64: 54fffac0     	b.eq	0x3ecbc <__nx_dynamic+0xcc>
+   3ed68: b9400861     	ldr	w1, [x3, #0x8]
+   3ed6c: b4ffff81     	cbz	x1, 0x3ed5c <__nx_dynamic+0x16c>
+   3ed70: f1100c3f     	cmp	x1, #0x403
+   3ed74: 54fffec0     	b.eq	0x3ed4c <__nx_dynamic+0x15c>
+   3ed78: 52806b20     	mov	w0, #0x359              // =857
+   3ed7c: 97ffef55     	bl	0x3aad0 <diagAbortWithResult>
+   3ed80: 8b070cc1     	add	x1, x6, x7, lsl #3
+   3ed84: d2800005     	mov	x5, #0x0                // =0
+   3ed88: d2800029     	mov	x9, #0x1                // =1
+   3ed8c: 14000009     	b	0x3edb0 <__nx_dynamic+0x1c0>
+   3ed90: f8626880     	ldr	x0, [x4, x2]
+   3ed94: 8b020085     	add	x5, x4, x2
+   3ed98: 910020a5     	add	x5, x5, #0x8
+   3ed9c: 8b040000     	add	x0, x0, x4
+   3eda0: f8226880     	str	x0, [x4, x2]
+   3eda4: 910020c6     	add	x6, x6, #0x8
+   3eda8: eb0100df     	cmp	x6, x1
+   3edac: 54fff8e0     	b.eq	0x3ecc8 <__nx_dynamic+0xd8>
+   3edb0: f94000c2     	ldr	x2, [x6]
+   3edb4: 3607fee2     	tbz	w2, #0x0, 0x3ed90 <__nx_dynamic+0x1a0>
+   3edb8: d341fc42     	lsr	x2, x2, #1
+   3edbc: b4000122     	cbz	x2, 0x3ede0 <__nx_dynamic+0x1f0>
+   3edc0: dac00043     	rbit	x3, x2
+   3edc4: dac01063     	clz	x3, x3
+   3edc8: f86378a0     	ldr	x0, [x5, x3, lsl #3]
+   3edcc: 9ac32127     	lsl	x7, x9, x3
+   3edd0: ea270042     	bics	x2, x2, x7
+   3edd4: 8b040000     	add	x0, x0, x4
+   3edd8: f82378a0     	str	x0, [x5, x3, lsl #3]
+   3eddc: 54ffff21     	b.ne	0x3edc0 <__nx_dynamic+0x1d0>
+   3ede0: 9107e0a5     	add	x5, x5, #0x1f8
+   3ede4: 17fffff0     	b	0x3eda4 <__nx_dynamic+0x1b4>
+   3ede8: 97ffef3a     	bl	0x3aad0 <diagAbortWithResult>
+   3edec: 00000000     	udf	#0x0

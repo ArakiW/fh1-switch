@@ -1,0 +1,20 @@
+﻿
+E:\AI\FH1_SWITCH\out\fh1-merged\fh1-switch.elf:	file format elf64-littleaarch64
+
+Disassembly of section .init:
+
+0000000004495c18 <_init>:
+ 4495c18: a9bf7bfd     	stp	x29, x30, [sp, #-0x10]!
+ 4495c1c: a9bf73fb     	stp	x27, x28, [sp, #-0x10]!
+ 4495c20: a9bf6bf9     	stp	x25, x26, [sp, #-0x10]!
+ 4495c24: a9bf63f7     	stp	x23, x24, [sp, #-0x10]!
+ 4495c28: a9bf5bf5     	stp	x21, x22, [sp, #-0x10]!
+ 4495c2c: a9bf53f3     	stp	x19, x20, [sp, #-0x10]!
+ 4495c30: a8c153f3     	ldp	x19, x20, [sp], #0x10
+ 4495c34: a8c15bf5     	ldp	x21, x22, [sp], #0x10
+ 4495c38: a8c163f7     	ldp	x23, x24, [sp], #0x10
+ 4495c3c: a8c16bf9     	ldp	x25, x26, [sp], #0x10
+ 4495c40: a8c173fb     	ldp	x27, x28, [sp], #0x10
+ 4495c44: a8c17bfd     	ldp	x29, x30, [sp], #0x10
+ 4495c48: d65f03c0     	ret
+ 4495c4c: 00000000     	udf	#0x0

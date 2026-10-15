@@ -1,0 +1,11 @@
+﻿
+E:\AI\FH1_SWITCH\out\fh1-merged\fh1-switch.elf:	file format elf64-littleaarch64
+
+Disassembly of section .text:
+
+00000000043fe598 <_GLOBAL__sub_I_pinyon_shift_runtime_hooks.cpp>:
+ 43fe598: a9bf7bfd     	stp	x29, x30, [sp, #-0x10]!
+ 43fe59c: 910003fd     	mov	x29, sp
+ 43fe5a0: 97fffc5f     	bl	0x43fd71c <_Z41__static_initialization_and_destruction_0v>
+ 43fe5a4: a8c17bfd     	ldp	x29, x30, [sp], #0x10
+ 43fe5a8: d65f03c0     	ret

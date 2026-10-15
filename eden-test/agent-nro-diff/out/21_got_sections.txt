@@ -1,0 +1,7 @@
+﻿
+    17: 0000000004cd9b50     0 SECTION LOCAL  DEFAULT                 17 .data.rel.ro
+    18: 0000000004cfd0f8     0 SECTION LOCAL  DEFAULT                 18 .dynamic
+    19: 0000000004cfd218     0 SECTION LOCAL  DEFAULT                 19 .got
+    20: 0000000004d04368     0 SECTION LOCAL  DEFAULT                 20 .got.plt
+
+

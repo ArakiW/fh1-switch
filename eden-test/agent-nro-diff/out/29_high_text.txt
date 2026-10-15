@@ -1,0 +1,58 @@
+﻿
+0000000004494660 T AddDevice
+0000000004494560 T FindDevice
+0000000004494720 T GetDeviceOpTab
+0000000004494620 T RemoveDevice
+0000000004480f80 T ULtoQ
+0000000004481180 T _Balloc
+0000000004481240 T _Bfree
+00000000044001e4 t _GLOBAL__sub_D_pinyon_shift_diagnostics_switch.cpp
+00000000043fe5ac t _GLOBAL__sub_D_pinyon_shift_runtime_hooks.cpp
+0000000004400188 t _GLOBAL__sub_I_pinyon_shift_diagnostics_switch.cpp
+00000000043fe598 t _GLOBAL__sub_I_pinyon_shift_runtime_hooks.cpp
+00000000044611c0 t _Unwind_DebugHook
+0000000004461620 t _Unwind_DeleteException
+0000000004462de0 t _Unwind_Find_FDE
+0000000004460f40 t _Unwind_ForcedUnwind_Phase2
+0000000004461180 t _Unwind_GetDataRelBase
+0000000004461100 t _Unwind_GetIPInfo
+0000000004461140 t _Unwind_GetLanguageSpecificData
+0000000004461160 t _Unwind_GetRegionStart
+00000000044611a0 t _Unwind_GetTextRelBase
+00000000044611e0 t _Unwind_RaiseException
+0000000004460e00 t _Unwind_RaiseException_Phase2
+00000000044613a0 t _Unwind_Resume
+00000000044614e0 t _Unwind_Resume_or_Rethrow
+00000000044610a0 t _Unwind_SetGR
+0000000004461120 t _Unwind_SetIP
+00000000043f9530 T PinyonShiftTraceBdz82AD8138(rex::ppc::Register&)
+00000000043f95ac T PinyonShiftTraceBdz82AD813C(rex::ppc::Register&)
+00000000043fe4f4 T PinyonShiftTraceSavePayload(rex::ppc::Register&, rex::ppc::Register&, rex::ppc::Register&)
+00000000043f9ad8 T PinyonShiftTraceVehiclePose(rex::ppc::Register&, rex::ppc::Register&, rex::ppc::Register&)
+00000000043fbdbc T PinyonShiftTraceMainLoopExit(rex::ppc::Register&, rex::ppc::Register&, rex::ppc::Register&)
+00000000043fd2b8 T PinyonShiftTraceRetainVtable(rex::ppc::Register&, rex::ppc::Register&, rex::ppc::Register&, rex::ppc
+::Register&)
+00000000043fd050 T PinyonShiftTraceGeometryIndex(rex::ppc::Register&, rex::ppc::Register&, rex::ppc::Register&, rex::pp
+c::Register&, rex::ppc::Register&)
+00000000043f9854 T PinyonShiftTraceFrameTelemetry(rex::ppc::Register&, rex::ppc::Register&)
+00000000043f9628 T PinyonShiftCompleteOpeningMovie(rex::ppc::Register&, rex::ppc::Register&, rex::ppc::Register&)
+00000000043fd4c8 T PinyonShiftTraceRetainSourceSlot(rex::ppc::Register&, rex::ppc::Register&, rex::ppc::Register&, rex:
+:ppc::Register&, rex::ppc::Register&, rex::ppc::Register&)
+00000000043fe54c T PinyonShiftTraceSavePreEncryption(rex::ppc::Register&, rex::ppc::Register&)
+00000000043fe520 T PinyonShiftTraceSaveStreamPayload(rex::ppc::Register&, rex::ppc::Register&, rex::ppc::Register&)
+00000000043fc51c T PinyonShiftValidateGeometryLookup(rex::ppc::Register&, rex::ppc::Register&, rex::ppc::Register&, rex
+::ppc::Register&)
+00000000043fc2a8 T PinyonShiftValidateGeometryOutput(rex::ppc::Register&, rex::ppc::Register&, rex::ppc::Register&)
+00000000043fc178 T PinyonShiftTraceCleanupPointerWait(rex::ppc::Register&)
+00000000043fadb8 T PinyonShiftRestoreCareerEligibility(rex::ppc::Register&, rex::ppc::Register&, rex::ppc::Register&)
+00000000043fbf20 T PinyonShiftTraceCleanupPointerCheck(rex::ppc::Register&)
+00000000043fbc2c T PinyonShiftTraceFrontEndStateResult(rex::ppc::Register&, rex::ppc::Register&, rex::ppc::Register&)
+00000000043fc900 T PinyonShiftValidateGeometryIndexList(rex::ppc::Register&, rex::ppc::Register&, rex::ppc::Register&)
+00000000043fb544 T PinyonShiftPersistPostViperCheckpoint(rex::ppc::Register&)
+00000000043fbb04 T PinyonShiftTraceFrontEndProfileResult(rex::ppc::Register&, rex::ppc::Register&)
+00000000043fb784 T PinyonShiftTracePersistedProfileOwner(rex::ppc::Register&, rex::ppc::Register&, rex::ppc::Register&,
+ rex::ppc::Register&, rex::ppc::Register&)
+00000000043fb0b4 T PinyonShiftRestoreCareerCheckpointGate(rex::ppc::Register&, rex::ppc::Register&)
+00000000043fb9dc T PinyonShiftTracePersistedProfileResult(rex::ppc::Register&, rex::ppc::Register&)
+
+

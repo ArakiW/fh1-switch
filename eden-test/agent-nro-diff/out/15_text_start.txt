@@ -1,0 +1,11 @@
+﻿
+E:\AI\FH1_SWITCH\out\fh1-merged\fh1-switch.elf:	file format elf64-littleaarch64
+
+Disassembly of section .text:
+
+0000000000000000 <_start>:
+       0: 14000020     	b	0x80 <_start+0x80>
+       4: f0 00 00 00  	.word	0x000000f0
+       8: 48 4f 4d 45  	.word	0x454d4f48
+       c: 42 52 45 57  	.word	0x57455242
+		...

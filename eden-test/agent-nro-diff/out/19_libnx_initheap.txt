@@ -1,0 +1,58 @@
+﻿
+E:\AI\FH1_SWITCH\out\fh1-merged\fh1-switch.elf:	file format elf64-littleaarch64
+
+Disassembly of section .text:
+
+000000000003edf0 <__libnx_initheap>:
+   3edf0: a9bc7bfd     	stp	x29, x30, [sp, #-0x40]!
+   3edf4: 910003fd     	mov	x29, sp
+   3edf8: a9037fff     	stp	xzr, xzr, [sp, #0x30]
+   3edfc: 97ffefcd     	bl	0x3ad30 <envHasHeapOverride>
+   3ee00: 37000520     	tbnz	w0, #0x0, 0x3eea4 <__libnx_initheap+0xb4>
+   3ee04: 90026620     	adrp	x0, 0x4d02000 <__got_start__+0x4de8>
+   3ee08: f942c000     	ldr	x0, [x0, #0x580]
+   3ee0c: f9400001     	ldr	x1, [x0]
+   3ee10: b4000201     	cbz	x1, 0x3ee50 <__libnx_initheap+0x60>
+   3ee14: 9100a3e0     	add	x0, sp, #0x28
+   3ee18: f9000fe1     	str	x1, [sp, #0x18]
+   3ee1c: 97fff5bc     	bl	0x3c50c <svcSetHeapSize>
+   3ee20: f9400fe1     	ldr	x1, [sp, #0x18]
+   3ee24: 350004a0     	cbnz	w0, 0x3eeb8 <__libnx_initheap+0xc8>
+   3ee28: f94017e2     	ldr	x2, [sp, #0x28]
+   3ee2c: d0026600     	adrp	x0, 0x4d00000 <__got_start__+0x2de8>
+   3ee30: f9414400     	ldr	x0, [x0, #0x288]
+   3ee34: f9000002     	str	x2, [x0]
+   3ee38: 8b010042     	add	x2, x2, x1
+   3ee3c: d0026600     	adrp	x0, 0x4d00000 <__got_start__+0x2de8>
+   3ee40: f9401000     	ldr	x0, [x0, #0x20]
+   3ee44: f9000002     	str	x2, [x0]
+   3ee48: a8c47bfd     	ldp	x29, x30, [sp], #0x40
+   3ee4c: d65f03c0     	ret
+   3ee50: d2800003     	mov	x3, #0x0                // =0
+   3ee54: 128fffc2     	mov	w2, #-0x7fff            // =-32767
+   3ee58: 528000c1     	mov	w1, #0x6                // =6
+   3ee5c: 9100c3e0     	add	x0, sp, #0x30
+   3ee60: 97fff5f6     	bl	0x3c638 <svcGetInfo>
+   3ee64: d2800003     	mov	x3, #0x0                // =0
+   3ee68: 128fffc2     	mov	w2, #-0x7fff            // =-32767
+   3ee6c: 528000e1     	mov	w1, #0x7                // =7
+   3ee70: 9100e3e0     	add	x0, sp, #0x38
+   3ee74: 97fff5f1     	bl	0x3c638 <svcGetInfo>
+   3ee78: a9430be0     	ldp	x0, x2, [sp, #0x30]
+   3ee7c: d2a40001     	mov	x1, #0x20000000         // =536870912
+   3ee80: 91480043     	add	x3, x2, #0x200, lsl #12 // =0x200000
+   3ee84: eb00007f     	cmp	x3, x0
+   3ee88: 54fffc62     	b.hs	0x3ee14 <__libnx_initheap+0x24>
+   3ee8c: d1480000     	sub	x0, x0, #0x200, lsl #12 // =0x200000
+   3ee90: cb020000     	sub	x0, x0, x2
+   3ee94: f26ba801     	ands	x1, x0, #0xffffffffffe00000
+   3ee98: d2a40000     	mov	x0, #0x20000000         // =536870912
+   3ee9c: 9a801021     	csel	x1, x1, x0, ne
+   3eea0: 17ffffdd     	b	0x3ee14 <__libnx_initheap+0x24>
+   3eea4: 97ffefab     	bl	0x3ad50 <envGetHeapOverrideAddr>
+   3eea8: f90017e0     	str	x0, [sp, #0x28]
+   3eeac: 97ffefad     	bl	0x3ad60 <envGetHeapOverrideSize>
+   3eeb0: aa0003e1     	mov	x1, x0
+   3eeb4: 17ffffdd     	b	0x3ee28 <__libnx_initheap+0x38>
+   3eeb8: 5283eb20     	mov	w0, #0x1f59             // =8025
+   3eebc: 97ffef05     	bl	0x3aad0 <diagAbortWithResult>

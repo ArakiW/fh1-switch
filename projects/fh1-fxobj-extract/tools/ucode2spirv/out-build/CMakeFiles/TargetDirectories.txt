@@ -1,0 +1,3 @@
+/work/projects/fh1-fxobj-extract/tools/ucode2spirv/out-build/CMakeFiles/ucode2spirv.dir
+/work/projects/fh1-fxobj-extract/tools/ucode2spirv/out-build/CMakeFiles/edit_cache.dir
+/work/projects/fh1-fxobj-extract/tools/ucode2spirv/out-build/CMakeFiles/rebuild_cache.dir
