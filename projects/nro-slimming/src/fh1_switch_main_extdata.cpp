@@ -677,6 +677,45 @@ static constexpr FnWatch kFnWatch[] = {
     {"sub_8273A798", "fnw48: 8 call sites of 82CFC648"},
     {"sub_829B1370", "fnw48: 5 call sites of 82CFC648"},
 
+    // ---- fnw55: THE DECISIVE ROWS ----
+    // The blocking chain is now closed end to end:
+    //
+    //   sub_8255AE80
+    //     |- sub_82C01038(r3=0x832E6450, r4=0x8255AE10, r5=0)
+    //     |     r5 is a FUNCTION POINTER, handed to sub_82A72890 (thread create)
+    //     +- NtWaitForSingleObjectEx(*(u32*)0x832E6404, INFINITE)
+    //
+    //   thread entry sub_8255AE10:
+    //     sub_82C00E50(0x832E6404, 1)   -> loads *(slot) as the handle
+    //       sub_82474F98 -> __imp__NtReleaseSemaphore(handle, 1, &prev)
+    //
+    // NtReleaseSemaphore measured 0 times all run, so either the thread never
+    // ran, or it ran and the release never reached XSemaphore::ReleaseSemaphore.
+    // These three rows separate the two, in one run:
+    //   sub_82A72890   >0 and sub_8255AE10 == 0  -> the thread was never started
+    //   sub_8255AE10   >0 and sub_82474F98 == 0  -> NtReleaseSemaphore not routed
+    //   sub_82474F98   >0                          -> the release DID happen; look again
+    {"sub_82A72890", "fnw55 thread create: spawns sub_8255AE10"},
+    {"sub_8255AE10", "fnw55 thread entry: its ONLY job is to release the semaphore"},
+    {"sub_82C00E50", "fnw55: loads *(slot) as the handle"},
+    {"sub_82474F98", "fnw55: calls __imp__NtReleaseSemaphore"},
+    {"sub_82A72E80", "fnw55: the release-failure path"},
+
+    // ---- fnw56: sub_8255AE10 entered twice and never reached sub_82C00E50 ----
+    // Its body is:
+    //     r3 = 712;
+    //     sub_8240AC00(r3);              // lazy-init wrapper, 11507 entries, guarded
+    //     if (r3) sub_824839E8();
+    //     *(u32*)0x832E0F04 = r3;
+    //     sub_824843E8();                 // <-- between here and sub_82C00E50
+    //     r3 = *(u32*)0x832E0F04;
+    //     sub_823ED888(r3);               // <-- and here
+    //     ... sub_82C00E50(0x832E6404, 1) // NEVER REACHED (entries = 0)
+    // The two rows below separate which one it stops on.
+    {"sub_824843E8", "fnw56 candidate stall #1, between the lazy init and the release"},
+    {"sub_823ED888", "fnw56 candidate stall #2, last call before the release"},
+    {"sub_824839E8", "fnw56: the allocate-failure cleanup path"},
+
     // ---- fnw54: WIDEN THE WATCHING SURFACE ----
     // Why: two wrong verdicts in a row came from the watched set being too small.
     // "All counters frozen" was read as "the guest stalled"; it was actually one
