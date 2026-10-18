@@ -504,6 +504,12 @@ std::atomic<std::uint32_t> g_pc_written{0};
 // still far better than the address alone.
 thread_local const char* g_cur_guest_fn = "(none)";
 
+// Cross-TU accessor, 2026-10-18. The handle census needs to name the guest function
+// that was running when a handle was allocated, and this file is the only one that
+// sees g_cur_guest_fn. Returns a string literal's address (DEFINE_REX_FUNC passes
+// one), so the caller may store the pointer for the life of the process.
+extern "C" const char* fh1_cur_guest_fn() { return g_cur_guest_fn; }
+
 // ---------------------------------------------------------------------------
 // CUMULATIVE PER-NAME ENTRY COUNTER, 2026-10-07.
 //
@@ -2277,7 +2283,7 @@ void dump_thread_states(rex::system::KernelState* kernel_state, const char* why)
   if (fd < 0 || !kernel_state) {
     return;
   }
-  char line[192];
+  char line[256];
   int n = std::snprintf(line, sizeof(line), "THREADS (%s):\n", why);
   if (n > 0) {
     ssize_t ignored = write(fd, line, static_cast<size_t>(n));
@@ -2319,10 +2325,71 @@ void dump_thread_states(rex::system::KernelState* kernel_state, const char* why)
         sp = ctx->r1.u32;
       }
     }
+    // The thread's OWN identity, read out of its guest XThread struct.
+    //
+    // Why this column exists (2026-10-18): t->name() comes back EMPTY for every
+    // thread on this build, so there was no way to tell which thread runs which
+    // entry function, and lr cannot answer it either -- lr is the return address of
+    // the LAST bl, so four threads sitting in the same wait wrapper reported the
+    // identical value. start_address is the only field that identifies a thread by
+    // what it was told to run.
+    //
+    // Offsets are the guest XThread layout's own annotations (xthread.h:284/283):
+    // 0x14C thread_id, 0x150 start_address. guest_object() already hands back the
+    // guest pointer, so no SDK change is needed.
+    //
+    // THREE states, never folded together: null guest object, mapped-but-unreadable,
+    // and a real value. An unreadable start_address prints UNMAPPED and must never
+    // be reported as 0 -- 0 would read as "started at address 0".
+    static const std::uint32_t kGuestTidOff = 0x14Cu;
+    static const std::uint32_t kGuestStartOff = 0x150u;
+    static const std::uint32_t kWorkerStart = 0x8255AE10u;  // sub_8255AE10
+    std::uint32_t tid = 0, start = 0;
+    bool start_readable = false;
+    const std::uint32_t gobj0 = t->guest_object();
+    if (gobj0 != 0) {
+      if (const auto* p = kernel_state->memory()->TranslateVirtual(gobj0 + kGuestTidOff)) {
+        tid = rex::memory::load_and_swap<std::uint32_t>(p);
+      }
+      if (const auto* p = kernel_state->memory()->TranslateVirtual(gobj0 + kGuestStartOff)) {
+        start = rex::memory::load_and_swap<std::uint32_t>(p);
+        start_readable = true;
+      }
+    }
     n = std::snprintf(line, sizeof(line),
-                      "  '%s' F-handle=%08X guest=%08X %s lr=%08X r30=%08X r31=%08X disp=%08X indir=%08X\n",
-                      t->name().c_str(), t->handle(), t->guest_object(),
-                      t->is_running() ? "run" : "---", lr, r30, r31, disp, indirect);
+                      "  '%s' F-handle=%08X guest=%08X %s lr=%08X r30=%08X r31=%08X "
+                      "disp=%08X indir=%08X tid=%08X start=%s\n",
+                      t->name().c_str(), t->handle(), gobj0,
+                      t->is_running() ? "run" : "---", lr, r30, r31, disp, indirect, tid,
+                      start_readable ? "" : "UNMAPPED");
+    if (start_readable) {
+      // Only rewrite when there is room; otherwise the row above loses its start
+      // value, which is the whole point of this column. House rule: a row that does
+      // not fit is a bug in the table, not a reason to ship half of it.
+      const int extra = std::snprintf(line + n - 1, sizeof(line) - static_cast<size_t>(n - 1),
+                                      "%08X", start);
+      if (extra > 0) {
+        n += extra;
+        line[n - 1] = '\n';
+      }
+    }
+    if (start_readable && start == kWorkerStart) {
+      const int m2 = std::snprintf(line + n - 1, sizeof(line) - static_cast<size_t>(n - 1),
+                                   "   <== THIS IS THE sub_8255AE10 WORKER\n");
+      if (m2 > 0) {
+        n += m2;
+      }
+    }
+    if (n < 0 || n >= static_cast<int>(sizeof(line))) {
+      char bad[128];
+      const int bn = std::snprintf(bad, sizeof(bad),
+                                   "  *** THREAD ROW TOO WIDE: needs >%d B, buffer %d B ***\n",
+                                   static_cast<int>(sizeof(line)), static_cast<int>(sizeof(line)));
+      if (bn > 0 && bn < static_cast<int>(sizeof(bad))) {
+        ssize_t ignored = write(fd, bad, static_cast<size_t>(bn));
+      }
+      continue;
+    }
     if (n > 0) {
       ssize_t ignored = write(fd, line, static_cast<size_t>(n));
     }

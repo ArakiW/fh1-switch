@@ -149,6 +149,19 @@ struct Slot {
   // not exist yet.  tick() backfills it for live slots from the object table.
   std::uint32_t guest_addr;
   std::uint32_t alloc_seq;
+  // Which guest function was executing when this handle was allocated, 2026-10-18.
+  //
+  // Why: guest slot 0x832E6404 ended up holding F8000404 while the main thread was
+  // already blocked on F80003C4 (proved: sub_8255AE80 passes 0x832E6404 to
+  // sub_823E91C0, which does `lwz r3,0(r3)`).  sub_82C00E50 -- the function that
+  // writes that slot by name -- never ran, so SOMETHING ELSE created the semaphore
+  // that overwrote it.  AddHandle already fires for every allocation, so naming the
+  // caller here costs one relaxed pointer store and answers the question directly,
+  // instead of inferring it from counters.
+  //
+  // A string LITERAL (DEFINE_REX_FUNC passes one), so storing the pointer is safe for
+  // the life of the process: no allocation, no lifetime to manage.
+  const char* creator;
 };
 
 Slot g_slots[kMaxSlots];
@@ -455,10 +468,11 @@ void print_named(int fd) {
             static_cast<unsigned>(handle), static_cast<unsigned>(slot), kNamed[n].why);
     } else {
       emitf(fd, "  PROBE %08X slot=%-6u ISSUED kind=%s(%u) host=%016llX guest=%08X "
-                "alloc_seq=%u -> %s (%s)\n",
+                "alloc_seq=%u created_by=%s -> %s (%s)\n",
             static_cast<unsigned>(handle), static_cast<unsigned>(slot), kind_name(s.kind),
             static_cast<unsigned>(s.kind), static_cast<unsigned long long>(s.host_addr),
             static_cast<unsigned>(s.guest_addr), static_cast<unsigned>(s.alloc_seq),
+            s.creator ? s.creator : "(null)",
             state == kSlotLive ? "STILL-LIVE" : "RELEASED", kNamed[n].why);
     }
 
@@ -537,6 +551,13 @@ void print_full_report(int fd) {
 
 }  // namespace
 
+// Defined in fh1_switch_main_extdata.cpp, which owns the thread_local
+// g_cur_guest_fn updated by DEFINE_REX_FUNC's forwarder on every guest entry. This
+// translation unit cannot include that file's headers (it is built with a different,
+// PCH-free include set), so the one value it needs comes across as a plain extern "C"
+// call. It is a string literal's address, so no lifetime crosses the boundary.
+extern "C" const char* fh1_cur_guest_fn();
+
 // --- the two hooks ---------------------------------------------------------
 //
 // extern "C" and plain integer arguments so src/system/util/object_table.cpp can call
@@ -568,14 +589,17 @@ extern "C" void fh1_handle_census_on_alloc(std::uint32_t handle, std::uint32_t k
       s.kind = kind;
       s.guest_addr = guest_addr;
       s.alloc_seq = static_cast<std::uint32_t>(seq);
+      s.creator = fh1_cur_guest_fn();
       s.state.store(kSlotLive, std::memory_order_relaxed);
       printed = g_alloc_lines.fetch_add(1, std::memory_order_relaxed);
       if (printed < kMaxAllocLines) {
         emitf(g_fd.load(std::memory_order_relaxed),
-              "ALLOC seq=%llu handle=%08X slot=%-6u kind=%s(%u) host=%016llX guest=%08X lines=%u/%u\n",
+              "ALLOC seq=%llu handle=%08X slot=%-6u kind=%s(%u) host=%016llX guest=%08X "
+              "by=%s lines=%u/%u\n",
               static_cast<unsigned long long>(seq), static_cast<unsigned>(handle),
               static_cast<unsigned>(slot), kind_name(kind), static_cast<unsigned>(kind),
               static_cast<unsigned long long>(host_addr), static_cast<unsigned>(guest_addr),
+              s.creator ? s.creator : "(null)",
               static_cast<unsigned>(printed + 1), static_cast<unsigned>(kMaxAllocLines));
         if (printed + 1 == kMaxAllocLines) {
           emitf(g_fd.load(std::memory_order_relaxed),

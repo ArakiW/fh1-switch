@@ -71,12 +71,25 @@ ls -d "$DEVKITPRO/libnx/include" >/dev/null 2>&1 \
   && echo "  OK   $DEVKITPRO/libnx/include exists" \
   || { echo "  *** FAIL: libnx include missing"; exit 1; }
 
-aarch64-none-elf-g++ -std=gnu++23 -fsyntax-only -w -fPIC $SLIM \
-  "$SL/src/fh1_switch_main_extdata.cpp" $INC
-rc=$?
-if [ $rc -eq 0 ]; then
-  echo "SYNTAX OK"
-else
-  echo "SYNTAX FAILED (rc=$rc)"
-fi
+# Both translation units are checked, because the second one was left out of the
+# first version of this script and a change to it would again have been discovered
+# 25 minutes late, in step 1's wake.  Both use the same $INC and $SLIM_FLAGS in
+# link-trace.sh (steps 2.1 and 2.4).
+rc=0
+for tu in src/fh1_switch_main_extdata.cpp src/fh1_handle_census.cpp; do
+  echo "--- -fsyntax-only $tu ---"
+  if ! aarch64-none-elf-g++ -std=gnu++23 -fsyntax-only -w -fPIC $SLIM \
+        "$SL/$tu" $INC 2>&1 | head -30; then
+    :
+  fi
+  aarch64-none-elf-g++ -std=gnu++23 -fsyntax-only -w -fPIC $SLIM \
+    "$SL/$tu" $INC
+  r=$?
+  if [ $r -ne 0 ]; then
+    echo "SYNTAX FAILED in $tu (rc=$r)"
+    rc=1
+  else
+    echo "SYNTAX OK  $tu"
+  fi
+done
 exit $rc
