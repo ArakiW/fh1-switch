@@ -1,0 +1,1276 @@
+﻿### sub_824843E8   (default/pinyon_shift_recomp.72.cpp L1146..7502, 6357 lines)
+labels: loc_824843F0, loc_82484418, loc_82484440, loc_82484450, loc_82484458, loc_82484460, loc_82484464, loc_82484468, loc_82484484, loc_824844A0, loc_824844A8, loc_824844AC, loc_824844B8, loc_824844C0, loc_824844C4, loc_824844D4, loc_824844D8, loc_824844E0, loc_824844EC, loc_824844F4, loc_824844F8, loc_82484508, loc_82484514, loc_82484518, loc_8248451C, loc_82484528, loc_82484530, loc_8248453C, loc_82484544, loc_82484548, loc_82484560, loc_8248456C, loc_82484570, loc_82484574, loc_82484580, loc_8248458C, loc_8248459C, loc_824845A4, loc_824845B0, loc_824845B8, loc_824845BC, loc_824845D4, loc_824845DC, loc_824845E8, loc_824845EC, loc_824845F0, loc_8248462C, loc_82484634, loc_82484654, loc_82484660, loc_82484670, loc_82484674, loc_8248467C, loc_82484680, loc_82484684, loc_824846BC, loc_824846C4, loc_824846D4, loc_824846D8, loc_824846DC, loc_824846E4, loc_824846EC, loc_824846FC, loc_8248470C, loc_82484734, loc_82484740, loc_8248474C, loc_82484750, loc_82484754, loc_8248475C, loc_8248476C, loc_82484788, loc_824847A4, loc_824847AC, loc_824847B4, loc_824847C4, loc_824847C8, loc_824847D8, loc_824847DC, loc_82484804, loc_82484818, loc_8248481C, loc_82484840, loc_82484854, loc_82484858, loc_82484880, loc_82484888, loc_824848B4, loc_824848C8, loc_824848CC, loc_82484948, loc_8248494C, loc_82484964, loc_82484968, loc_82484978, loc_82484988, loc_8248498C, loc_82484994, loc_824849A0, loc_824849A4, loc_824849A8, loc_824849C4, loc_824849D0, loc_824849DC, loc_82484A10, loc_82484A20, loc_82484A24, loc_82484A2C, loc_82484A40, loc_82484A44, loc_82484A68, loc_82484A6C, loc_82484A78, loc_82484A84, loc_82484A90, loc_82484A9C, loc_82484AA8, loc_82484AB4, loc_82484AC4, loc_82484AD0, loc_82484AD4, loc_82484AE4, loc_82484AE8, loc_82484AF0, loc_82484B08, loc_82484B44, loc_82484B48, loc_82484B4C, loc_82484B50, loc_82484B78, loc_82484B80, loc_82484B84, loc_82484B98, loc_82484BAC, loc_82484BC4, loc_82484BD0, loc_82484BD8, loc_82484BE4, loc_82484BE8, loc_82484BEC, loc_82484BF8, loc_82484C00, loc_82484C0C, loc_82484C10, loc_82484C14, loc_82484C28, loc_82484C50, loc_82484C54, loc_82484C70, loc_82484C80, loc_82484C84, loc_82484C9C, loc_82484CA4, loc_82484CB0, loc_82484CB4, loc_82484CB8, loc_82484CC4, loc_82484CC8, loc_82484CCC, loc_82484CDC, loc_82484CE4, loc_82484CF0, loc_82484CF4, loc_82484CF8, loc_82484D04, loc_82484D10, loc_82484D1C, loc_82484D24, loc_82484D28, loc_82484D34, loc_82484D44, loc_82484D4C, loc_82484D54, loc_82484D60, loc_82484D68, loc_82484D74, loc_82484D7C, loc_82484D88, loc_82484D8C, loc_82484D90, loc_82484D9C, loc_82484DAC, loc_82484DB8, loc_82484DC0, loc_82484DCC, loc_82484DD0, loc_82484DD4, loc_82484DE0, loc_82484DF0, loc_82484DFC, loc_82484E08, loc_82484E10, loc_82484E18, loc_82484E24, loc_82484E2C, loc_82484E30, loc_82484E40, loc_82484E4C, loc_82484E54, loc_82484E58, loc_82484E68, loc_82484E74, loc_82484E78, loc_82484E7C, loc_82484E94, loc_82484EB0, loc_82484EC4, loc_82484ED8, loc_82484EEC, loc_82484F00, loc_82484F14, loc_82484F28, loc_82484F3C, loc_82484F50, loc_82484F64, loc_82484F6C, loc_82484F74, loc_82484F7C, loc_82484F88, loc_82484F98, loc_82484FA8, loc_82484FB0, loc_82484FBC, loc_82484FC0, loc_82484FC4, loc_82484FD8, loc_82484FE4, loc_82484FE8, loc_82484FF4, loc_82484FF8, loc_82485000, loc_8248500C, loc_82485010, loc_82485014, loc_82485024, loc_82485028, loc_8248502C, loc_82485034, loc_82485040, loc_82485044, loc_82485048, loc_82485054, loc_82485058, loc_82485060, loc_82485080, loc_82485084, loc_8248508C, loc_82485094, loc_8248509C, loc_824850A8, loc_824850AC, loc_824850B0, loc_824850BC, loc_824850C0, loc_824850D4, loc_824850D8, loc_824850EC, loc_824850F0, loc_82485104, loc_82485118, loc_8248511C, loc_82485130, loc_82485140, loc_82485148, loc_8248515C, loc_8248516C, loc_82485174, loc_82485188, loc_82485198, loc_824851AC, loc_824851C0, loc_824851D0, loc_824851D8, loc_824851EC, loc_824851FC, loc_82485200, loc_82485214, loc_82485220, loc_82485234, loc_82485244, loc_82485254, loc_82485260, loc_8248526C, loc_82485274, loc_82485280, loc_82485284, loc_82485288, loc_824852A4, loc_824852B8, loc_824852C4, loc_824852D0, loc_824852E4, loc_824852F8, loc_824852FC, loc_82485310, loc_82485314, loc_82485328, loc_82485344, loc_82485350, loc_82485360, loc_82485370, loc_82485374, loc_82485394, loc_8248539C, loc_824853A4, loc_824853B0, loc_824853C0, loc_824853D0, loc_824853D4, loc_824853DC, loc_824853EC, loc_82485400, loc_82485404, loc_82485414, loc_82485420, loc_82485428, loc_8248542C, loc_8248543C, loc_82485448, loc_8248544C, loc_82485450, loc_8248546C, loc_82485474, loc_82485488, loc_82485490, loc_824854A8, loc_824854B0, loc_824854BC, loc_824854C4, loc_824854C8, loc_824854D0, loc_824854E0, loc_824854EC, loc_824854F0, loc_82485508, loc_82485510, loc_82485520, loc_82485528, loc_8248552C, loc_82485534, loc_82485538, loc_82485550, loc_82485560, loc_82485568, loc_82485578, loc_82485580, loc_82485584, loc_8248558C, loc_82485590, loc_824855A8, loc_824855B0, loc_824855C0, loc_824855C8, loc_824855CC, loc_824855D4, loc_824855D8, loc_824855F0, loc_824855F8, loc_82485608, loc_82485610, loc_82485614, loc_8248561C, loc_82485620, loc_82485638, loc_82485640, loc_82485650, loc_82485658, loc_8248565C, loc_82485664, loc_82485668, loc_82485680, loc_82485688, loc_82485698, loc_824856A0, loc_824856A4, loc_824856AC, loc_824856B0, loc_824856C8, loc_824856D8, loc_824856E0, loc_824856F0, loc_824856F8, loc_824856FC, loc_82485704, loc_82485708, loc_82485720, loc_82485728, loc_8248573C, loc_82485748, loc_82485750, loc_82485754, loc_8248575C, loc_82485760, loc_82485778, loc_82485780, loc_82485790, loc_82485798, loc_8248579C, loc_824857A4, loc_824857A8, loc_824857C0, loc_824857D0, loc_824857D8, loc_824857E4, loc_824857EC, loc_824857F0, loc_82485800, loc_82485810, loc_82485818, loc_8248581C, loc_82485824, loc_82485828, loc_82485840, loc_82485854, loc_82485868, loc_82485890, loc_82485898, loc_824858A4, loc_824858AC, loc_824858B0, loc_824858C4, loc_824858D4, loc_824858E4, loc_824858E8, loc_82485904, loc_82485908, loc_82485928, loc_8248592C, loc_8248594C, loc_82485950, loc_8248596C, loc_82485970, loc_8248598C, loc_8248599C, loc_824859A4, loc_824859B0, loc_824859C0, loc_824859D8, loc_824859E8, loc_824859F8, loc_824859FC, loc_82485A0C, loc_82485A10, loc_82485A20, loc_82485A2C, loc_82485A44, loc_82485A48, loc_82485A58, loc_82485A5C, loc_82485A64, loc_82485A80, loc_82485A84, loc_82485A88, loc_82485A9C, loc_82485AB0, loc_82485AC0, loc_82485AC8, loc_82485AD4, loc_82485ADC, loc_82485AE0, loc_82485AF8, loc_82485B08, loc_82485B18, loc_82485B20, loc_82485B30, loc_82485B48, loc_82485B4C, loc_82485B54, loc_82485B5C, loc_82485B64, loc_82485B70, loc_82485B74, loc_82485B78, loc_82485B80, loc_82485B90, loc_82485B98, loc_82485BAC, loc_82485BD8, loc_82485BE0, loc_82485BEC, loc_82485BF0, loc_82485BF8, loc_82485BFC, loc_82485C0C, loc_82485C14, loc_82485C20, loc_82485C24, loc_82485C28, loc_82485C34, loc_82485C38, loc_82485C48, loc_82485C4C, loc_82485C50, loc_82485C58, loc_82485C68, loc_82485C78, loc_82485C7C, loc_82485C9C, loc_82485CAC, loc_82485CB4, loc_82485CB8, loc_82485CBC, loc_82485CCC, loc_82485CD0, loc_82485CD8, loc_82485CE0, loc_82485CE8, loc_82485CF8, loc_82485D00, loc_82485D0C, loc_82485D10, loc_82485D14, loc_82485D2C, loc_82485D30, loc_82485D38, loc_82485D44, loc_82485D48, loc_82485D4C, loc_82485D64, loc_82485D68, loc_82485D70, loc_82485D7C, loc_82485D84, loc_82485D88, loc_82485D98, loc_82485DA4, loc_82485DA8, loc_82485DAC, loc_82485DB8, loc_82485DC0, loc_82485DCC, loc_82485DD4, loc_82485DD8, loc_82485DE8, loc_82485DF4, loc_82485DFC, loc_82485E00, loc_82485E10, loc_82485E24, loc_82485E38, loc_82485E44, loc_82485E48, loc_82485E4C, loc_82485E58, loc_82485E5C, loc_82485E64, loc_82485E70, loc_82485E74, loc_82485E78, loc_82485E84, loc_82485E8C, loc_82485E98, loc_82485E9C, loc_82485EA0, loc_82485EAC, loc_82485EC0, loc_82485EC4, loc_82485ECC, loc_82485ED8, loc_82485EDC, loc_82485EE0, loc_82485EEC, loc_82485EF4, loc_82485F00, loc_82485F04, loc_82485F08, loc_82485F14, loc_82485F1C, loc_82485F28, loc_82485F30, loc_82485F34, loc_82485F44, loc_82485F50, loc_82485F58, loc_82485F5C, loc_82485F6C, loc_82485F78, loc_82485F80, loc_82485F84, loc_82485F94, loc_82485FA0, loc_82485FA4, loc_82485FA8, loc_82485FB4, loc_82485FBC, loc_82485FC8, loc_82485FD0, loc_82485FD4, loc_82485FEC, loc_82485FFC, loc_8248600C, loc_8248602C, loc_8248603C, loc_8248604C, loc_8248605C, loc_82486064, loc_82486070, loc_82486078, loc_8248607C, loc_82486084, loc_8248608C, loc_82486098, loc_8248609C, loc_824860A0, loc_824860AC, loc_824860B0, loc_824860B8, loc_824860C4, loc_824860CC, loc_824860D0, loc_824860E0, loc_824860EC, loc_824860F4, loc_824860F8, loc_8248610C, loc_82486118, loc_82486120, loc_82486124, loc_8248612C, loc_82486138, loc_82486140, loc_8248614C, loc_82486150, loc_82486154, loc_82486178, loc_82486188, loc_82486198, loc_824861A0, loc_824861AC, loc_824861D0, loc_824861E4, loc_824861EC, loc_824861F0, loc_824861F8, loc_82486204, loc_82486208, loc_8248620C, loc_82486218, loc_82486220, loc_82486228, loc_82486234, loc_8248623C, loc_82486240, loc_82486250, loc_8248625C, loc_82486260, loc_82486264, loc_82486270, loc_82486274, loc_82486294, loc_82486298, loc_824862B8, loc_824862CC, loc_824862D4, loc_824862E0, loc_824862E4, loc_824862E8, loc_824862F8, loc_82486300, loc_8248630C, loc_82486310, loc_82486314, loc_82486328, loc_82486330, loc_8248633C, loc_82486340, loc_82486344, loc_82486350, loc_82486358, loc_82486364, loc_82486368, loc_8248636C, loc_82486390, loc_824863A0, loc_824863B0, loc_824863BC, loc_824863C8, loc_824863E4, loc_824863E8, loc_82486408, loc_82486424, loc_8248644C, loc_82486454, loc_8248646C, loc_82486474, loc_824864A8, loc_824864B4, loc_824864B8, loc_824864BC, loc_824864C0, loc_824864D0, loc_824864DC, loc_824864E4, loc_824864E8, loc_824864F4, loc_82486500, loc_82486508, loc_82486514, loc_82486520, loc_82486528, loc_8248652C, loc_82486540, loc_8248654C, loc_82486554, loc_8248657C, loc_82486584, loc_8248659C, loc_824865A0, loc_824865AC, loc_824865B8, loc_824865D4, loc_824865DC, loc_824865F4, loc_82486638, loc_8248663C, loc_82486644, loc_8248664C, loc_82486654, loc_8248665C, loc_82486664, loc_8248666C, loc_82486674, loc_8248667C, loc_82486690, loc_82486698, loc_824866A0, loc_824866B0, loc_824866C0, loc_824866C8, loc_824866D0, loc_824866D8, loc_824866E0
+-- calls (492):
+   L1708   entry          -> __savegprlr_15                     (bl 0x82a7ddd4)
+   L1733   loc_824843F0   -> sub_82A6D8B8                       (bl 0x82a6d8b8)
+   L1755   loc_82484418   -> sub_82D82238                       (bl 0x82d82238)
+   L1765   loc_82484440   -> sub_82479E88                       (bl 0x82479e88)
+   L1771   loc_82484450   -> sub_82C0B4D8                       (bl 0x82c0b4d8)
+   L1777   loc_82484458   -> sub_8247C530                       (bl 0x8247c530)
+   L1781   loc_82484460   -> sub_824828C8                       (bl 0x824828c8)
+   L1785   loc_82484464   -> sub_82482928                       (bl 0x82482928)
+   L1801   loc_82484468   -> sub_8240D528                       (bl 0x8240d528)
+   L1817   loc_82484484   -> sub_8240D528                       (bl 0x8240d528)
+   L1823   loc_824844A0   -> sub_82481228                       (bl 0x82481228)
+   L1827   loc_824844A8   -> sub_82510928                       (bl 0x82510928)
+   L1835   loc_824844AC   -> sub_82518390                       (bl 0x82518390)
+   L1841   loc_824844B8   -> sub_82482E70                       (bl 0x82482e70)
+   L1845   loc_824844C0   -> sub_82510928                       (bl 0x82510928)
+   L1855   loc_824844C4   -> sub_825109E8                       (bl 0x825109e8)
+   L1859   loc_824844D4   -> sub_830B2320                       (bl 0x830b2320)
+   L1865   loc_824844D8   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L1873   loc_824844E0   -> sub_82E5A780                       (bl 0x82e5a780)
+   L1891   loc_824844F8   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L1899   loc_82484508   -> sub_82E22568                       (bl 0x82e22568)
+   L1913   loc_8248451C   -> sub_82CC1088                       (bl 0x82cc1088)
+   L1919   loc_82484528   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L1927   loc_82484530   -> sub_824A27F8                       (bl 0x824a27f8)
+   L1949   loc_82484548   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L1957   loc_82484560   -> sub_82E24128                       (bl 0x82e24128)
+   L1971   loc_82484574   -> sub_82E4C390                       (bl 0x82e4c390)
+   L1979   loc_82484580   -> sub_82C00DF8                       (bl 0x82c00df8)
+   L1989   loc_8248458C   -> sub_82E43D48                       (bl 0x82e43d48)
+   L1995   loc_8248459C   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L2003   loc_824845A4   -> sub_82CB56C8                       (bl 0x82cb56c8)
+   L2025   loc_824845BC   -> sub_8247DFA0                       (bl 0x8247dfa0)
+   L2031   loc_824845D4   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L2039   loc_824845DC   -> sub_82553AD0                       (bl 0x82553ad0)
+   L2117   loc_82484660   -> sub_8247E050                       (bl 0x8247e050)
+   L2126   loc_82484674   -> sub_82450F48                       (bl 0x82450f48)
+   L2130   loc_8248467C   -> sub_8259D620                       (bl 0x8259d620)
+   L2134   loc_82484680   -> sub_82D88200                       (bl 0x82d88200)
+   L2167   loc_82484684   -> sub_823F5A00                       (bl 0x823f5a00)
+   L2173   loc_824846BC   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L2183   loc_824846C4   -> sub_825A6328                       (bl 0x825a6328)
+   L2195   loc_824846DC   -> sub_8257DFB0                       (bl 0x8257dfb0)
+   L2201   loc_824846E4   -> sub_8257E020                       (bl 0x8257e020)
+   L2211   loc_824846EC   -> sub_8258A028                       (bl 0x8258a028)
+   L2221   loc_824846FC   -> sub_8257DF28                       (bl 0x8257df28)
+   L2243   loc_8248470C   -> sub_82C00E88                       (bl 0x82c00e88)
+   L2251   loc_82484734   -> sub_82C00EC8                       (bl 0x82c00ec8)
+   L2259   loc_82484740   -> sub_8257E7C0                       (bl 0x8257e7c0)
+   L2263   loc_8248474C   -> sub_82E4D6C8                       (bl 0x82e4d6c8)
+   L2267   loc_82484750   -> sub_82C84920                       (bl 0x82c84920)
+   L2273   loc_82484754   -> sub_82C835D8                       (bl 0x82c835d8)
+   L2283   loc_8248475C   -> sub_82E61748                       (bl 0x82e61748)
+   L2299   loc_8248476C   -> sub_82C07398                       (bl 0x82c07398)
+   L2315   loc_82484788   -> sub_82C05138                       (bl 0x82c05138)
+   L2321   loc_824847A4   -> sub_82D87C40                       (bl 0x82d87c40)
+   L2327   loc_824847AC   -> sub_8257E778                       (bl 0x8257e778)
+   L2337   loc_824847B4   -> sub_824AFB20                       (bl 0x824afb20)
+   L2341   loc_824847C4   -> sub_82CB5768                       (bl 0x82cb5768)
+   L2351   loc_824847C8   -> sub_82450F48                       (bl 0x82450f48)
+   L2355   loc_824847D8   -> sub_82510928                       (bl 0x82510928)
+   L2389   loc_82484804   -> sub_8240D528                       (bl 0x8240d528)
+   L2393   loc_82484818   -> sub_82510928                       (bl 0x82510928)
+   L2425   loc_82484840   -> sub_8240D528                       (bl 0x8240d528)
+   L2429   loc_82484854   -> sub_82510928                       (bl 0x82510928)
+   L2457   loc_82484880   -> sub_82D7B560                       (bl 0x82d7b560)
+   L2558   loc_824848CC   -> sub_82480B30                       (bl 0x82480b30)
+   L2562   loc_82484948   -> sub_82D7CCE0                       (bl 0x82d7cce0)
+   L2576   loc_8248494C   -> sub_82D78778                       (bl 0x82d78778)
+   L2580   loc_82484964   -> sub_82E67C00                       (bl 0x82e67c00)
+   L2590   loc_82484968   -> sub_82450F48                       (bl 0x82450f48)
+   L2600   loc_82484978   -> sub_82E70D68                       (bl 0x82e70d68)
+   L2604   loc_82484988   -> sub_82C0F708                       (bl 0x82c0f708)
+   L2610   loc_8248498C   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L2618   loc_82484994   -> sub_82631A20                       (bl 0x82631a20)
+   L2640   loc_824849A8   -> sub_829B4020                       (bl 0x829b4020)
+   L2648   loc_824849C4   -> sub_8247DFA0                       (bl 0x8247dfa0)
+   L2684   loc_824849DC   -> sub_82A83A10                       (bl 0x82a83a10)
+   L2694   loc_82484A10   -> sub_82CB2DF0                       (bl 0x82cb2df0)
+   L2698   loc_82484A20   -> sub_82CABCB0                       (bl 0x82cabcb0)
+   L2704   loc_82484A24   -> sub_82CB0370                       (bl 0x82cb0370)
+   L2716   loc_82484A2C   -> sub_8240D528                       (bl 0x8240d528)
+   L2720   loc_82484A40   -> sub_82510928                       (bl 0x82510928)
+   L2744   loc_82484A68   -> sub_82479E88                       (bl 0x82479e88)
+   L2752   loc_82484A6C   -> sub_82479E88                       (bl 0x82479e88)
+   L2760   loc_82484A78   -> sub_82479E88                       (bl 0x82479e88)
+   L2768   loc_82484A84   -> sub_82479E88                       (bl 0x82479e88)
+   L2776   loc_82484A90   -> sub_82479E88                       (bl 0x82479e88)
+   L2787   loc_82484A9C   -> sub_82479E88                       (bl 0x82479e88)
+   L2798   loc_82484AA8   -> sub_82479E88                       (bl 0x82479e88)
+   L2808   loc_82484AB4   -> sub_82479E88                       (bl 0x82479e88)
+   L2819   loc_82484AD0   -> sub_82479E88                       (bl 0x82479e88)
+   L2837   loc_82484AE8   -> sub_82CF6A40                       (bl 0x82cf6a40)
+   L2851   loc_82484AF0   -> sub_82BB5858                       (bl 0x82bb5858)
+   L2886   loc_82484B44   -> sub_82481E60                       (bl 0x82481e60)
+   L2890   loc_82484B48   -> sub_825E51F8                       (bl 0x825e51f8)
+   L2894   loc_82484B4C   -> sub_824B7CD0                       (bl 0x824b7cd0)
+   L2916   loc_82484B50   -> sub_82C01030                       (bl 0x82c01030)
+   L2962   loc_82484BAC   -> sub_82C00EC8                       (bl 0x82c00ec8)
+   L2970   loc_82484BC4   -> sub_82BAC6A0                       (bl 0x82bac6a0)
+   L2976   loc_82484BD0   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L2984   loc_82484BD8   -> sub_82516468                       (bl 0x82516468)
+   L2998   loc_82484BEC   -> sub_8250BD68                       (bl 0x8250bd68)
+   L3004   loc_82484BF8   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L3012   loc_82484C00   -> sub_825C94B8                       (bl 0x825c94b8)
+   L3030   loc_82484C14   -> sub_82F22798                       (bl 0x82f22798)
+   L3052   loc_82484C28   -> sub_82A63DB8                       (bl 0x82a63db8)
+   L3056   loc_82484C50   -> sub_82C07930                       (bl 0x82c07930)
+   L3082   loc_82484C70   -> sub_82E4B588                       (bl 0x82e4b588)
+   L3105   loc_82484C9C   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L3113   loc_82484CA4   -> sub_82C7D800                       (bl 0x82c7d800)
+   L3127   loc_82484CB8   -> sub_82C0E700                       (bl 0x82c0e700)
+   L3131   loc_82484CC4   -> sub_82577AD8                       (bl 0x82577ad8)
+   L3135   loc_82484CC8   -> sub_82C9E058                       (bl 0x82c9e058)
+   L3151   loc_82484CDC   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L3159   loc_82484CE4   -> sub_82CEA018                       (bl 0x82cea018)
+   L3173   loc_82484CF8   -> sub_82577AD8                       (bl 0x82577ad8)
+   L3181   loc_82484D04   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L3189   loc_82484D10   -> sub_824F32F8                       (bl 0x824f32f8)
+   L3205   loc_82484D28   -> sub_824E81A8                       (bl 0x824e81a8)
+   L3220   loc_82484D44   -> sub_82C275F0                       (bl 0x82c275f0)
+   L3226   loc_82484D4C   -> sub_82577AD8                       (bl 0x82577ad8)
+   L3234   loc_82484D54   -> sub_82C19910                       (bl 0x82c19910)
+   L3240   loc_82484D60   -> sub_82C9E058                       (bl 0x82c9e058)
+   L3248   loc_82484D68   -> sub_824E50A8                       (bl 0x824e50a8)
+   L3254   loc_82484D74   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L3262   loc_82484D7C   -> sub_82C95E40                       (bl 0x82c95e40)
+   L3276   loc_82484D90   -> sub_82C981A0                       (bl 0x82c981a0)
+   L3286   loc_82484D9C   -> sub_8257DF50                       (bl 0x8257df50)
+   L3294   loc_82484DAC   -> sub_8264F450                       (bl 0x8264f450)
+   L3300   loc_82484DB8   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L3308   loc_82484DC0   -> sub_825539B0                       (bl 0x825539b0)
+   L3322   loc_82484DD4   -> sub_82530968                       (bl 0x82530968)
+   L3340   loc_82484DF0   -> sub_82556090                       (bl 0x82556090)
+   L3348   loc_82484DFC   -> sub_826E1B10                       (bl 0x826e1b10)
+   L3354   loc_82484E08   -> sub_82DE7330                       (bl 0x82de7330)
+   L3360   loc_82484E10   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L3368   loc_82484E18   -> sub_828A0E78                       (bl 0x828a0e78)
+   L3386   loc_82484E30   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L3394   loc_82484E40   -> sub_82502BB0                       (bl 0x82502bb0)
+   L3412   loc_82484E58   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L3420   loc_82484E68   -> sub_82C0A398                       (bl 0x82c0a398)
+   L3440   loc_82484E7C   -> sub_82C0D628                       (bl 0x82c0d628)
+   L3456   loc_82484E94   -> sub_82C0D628                       (bl 0x82c0d628)
+   L3468   loc_82484EB0   -> sub_82C0D628                       (bl 0x82c0d628)
+   L3480   loc_82484EC4   -> sub_82C0D628                       (bl 0x82c0d628)
+   L3492   loc_82484ED8   -> sub_82C0D628                       (bl 0x82c0d628)
+   L3504   loc_82484EEC   -> sub_82C0D628                       (bl 0x82c0d628)
+   L3516   loc_82484F00   -> sub_82C0D628                       (bl 0x82c0d628)
+   L3528   loc_82484F14   -> sub_82C0D628                       (bl 0x82c0d628)
+   L3540   loc_82484F28   -> sub_82C0D628                       (bl 0x82c0d628)
+   L3552   loc_82484F3C   -> sub_82C0D628                       (bl 0x82c0d628)
+   L3564   loc_82484F50   -> sub_82C0D628                       (bl 0x82c0d628)
+   L3570   loc_82484F64   -> sub_82483488                       (bl 0x82483488)
+   L3576   loc_82484F6C   -> sub_824FE938                       (bl 0x824fe938)
+   L3582   loc_82484F74   -> sub_82508EF0                       (bl 0x82508ef0)
+   L3590   loc_82484F7C   -> sub_82BED4D0                       (bl 0x82bed4d0)
+   L3600   loc_82484F88   -> sub_824AFB20                       (bl 0x824afb20)
+   L3610   loc_82484F98   -> sub_826E1B10                       (bl 0x826e1b10)
+   L3616   loc_82484FA8   -> sub_82DE7330                       (bl 0x82de7330)
+   L3624   loc_82484FB0   -> sub_824AFB20                       (bl 0x824afb20)
+   L3628   loc_82484FBC   -> sub_8286CED0                       (bl 0x8286ced0)
+   L3632   loc_82484FC0   -> sub_82577AD8                       (bl 0x82577ad8)
+   L3652   loc_82484FD8   -> sub_824AFB20                       (bl 0x824afb20)
+   L3656   loc_82484FE4   -> sub_82534240                       (bl 0x82534240)
+   L3664   loc_82484FE8   -> sub_824AFB20                       (bl 0x824afb20)
+   L3668   loc_82484FF4   -> sub_824ED290                       (bl 0x824ed290)
+   L3674   loc_82484FF8   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L3682   loc_82485000   -> sub_82BFF668                       (bl 0x82bff668)
+   L3698   loc_82485014   -> sub_82BFD4A0                       (bl 0x82bfd4a0)
+   L3702   loc_82485024   -> sub_8254D478                       (bl 0x8254d478)
+   L3706   loc_82485028   -> sub_82557508                       (bl 0x82557508)
+   L3712   loc_8248502C   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L3720   loc_82485034   -> sub_82CCC018                       (bl 0x82ccc018)
+   L3734   loc_82485048   -> sub_82CC98B0                       (bl 0x82cc98b0)
+   L3738   loc_82485054   -> sub_82E5E8E8                       (bl 0x82e5e8e8)
+   L3744   loc_82485058   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L3770   loc_82485084   -> sub_82D35328                       (bl 0x82d35328)
+   L3776   loc_8248508C   -> sub_825936F0                       (bl 0x825936f0)
+   L3782   loc_82485094   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L3790   loc_8248509C   -> sub_82695AE0                       (bl 0x82695ae0)
+   L3804   loc_824850B0   -> sub_82E72E28                       (bl 0x82e72e28)
+   L3808   loc_824850BC   -> sub_82473FF8                       (bl 0x82473ff8)
+   L3824   loc_824850D4   -> sub_82473FF8                       (bl 0x82473ff8)
+   L3840   loc_824850EC   -> sub_82473FF8                       (bl 0x82473ff8)
+   L3852   loc_824850F0   -> sub_824AFB20                       (bl 0x824afb20)
+   L3868   loc_82485118   -> sub_82473FF8                       (bl 0x82473ff8)
+   L3890   loc_82485130   -> sub_8247F090                       (bl 0x8247f090)
+   L3896   loc_82485140   -> sub_8247DAE0                       (bl 0x8247dae0)
+   L3919   loc_8248515C   -> sub_8247FF58                       (bl 0x8247ff58)
+   L3925   loc_8248516C   -> sub_8247DAE0                       (bl 0x8247dae0)
+   L3948   loc_82485188   -> sub_8247FF58                       (bl 0x8247ff58)
+   L3960   loc_82485198   -> sub_8247DAE0                       (bl 0x8247dae0)
+   L3983   loc_824851C0   -> sub_8247FF58                       (bl 0x8247ff58)
+   L3989   loc_824851D0   -> sub_8247DAE0                       (bl 0x8247dae0)
+   L4012   loc_824851EC   -> sub_8247FF58                       (bl 0x8247ff58)
+   L4016   loc_824851FC   -> sub_82473FF8                       (bl 0x82473ff8)
+   L4036   loc_82485214   -> sub_82D845E8                       (bl 0x82d845e8)
+   L4048   loc_82485220   -> sub_82450F48                       (bl 0x82450f48)
+   L4058   loc_82485234   -> sub_82D87568                       (bl 0x82d87568)
+   L4068   loc_82485244   -> sub_82411478                       (bl 0x82411478)
+   L4076   loc_82485254   -> sub_824AFB20                       (bl 0x824afb20)
+   L4084   loc_82485260   -> sub_82599B68                       (bl 0x82599b68)
+   L4090   loc_8248526C   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L4098   loc_82485274   -> sub_82662DA0                       (bl 0x82662da0)
+   L4120   loc_82485288   -> sub_8258F9E0                       (bl 0x8258f9e0)
+   L4132   loc_824852A4   -> sub_8258F9E0                       (bl 0x8258f9e0)
+   L4140   loc_824852B8   -> sub_8257DF30                       (bl 0x8257df30)
+   L4148   loc_824852C4   -> sub_8257DF40                       (bl 0x8257df40)
+   L4160   loc_824852D0   -> sub_82473FF8                       (bl 0x82473ff8)
+   L4176   loc_824852F8   -> sub_82473FF8                       (bl 0x82473ff8)
+   L4192   loc_82485310   -> sub_82649CF0                       (bl 0x82649cf0)
+   L4204   loc_82485314   -> sub_82E43990                       (bl 0x82e43990)
+   L4220   loc_82485328   -> sub_82E5CCA0                       (bl 0x82e5cca0)
+   L4228   loc_82485344   -> sub_82E6E9C0                       (bl 0x82e6e9c0)
+   L4238   loc_82485350   -> sub_82E5CCA0                       (bl 0x82e5cca0)
+   L4248   loc_82485360   -> sub_82E66DD0                       (bl 0x82e66dd0)
+   L4252   loc_82485370   -> sub_82479E88                       (bl 0x82479e88)
+   L4280   loc_8248539C   -> sub_82E5CCA0                       (bl 0x82e5cca0)
+   L4288   loc_824853A4   -> sub_82E70118                       (bl 0x82e70118)
+   L4298   loc_824853B0   -> sub_82E5CCA0                       (bl 0x82e5cca0)
+   L4308   loc_824853C0   -> sub_82E66DD0                       (bl 0x82e66dd0)
+   L4317   loc_824853D4   -> sub_82E65808                       (bl 0x82e65808)
+   L4328   loc_824853DC   -> sub_82E65808                       (bl 0x82e65808)
+   L4341   loc_824853EC   -> sub_82E439F0                       (bl 0x82e439f0)
+   L4355   loc_82485404   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L4363   loc_82485414   -> sub_8250A630                       (bl 0x8250a630)
+   L4381   loc_8248542C   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L4389   loc_8248543C   -> sub_82668428                       (bl 0x82668428)
+   L4416   loc_8248546C   -> sub_8247D9B0                       (bl 0x8247d9b0)
+   L4433   loc_82485488   -> sub_8247D9B0                       (bl 0x8247d9b0)
+   L4447   loc_82485490   -> sub_82666730                       (bl 0x82666730)
+   L4453   loc_824854A8   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L4461   loc_824854B0   -> sub_82640C48                       (bl 0x82640c48)
+   L4475   loc_824854C8   -> sub_8247D5F8                       (bl 0x8247d5f8)
+   L4485   loc_824854D0   -> sub_8257DF70                       (bl 0x8257df70)
+   L4493   loc_824854E0   -> sub_82D6AE08                       (bl 0x82d6ae08)
+   L4497   loc_824854EC   -> sub_82473FF8                       (bl 0x82473ff8)
+   L4517   loc_82485508   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L4527   loc_82485510   -> sub_8263ED20                       (bl 0x8263ed20)
+   L4541   loc_8248552C   -> sub_8247D5F8                       (bl 0x8247d5f8)
+   L4545   loc_82485534   -> sub_82473FF8                       (bl 0x82473ff8)
+   L4569   loc_82485550   -> sub_8257DF60                       (bl 0x8257df60)
+   L4575   loc_82485560   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L4585   loc_82485568   -> sub_82640AF0                       (bl 0x82640af0)
+   L4599   loc_82485584   -> sub_8247D5F8                       (bl 0x8247d5f8)
+   L4603   loc_8248558C   -> sub_82473FF8                       (bl 0x82473ff8)
+   L4623   loc_824855A8   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L4633   loc_824855B0   -> sub_82637190                       (bl 0x82637190)
+   L4647   loc_824855CC   -> sub_8247D5F8                       (bl 0x8247d5f8)
+   L4651   loc_824855D4   -> sub_82473FF8                       (bl 0x82473ff8)
+   L4671   loc_824855F0   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L4681   loc_824855F8   -> sub_8263C530                       (bl 0x8263c530)
+   L4695   loc_82485614   -> sub_8247D5F8                       (bl 0x8247d5f8)
+   L4699   loc_8248561C   -> sub_82473FF8                       (bl 0x82473ff8)
+   L4719   loc_82485638   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L4729   loc_82485640   -> sub_8263C420                       (bl 0x8263c420)
+   L4743   loc_8248565C   -> sub_8247D5F8                       (bl 0x8247d5f8)
+   L4747   loc_82485664   -> sub_82473FF8                       (bl 0x82473ff8)
+   L4767   loc_82485680   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L4777   loc_82485688   -> sub_826378D0                       (bl 0x826378d0)
+   L4791   loc_824856A4   -> sub_8247D5F8                       (bl 0x8247d5f8)
+   L4795   loc_824856AC   -> sub_82473FF8                       (bl 0x82473ff8)
+   L4819   loc_824856C8   -> sub_8257DF80                       (bl 0x8257df80)
+   L4825   loc_824856D8   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L4835   loc_824856E0   -> sub_82637578                       (bl 0x82637578)
+   L4849   loc_824856FC   -> sub_8247D5F8                       (bl 0x8247d5f8)
+   L4853   loc_82485704   -> sub_82473FF8                       (bl 0x82473ff8)
+   L4873   loc_82485720   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L4886   loc_82485728   -> sub_824AFB20                       (bl 0x824afb20)
+   L4894   loc_8248573C   -> sub_8263BCB8                       (bl 0x8263bcb8)
+   L4908   loc_82485754   -> sub_8247D5F8                       (bl 0x8247d5f8)
+   L4912   loc_8248575C   -> sub_82473FF8                       (bl 0x82473ff8)
+   L4932   loc_82485778   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L4942   loc_82485780   -> sub_82817F80                       (bl 0x82817f80)
+   L4956   loc_8248579C   -> sub_8247D5F8                       (bl 0x8247d5f8)
+   L4960   loc_824857A4   -> sub_82473FF8                       (bl 0x82473ff8)
+   L4984   loc_824857C0   -> sub_8257DF90                       (bl 0x8257df90)
+   L4990   loc_824857D0   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L4998   loc_824857D8   -> sub_82CD2860                       (bl 0x82cd2860)
+   L5016   loc_824857F0   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L5026   loc_82485800   -> sub_8263A940                       (bl 0x8263a940)
+   L5040   loc_8248581C   -> sub_8247D5F8                       (bl 0x8247d5f8)
+   L5044   loc_82485824   -> sub_82473FF8                       (bl 0x82473ff8)
+   L5070   loc_82485840   -> sub_8258F9E0                       (bl 0x8258f9e0)
+   L5082   loc_82485854   -> sub_82D35328                       (bl 0x82d35328)
+   L5104   loc_82485868   -> sub_8268F298                       (bl 0x8268f298)
+   L5110   loc_82485890   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L5118   loc_82485898   -> sub_824DD030                       (bl 0x824dd030)
+   L5138   loc_824858B0   -> sub_824AFB20                       (bl 0x824afb20)
+   L5148   loc_824858C4   -> sub_824AFB20                       (bl 0x824afb20)
+   L5158   loc_824858D4   -> sub_824DD608                       (bl 0x824dd608)
+   L5162   loc_824858E4   -> sub_82C07930                       (bl 0x82c07930)
+   L5182   loc_82485904   -> sub_82C07930                       (bl 0x82c07930)
+   L5204   loc_82485928   -> sub_82C07930                       (bl 0x82c07930)
+   L5226   loc_8248594C   -> sub_82C07930                       (bl 0x82c07930)
+   L5246   loc_8248596C   -> sub_82C07930                       (bl 0x82c07930)
+   L5272   loc_8248598C   -> sub_8257DFA0                       (bl 0x8257dfa0)
+   L5278   loc_8248599C   -> sub_82678308                       (bl 0x82678308)
+   L5286   loc_824859A4   -> sub_82671128                       (bl 0x82671128)
+   L5296   loc_824859B0   -> sub_82473FF8                       (bl 0x82473ff8)
+   L5320   loc_824859D8   -> sub_82473FF8                       (bl 0x82473ff8)
+   L5333   loc_824859F8   -> sub_82473FF8                       (bl 0x82473ff8)
+   L5346   loc_82485A0C   -> sub_82CED1E0                       (bl 0x82ced1e0)
+   L5365   loc_82485A20   -> sub_82473FF8                       (bl 0x82473ff8)
+   L5383   loc_82485A44   -> sub_82473FF8                       (bl 0x82473ff8)
+   L5396   loc_82485A58   -> sub_82473FF8                       (bl 0x82473ff8)
+   L5421   loc_82485A80   -> sub_82473FF8                       (bl 0x82473ff8)
+   L5425   loc_82485A84   -> sub_82CA7580                       (bl 0x82ca7580)
+   L5437   loc_82485A88   -> sub_82E43888                       (bl 0x82e43888)
+   L5451   loc_82485A9C   -> sub_82E4B828                       (bl 0x82e4b828)
+   L5461   loc_82485AB0   -> __imp__RtlEnterCriticalSection     (bl 0x831ece6c)  [IMPORT]
+   L5467   loc_82485AC0   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L5475   loc_82485AC8   -> sub_82520970                       (bl 0x82520970)
+   L5497   loc_82485AE0   -> sub_82450F48                       (bl 0x82450f48)
+   L5507   loc_82485AF8   -> sub_82521200                       (bl 0x82521200)
+   L5517   loc_82485B08   -> sub_82411478                       (bl 0x82411478)
+   L5523   loc_82485B18   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L5534   loc_82485B20   -> sub_824E4B28                       (bl 0x824e4b28)
+   L5556   loc_82485B4C   -> sub_824E81A8                       (bl 0x824e81a8)
+   L5562   loc_82485B54   -> sub_824FA2F8                       (bl 0x824fa2f8)
+   L5568   loc_82485B5C   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L5576   loc_82485B64   -> sub_824BAFF0                       (bl 0x824baff0)
+   L5588   loc_82485B78   -> sub_824C6A88                       (bl 0x824c6a88)
+   L5603   loc_82485B90   -> sub_82473FF8                       (bl 0x82473ff8)
+   L5639   loc_82485BAC   -> sub_82863C78                       (bl 0x82863c78)
+   L5645   loc_82485BD8   -> __imp__RtlLeaveCriticalSection     (bl 0x831ece7c)  [IMPORT]
+   L5653   loc_82485BE0   -> sub_82E438B8                       (bl 0x82e438b8)
+   L5657   loc_82485BEC   -> sub_823E27D8                       (bl 0x823e27d8)
+   L5663   loc_82485BF0   -> sub_82C00D58                       (bl 0x82c00d58)
+   L5667   loc_82485BF8   -> sub_82577AD8                       (bl 0x82577ad8)
+   L5683   loc_82485C0C   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L5691   loc_82485C14   -> sub_8250FD38                       (bl 0x8250fd38)
+   L5705   loc_82485C28   -> sub_824E9BE8                       (bl 0x824e9be8)
+   L5709   loc_82485C34   -> sub_82C21568                       (bl 0x82c21568)
+   L5723   loc_82485C48   -> sub_8258FFA8                       (bl 0x8258ffa8)
+   L5727   loc_82485C4C   -> sub_8257E948                       (bl 0x8257e948)
+   L5733   loc_82485C50   -> sub_82CEAAB0                       (bl 0x82ceaab0)
+   L5753   loc_82485C68   -> sub_82450F48                       (bl 0x82450f48)
+   L5757   loc_82485C78   -> sub_82510928                       (bl 0x82510928)
+   L5785   loc_82485C9C   -> sub_82411478                       (bl 0x82411478)
+   L5791   loc_82485CAC   -> sub_82E42F50                       (bl 0x82e42f50)
+   L5795   loc_82485CB4   -> sub_8247C248                       (bl 0x8247c248)
+   L5799   loc_82485CB8   -> sub_8247DBD8                       (bl 0x8247dbd8)
+   L5812   loc_82485CCC   -> sub_828823D8                       (bl 0x828823d8)
+   L5818   loc_82485CD0   -> sub_82BABCC8                       (bl 0x82babcc8)
+   L5824   loc_82485CD8   -> sub_82479E88                       (bl 0x82479e88)
+   L5830   loc_82485CE0   -> sub_828823D8                       (bl 0x828823d8)
+   L5840   loc_82485CE8   -> sub_82CE9FA8                       (bl 0x82ce9fa8)
+   L5846   loc_82485CF8   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L5854   loc_82485D00   -> sub_8287A148                       (bl 0x8287a148)
+   L5877   loc_82485D2C   -> sub_8287A1E0                       (bl 0x8287a1e0)
+   L5883   loc_82485D30   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L5891   loc_82485D38   -> sub_8288A208                       (bl 0x8288a208)
+   L5914   loc_82485D64   -> sub_82886FF8                       (bl 0x82886ff8)
+   L5920   loc_82485D68   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L5928   loc_82485D70   -> sub_82888B30                       (bl 0x82888b30)
+   L5946   loc_82485D88   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L5954   loc_82485D98   -> sub_8289D980                       (bl 0x8289d980)
+   L5968   loc_82485DAC   -> sub_8289D998                       (bl 0x8289d998)
+   L5974   loc_82485DB8   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L5982   loc_82485DC0   -> sub_82874C60                       (bl 0x82874c60)
+   L6000   loc_82485DD8   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L6008   loc_82485DE8   -> sub_8256A098                       (bl 0x8256a098)
+   L6026   loc_82485E00   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L6038   loc_82485E10   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L6050   loc_82485E24   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L6058   loc_82485E38   -> sub_828644B0                       (bl 0x828644b0)
+   L6072   loc_82485E4C   -> sub_8255A120                       (bl 0x8255a120)
+   L6076   loc_82485E58   -> sub_82559B60                       (bl 0x82559b60)
+   L6082   loc_82485E5C   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L6090   loc_82485E64   -> sub_828971E8                       (bl 0x828971e8)
+   L6104   loc_82485E78   -> sub_830B2320                       (bl 0x830b2320)
+   L6110   loc_82485E84   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L6118   loc_82485E8C   -> sub_82871D20                       (bl 0x82871d20)
+   L6132   loc_82485EA0   -> sub_82865240                       (bl 0x82865240)
+   L6144   loc_82485EAC   -> sub_82865290                       (bl 0x82865290)
+   L6153   loc_82485EC4   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L6161   loc_82485ECC   -> sub_8287B520                       (bl 0x8287b520)
+   L6175   loc_82485EE0   -> sub_8287CFF8                       (bl 0x8287cff8)
+   L6181   loc_82485EEC   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L6189   loc_82485EF4   -> sub_82568228                       (bl 0x82568228)
+   L6203   loc_82485F08   -> sub_82564E28                       (bl 0x82564e28)
+   L6209   loc_82485F14   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L6217   loc_82485F1C   -> sub_82C9D270                       (bl 0x82c9d270)
+   L6235   loc_82485F34   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L6243   loc_82485F44   -> sub_82895AD8                       (bl 0x82895ad8)
+   L6261   loc_82485F5C   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L6269   loc_82485F6C   -> sub_828669D0                       (bl 0x828669d0)
+   L6287   loc_82485F84   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L6295   loc_82485F94   -> sub_828ECE18                       (bl 0x828ece18)
+   L6309   loc_82485FA8   -> sub_828E39B0                       (bl 0x828e39b0)
+   L6315   loc_82485FB4   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L6323   loc_82485FBC   -> sub_828C82C0                       (bl 0x828c82c0)
+   L6345   loc_82485FD4   -> sub_82450F48                       (bl 0x82450f48)
+   L6355   loc_82485FEC   -> sub_82450F48                       (bl 0x82450f48)
+   L6365   loc_82485FFC   -> sub_82450F48                       (bl 0x82450f48)
+   L6393   loc_8248602C   -> sub_82411478                       (bl 0x82411478)
+   L6403   loc_8248603C   -> sub_82411478                       (bl 0x82411478)
+   L6413   loc_8248604C   -> sub_82411478                       (bl 0x82411478)
+   L6419   loc_8248605C   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L6427   loc_82486064   -> sub_825A3160                       (bl 0x825a3160)
+   L6441   loc_8248607C   -> sub_824838E0                       (bl 0x824838e0)
+   L6447   loc_82486084   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L6455   loc_8248608C   -> sub_8264AF78                       (bl 0x8264af78)
+   L6469   loc_824860A0   -> sub_824A3288                       (bl 0x824a3288)
+   L6473   loc_824860AC   -> sub_824A32E8                       (bl 0x824a32e8)
+   L6479   loc_824860B0   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L6487   loc_824860B8   -> sub_82CCE258                       (bl 0x82cce258)
+   L6505   loc_824860D0   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L6513   loc_824860E0   -> sub_82CCCCF8                       (bl 0x82ccccf8)
+   L6533   loc_824860F8   -> sub_82E43888                       (bl 0x82e43888)
+   L6542   loc_8248610C   -> sub_82E4B828                       (bl 0x82e4b828)
+   L6548   loc_82486118   -> __imp__RtlEnterCriticalSection     (bl 0x831ece6c)  [IMPORT]
+   L6552   loc_82486120   -> sub_830B2320                       (bl 0x830b2320)
+   L6558   loc_82486124   -> __imp__RtlLeaveCriticalSection     (bl 0x831ece7c)  [IMPORT]
+   L6566   loc_8248612C   -> sub_82E438B8                       (bl 0x82e438b8)
+   L6572   loc_82486138   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L6580   loc_82486140   -> sub_828A1850                       (bl 0x828a1850)
+   L6606   loc_82486154   -> sub_82C9E058                       (bl 0x82c9e058)
+   L6626   loc_82486188   -> sub_82484300                       (bl 0x82484300)
+   L6632   loc_82486198   -> sub_82653FB0                       (bl 0x82653fb0)
+   L6640   loc_824861A0   -> sub_82E4B588                       (bl 0x82e4b588)
+   L6677   loc_824861E4   -> sub_82596F90                       (bl 0x82596f90)
+   L6686   loc_824861F0   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L6694   loc_824861F8   -> sub_82CCC608                       (bl 0x82ccc608)
+   L6708   loc_8248620C   -> sub_82483418                       (bl 0x82483418)
+   L6714   loc_82486218   -> sub_82CCB238                       (bl 0x82ccb238)
+   L6720   loc_82486220   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L6728   loc_82486228   -> sub_82483990                       (bl 0x82483990)
+   L6746   loc_82486240   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L6754   loc_82486250   -> sub_828A4FE8                       (bl 0x828a4fe8)
+   L6768   loc_82486264   -> sub_828A5118                       (bl 0x828a5118)
+   L6772   loc_82486270   -> sub_82479E88                       (bl 0x82479e88)
+   L6794   loc_82486294   -> sub_82479E88                       (bl 0x82479e88)
+   L6830   loc_824862CC   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L6838   loc_824862D4   -> sub_825A42E0                       (bl 0x825a42e0)
+   L6854   loc_824862E8   -> sub_825A5338                       (bl 0x825a5338)
+   L6860   loc_824862F8   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L6868   loc_82486300   -> sub_829B3670                       (bl 0x829b3670)
+   L6886   loc_82486314   -> sub_829B3570                       (bl 0x829b3570)
+   L6892   loc_82486328   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L6900   loc_82486330   -> sub_8283F098                       (bl 0x8283f098)
+   L6914   loc_82486344   -> sub_8283F0D0                       (bl 0x8283f0d0)
+   L6920   loc_82486350   -> sub_82C0F6C0                       (bl 0x82c0f6c0)
+   L6928   loc_82486358   -> sub_825E9B70                       (bl 0x825e9b70)
+   L6954   loc_8248636C   -> sub_824F04B0                       (bl 0x824f04b0)
+   L6965   loc_82486390   -> sub_830C9E10                       (bl 0x830c9e10)
+   L6975   loc_824863A0   -> sub_8252A370                       (bl 0x8252a370)
+   L6983   loc_824863B0   -> sub_8252A370                       (bl 0x8252a370)
+   L6991   loc_824863BC   -> sub_8252AA38                       (bl 0x8252aa38)
+   L7011   loc_824863E4   -> sub_8252FC30                       (bl 0x8252fc30)
+   L7066   loc_82486424   -> sub_82557028                       (bl 0x82557028)
+   L7072   loc_8248644C   -> sub_82DE7330                       (bl 0x82de7330)
+   L7092   loc_8248646C   -> sub_825517D8                       (bl 0x825517d8)
+   L7120   loc_82486474   -> sub_82555900                       (bl 0x82555900)
+   L7128   loc_824864A8   -> sub_825556C0                       (bl 0x825556c0)
+   L7135   loc_824864B8   -> sub_82552A38                       (bl 0x82552a38)
+   L7148   loc_824864C0   -> sub_825563B8                       (bl 0x825563b8)
+   L7156   loc_824864D0   -> sub_825556C0                       (bl 0x825556c0)
+   L7162   loc_824864DC   -> sub_82552A68                       (bl 0x82552a68)
+   L7173   loc_824864E8   -> sub_82555900                       (bl 0x82555900)
+   L7181   loc_824864F4   -> sub_825556C0                       (bl 0x825556c0)
+   L7194   loc_82486508   -> sub_82555838                       (bl 0x82555838)
+   L7202   loc_82486514   -> sub_825556C0                       (bl 0x825556c0)
+   L7208   loc_82486520   -> sub_82552718                       (bl 0x82552718)
+   L7223   loc_8248652C   -> sub_825549F0                       (bl 0x825549f0)
+   L7231   loc_82486540   -> sub_825556C0                       (bl 0x825556c0)
+   L7237   loc_8248654C   -> sub_82552A58                       (bl 0x82552a58)
+   L7264   loc_8248657C   -> sub_82C0B528                       (bl 0x82c0b528)
+   L7282   loc_8248659C   -> sub_8248EFC8                       (bl 0x8248efc8)
+   L7291   loc_824865A0   -> sub_82E4B760                       (bl 0x82e4b760)
+   L7321   loc_824865D4   -> sub_82A6D810                       (bl 0x82a6d810)
+   L7335   loc_824865DC   -> sub_82482BD8                       (bl 0x82482bd8)
+   L7371   loc_824865F4   -> sub_82481FE8                       (bl 0x82481fe8)
+   L7375   loc_82486638   -> sub_82C809D0                       (bl 0x82c809d0)
+   L7381   loc_8248663C   -> sub_82DE7330                       (bl 0x82de7330)
+   L7387   loc_82486644   -> sub_82DE7330                       (bl 0x82de7330)
+   L7393   loc_8248664C   -> sub_82DE7330                       (bl 0x82de7330)
+   L7399   loc_82486654   -> sub_82DE7330                       (bl 0x82de7330)
+   L7405   loc_8248665C   -> sub_82DE7330                       (bl 0x82de7330)
+   L7411   loc_82486664   -> sub_82DE7330                       (bl 0x82de7330)
+   L7417   loc_8248666C   -> sub_82DE7330                       (bl 0x82de7330)
+   L7423   loc_82486674   -> sub_82DE7330                       (bl 0x82de7330)
+   L7435   loc_8248667C   -> sub_82480260                       (bl 0x82480260)
+   L7441   loc_82486690   -> sub_823FD208                       (bl 0x823fd208)
+   L7447   loc_82486698   -> sub_82DE7330                       (bl 0x82de7330)
+   L7457   loc_824866A0   -> sub_82411478                       (bl 0x82411478)
+   L7467   loc_824866B0   -> sub_82411478                       (bl 0x82411478)
+   L7473   loc_824866C0   -> sub_82C40DA0                       (bl 0x82c40da0)
+   L7479   loc_824866C8   -> sub_82DE7330                       (bl 0x82de7330)
+   L7485   loc_824866D0   -> sub_82C00E48                       (bl 0x82c00e48)
+   L7491   loc_824866D8   -> sub_82DE7330                       (bl 0x82de7330)
+-- imports:
+   L5461   loc_82485AB0   -> __imp__RtlEnterCriticalSection
+   L5645   loc_82485BD8   -> __imp__RtlLeaveCriticalSection
+   L6548   loc_82486118   -> __imp__RtlEnterCriticalSection
+   L6558   loc_82486124   -> __imp__RtlLeaveCriticalSection
+-- tail calls:
+   L7501   __restgprlr_15   | REX_TAIL_CALL(__restgprlr_15);
+-- gotos (772), back-edges (4):
+   L1155   forward    loc_824843F0   | case 0x824843F0: goto loc_824843F0;
+   L1156   forward    loc_82484418   | case 0x82484418: goto loc_82484418;
+   L1157   forward    loc_82484440   | case 0x82484440: goto loc_82484440;
+   L1158   forward    loc_82484450   | case 0x82484450: goto loc_82484450;
+   L1159   forward    loc_82484458   | case 0x82484458: goto loc_82484458;
+   L1160   forward    loc_82484460   | case 0x82484460: goto loc_82484460;
+   L1161   forward    loc_82484464   | case 0x82484464: goto loc_82484464;
+   L1162   forward    loc_82484468   | case 0x82484468: goto loc_82484468;
+   L1163   forward    loc_82484484   | case 0x82484484: goto loc_82484484;
+   L1164   forward    loc_824844A0   | case 0x824844A0: goto loc_824844A0;
+   L1165   forward    loc_824844A8   | case 0x824844A8: goto loc_824844A8;
+   L1166   forward    loc_824844AC   | case 0x824844AC: goto loc_824844AC;
+   L1167   forward    loc_824844B8   | case 0x824844B8: goto loc_824844B8;
+   L1168   forward    loc_824844C0   | case 0x824844C0: goto loc_824844C0;
+   L1169   forward    loc_824844C4   | case 0x824844C4: goto loc_824844C4;
+   L1170   forward    loc_824844D4   | case 0x824844D4: goto loc_824844D4;
+   L1171   forward    loc_824844D8   | case 0x824844D8: goto loc_824844D8;
+   L1172   forward    loc_824844E0   | case 0x824844E0: goto loc_824844E0;
+   L1173   forward    loc_824844EC   | case 0x824844EC: goto loc_824844EC;
+   L1174   forward    loc_82484508   | case 0x82484508: goto loc_82484508;
+   L1175   forward    loc_82484514   | case 0x82484514: goto loc_82484514;
+   L1176   forward    loc_82484528   | case 0x82484528: goto loc_82484528;
+   L1177   forward    loc_82484530   | case 0x82484530: goto loc_82484530;
+   L1178   forward    loc_8248453C   | case 0x8248453C: goto loc_8248453C;
+   L1179   forward    loc_82484560   | case 0x82484560: goto loc_82484560;
+   L1180   forward    loc_8248456C   | case 0x8248456C: goto loc_8248456C;
+   L1181   forward    loc_82484580   | case 0x82484580: goto loc_82484580;
+   L1182   forward    loc_8248458C   | case 0x8248458C: goto loc_8248458C;
+   L1183   forward    loc_8248459C   | case 0x8248459C: goto loc_8248459C;
+   L1184   forward    loc_824845A4   | case 0x824845A4: goto loc_824845A4;
+   L1185   forward    loc_824845B0   | case 0x824845B0: goto loc_824845B0;
+   L1186   forward    loc_824845D4   | case 0x824845D4: goto loc_824845D4;
+   L1187   forward    loc_824845DC   | case 0x824845DC: goto loc_824845DC;
+   L1188   forward    loc_824845E8   | case 0x824845E8: goto loc_824845E8;
+   L1189   forward    loc_82484670   | case 0x82484670: goto loc_82484670;
+   L1190   forward    loc_8248467C   | case 0x8248467C: goto loc_8248467C;
+   L1191   forward    loc_82484680   | case 0x82484680: goto loc_82484680;
+   L1192   forward    loc_82484684   | case 0x82484684: goto loc_82484684;
+   L1193   forward    loc_824846BC   | case 0x824846BC: goto loc_824846BC;
+   L1194   forward    loc_824846C4   | case 0x824846C4: goto loc_824846C4;
+   L1195   forward    loc_824846D4   | case 0x824846D4: goto loc_824846D4;
+   L1196   forward    loc_824846E4   | case 0x824846E4: goto loc_824846E4;
+   L1197   forward    loc_824846EC   | case 0x824846EC: goto loc_824846EC;
+   L1198   forward    loc_824846FC   | case 0x824846FC: goto loc_824846FC;
+   L1199   forward    loc_8248470C   | case 0x8248470C: goto loc_8248470C;
+   L1200   forward    loc_82484734   | case 0x82484734: goto loc_82484734;
+   L1201   forward    loc_82484740   | case 0x82484740: goto loc_82484740;
+   L1202   forward    loc_8248474C   | case 0x8248474C: goto loc_8248474C;
+   L1203   forward    loc_82484750   | case 0x82484750: goto loc_82484750;
+   L1204   forward    loc_82484754   | case 0x82484754: goto loc_82484754;
+   L1205   forward    loc_8248475C   | case 0x8248475C: goto loc_8248475C;
+   L1206   forward    loc_8248476C   | case 0x8248476C: goto loc_8248476C;
+   L1207   forward    loc_82484788   | case 0x82484788: goto loc_82484788;
+   L1208   forward    loc_824847A4   | case 0x824847A4: goto loc_824847A4;
+   L1209   forward    loc_824847AC   | case 0x824847AC: goto loc_824847AC;
+   L1210   forward    loc_824847B4   | case 0x824847B4: goto loc_824847B4;
+   L1211   forward    loc_824847C4   | case 0x824847C4: goto loc_824847C4;
+   L1212   forward    loc_824847C8   | case 0x824847C8: goto loc_824847C8;
+   L1213   forward    loc_824847D8   | case 0x824847D8: goto loc_824847D8;
+   L1214   forward    loc_824847DC   | case 0x824847DC: goto loc_824847DC;
+   L1215   forward    loc_82484804   | case 0x82484804: goto loc_82484804;
+   L1216   forward    loc_82484818   | case 0x82484818: goto loc_82484818;
+   L1217   forward    loc_8248481C   | case 0x8248481C: goto loc_8248481C;
+   L1218   forward    loc_82484840   | case 0x82484840: goto loc_82484840;
+   L1219   forward    loc_82484854   | case 0x82484854: goto loc_82484854;
+   L1220   forward    loc_82484858   | case 0x82484858: goto loc_82484858;
+   L1221   forward    loc_82484880   | case 0x82484880: goto loc_82484880;
+   L1222   forward    loc_82484888   | case 0x82484888: goto loc_82484888;
+   L1223   forward    loc_82484948   | case 0x82484948: goto loc_82484948;
+   L1224   forward    loc_8248494C   | case 0x8248494C: goto loc_8248494C;
+   L1225   forward    loc_82484964   | case 0x82484964: goto loc_82484964;
+   L1226   forward    loc_82484968   | case 0x82484968: goto loc_82484968;
+   L1227   forward    loc_82484978   | case 0x82484978: goto loc_82484978;
+   L1228   forward    loc_82484988   | case 0x82484988: goto loc_82484988;
+   L1229   forward    loc_8248498C   | case 0x8248498C: goto loc_8248498C;
+   L1230   forward    loc_82484994   | case 0x82484994: goto loc_82484994;
+   L1231   forward    loc_824849A0   | case 0x824849A0: goto loc_824849A0;
+   L1232   forward    loc_824849C4   | case 0x824849C4: goto loc_824849C4;
+   L1233   forward    loc_824849D0   | case 0x824849D0: goto loc_824849D0;
+   L1234   forward    loc_82484A10   | case 0x82484A10: goto loc_82484A10;
+   L1235   forward    loc_82484A20   | case 0x82484A20: goto loc_82484A20;
+   L1236   forward    loc_82484A24   | case 0x82484A24: goto loc_82484A24;
+   L1237   forward    loc_82484A2C   | case 0x82484A2C: goto loc_82484A2C;
+   L1238   forward    loc_82484A40   | case 0x82484A40: goto loc_82484A40;
+   L1239   forward    loc_82484A44   | case 0x82484A44: goto loc_82484A44;
+   L1240   forward    loc_82484A68   | case 0x82484A68: goto loc_82484A68;
+   L1241   forward    loc_82484A6C   | case 0x82484A6C: goto loc_82484A6C;
+   L1242   forward    loc_82484A78   | case 0x82484A78: goto loc_82484A78;
+   L1243   forward    loc_82484A84   | case 0x82484A84: goto loc_82484A84;
+   L1244   forward    loc_82484A90   | case 0x82484A90: goto loc_82484A90;
+   L1245   forward    loc_82484A9C   | case 0x82484A9C: goto loc_82484A9C;
+   L1246   forward    loc_82484AA8   | case 0x82484AA8: goto loc_82484AA8;
+   L1247   forward    loc_82484AB4   | case 0x82484AB4: goto loc_82484AB4;
+   L1248   forward    loc_82484AC4   | case 0x82484AC4: goto loc_82484AC4;
+   L1249   forward    loc_82484AD4   | case 0x82484AD4: goto loc_82484AD4;
+   L1250   forward    loc_82484AF0   | case 0x82484AF0: goto loc_82484AF0;
+   L1251   forward    loc_82484B08   | case 0x82484B08: goto loc_82484B08;
+   L1252   forward    loc_82484B48   | case 0x82484B48: goto loc_82484B48;
+   L1253   forward    loc_82484B4C   | case 0x82484B4C: goto loc_82484B4C;
+   L1254   forward    loc_82484B50   | case 0x82484B50: goto loc_82484B50;
+   L1255   forward    loc_82484B78   | case 0x82484B78: goto loc_82484B78;
+   L1256   forward    loc_82484B98   | case 0x82484B98: goto loc_82484B98;
+   L1257   forward    loc_82484BAC   | case 0x82484BAC: goto loc_82484BAC;
+   L1258   forward    loc_82484BC4   | case 0x82484BC4: goto loc_82484BC4;
+   L1259   forward    loc_82484BD0   | case 0x82484BD0: goto loc_82484BD0;
+   L1260   forward    loc_82484BD8   | case 0x82484BD8: goto loc_82484BD8;
+   L1261   forward    loc_82484BE4   | case 0x82484BE4: goto loc_82484BE4;
+   L1262   forward    loc_82484BF8   | case 0x82484BF8: goto loc_82484BF8;
+   L1263   forward    loc_82484C00   | case 0x82484C00: goto loc_82484C00;
+   L1264   forward    loc_82484C0C   | case 0x82484C0C: goto loc_82484C0C;
+   L1265   forward    loc_82484C28   | case 0x82484C28: goto loc_82484C28;
+   L1266   forward    loc_82484C50   | case 0x82484C50: goto loc_82484C50;
+   L1267   forward    loc_82484C54   | case 0x82484C54: goto loc_82484C54;
+   L1268   forward    loc_82484C70   | case 0x82484C70: goto loc_82484C70;
+   L1269   forward    loc_82484C80   | case 0x82484C80: goto loc_82484C80;
+   L1270   forward    loc_82484C9C   | case 0x82484C9C: goto loc_82484C9C;
+   L1271   forward    loc_82484CA4   | case 0x82484CA4: goto loc_82484CA4;
+   L1272   forward    loc_82484CB0   | case 0x82484CB0: goto loc_82484CB0;
+   L1273   forward    loc_82484CC4   | case 0x82484CC4: goto loc_82484CC4;
+   L1274   forward    loc_82484CC8   | case 0x82484CC8: goto loc_82484CC8;
+   L1275   forward    loc_82484CCC   | case 0x82484CCC: goto loc_82484CCC;
+   L1276   forward    loc_82484CDC   | case 0x82484CDC: goto loc_82484CDC;
+   L1277   forward    loc_82484CE4   | case 0x82484CE4: goto loc_82484CE4;
+   L1278   forward    loc_82484CF0   | case 0x82484CF0: goto loc_82484CF0;
+   L1279   forward    loc_82484D04   | case 0x82484D04: goto loc_82484D04;
+   L1280   forward    loc_82484D10   | case 0x82484D10: goto loc_82484D10;
+   L1281   forward    loc_82484D1C   | case 0x82484D1C: goto loc_82484D1C;
+   L1282   forward    loc_82484D34   | case 0x82484D34: goto loc_82484D34;
+   L1283   forward    loc_82484D4C   | case 0x82484D4C: goto loc_82484D4C;
+   L1284   forward    loc_82484D54   | case 0x82484D54: goto loc_82484D54;
+   L1285   forward    loc_82484D60   | case 0x82484D60: goto loc_82484D60;
+   L1286   forward    loc_82484D68   | case 0x82484D68: goto loc_82484D68;
+   L1287   forward    loc_82484D74   | case 0x82484D74: goto loc_82484D74;
+   L1288   forward    loc_82484D7C   | case 0x82484D7C: goto loc_82484D7C;
+   L1289   forward    loc_82484D88   | case 0x82484D88: goto loc_82484D88;
+   L1290   forward    loc_82484D9C   | case 0x82484D9C: goto loc_82484D9C;
+   L1291   forward    loc_82484DAC   | case 0x82484DAC: goto loc_82484DAC;
+   L1292   forward    loc_82484DB8   | case 0x82484DB8: goto loc_82484DB8;
+   L1293   forward    loc_82484DC0   | case 0x82484DC0: goto loc_82484DC0;
+   L1294   forward    loc_82484DCC   | case 0x82484DCC: goto loc_82484DCC;
+   L1295   forward    loc_82484DE0   | case 0x82484DE0: goto loc_82484DE0;
+   L1296   forward    loc_82484DF0   | case 0x82484DF0: goto loc_82484DF0;
+   L1297   forward    loc_82484DFC   | case 0x82484DFC: goto loc_82484DFC;
+   L1298   forward    loc_82484E08   | case 0x82484E08: goto loc_82484E08;
+   L1299   forward    loc_82484E10   | case 0x82484E10: goto loc_82484E10;
+   L1300   forward    loc_82484E18   | case 0x82484E18: goto loc_82484E18;
+   L1301   forward    loc_82484E24   | case 0x82484E24: goto loc_82484E24;
+   L1302   forward    loc_82484E40   | case 0x82484E40: goto loc_82484E40;
+   L1303   forward    loc_82484E4C   | case 0x82484E4C: goto loc_82484E4C;
+   L1304   forward    loc_82484E68   | case 0x82484E68: goto loc_82484E68;
+   L1305   forward    loc_82484E74   | case 0x82484E74: goto loc_82484E74;
+   L1306   forward    loc_82484E94   | case 0x82484E94: goto loc_82484E94;
+   L1307   forward    loc_82484EB0   | case 0x82484EB0: goto loc_82484EB0;
+   L1308   forward    loc_82484EC4   | case 0x82484EC4: goto loc_82484EC4;
+   L1309   forward    loc_82484ED8   | case 0x82484ED8: goto loc_82484ED8;
+   L1310   forward    loc_82484EEC   | case 0x82484EEC: goto loc_82484EEC;
+   L1311   forward    loc_82484F00   | case 0x82484F00: goto loc_82484F00;
+   L1312   forward    loc_82484F14   | case 0x82484F14: goto loc_82484F14;
+   L1313   forward    loc_82484F28   | case 0x82484F28: goto loc_82484F28;
+   L1314   forward    loc_82484F3C   | case 0x82484F3C: goto loc_82484F3C;
+   L1315   forward    loc_82484F50   | case 0x82484F50: goto loc_82484F50;
+   L1316   forward    loc_82484F64   | case 0x82484F64: goto loc_82484F64;
+   L1317   forward    loc_82484F6C   | case 0x82484F6C: goto loc_82484F6C;
+   L1318   forward    loc_82484F74   | case 0x82484F74: goto loc_82484F74;
+   L1319   forward    loc_82484F7C   | case 0x82484F7C: goto loc_82484F7C;
+   L1320   forward    loc_82484F88   | case 0x82484F88: goto loc_82484F88;
+   L1321   forward    loc_82484F98   | case 0x82484F98: goto loc_82484F98;
+   L1322   forward    loc_82484FA8   | case 0x82484FA8: goto loc_82484FA8;
+   L1323   forward    loc_82484FB0   | case 0x82484FB0: goto loc_82484FB0;
+   L1324   forward    loc_82484FBC   | case 0x82484FBC: goto loc_82484FBC;
+   L1325   forward    loc_82484FC0   | case 0x82484FC0: goto loc_82484FC0;
+   L1326   forward    loc_82484FC4   | case 0x82484FC4: goto loc_82484FC4;
+   L1327   forward    loc_82484FD8   | case 0x82484FD8: goto loc_82484FD8;
+   L1328   forward    loc_82484FE4   | case 0x82484FE4: goto loc_82484FE4;
+   L1329   forward    loc_82484FE8   | case 0x82484FE8: goto loc_82484FE8;
+   L1330   forward    loc_82484FF4   | case 0x82484FF4: goto loc_82484FF4;
+   L1331   forward    loc_82484FF8   | case 0x82484FF8: goto loc_82484FF8;
+   L1332   forward    loc_82485000   | case 0x82485000: goto loc_82485000;
+   L1333   forward    loc_8248500C   | case 0x8248500C: goto loc_8248500C;
+   L1334   forward    loc_82485024   | case 0x82485024: goto loc_82485024;
+   L1335   forward    loc_82485028   | case 0x82485028: goto loc_82485028;
+   L1336   forward    loc_8248502C   | case 0x8248502C: goto loc_8248502C;
+   L1337   forward    loc_82485034   | case 0x82485034: goto loc_82485034;
+   L1338   forward    loc_82485040   | case 0x82485040: goto loc_82485040;
+   L1339   forward    loc_82485054   | case 0x82485054: goto loc_82485054;
+   L1340   forward    loc_82485058   | case 0x82485058: goto loc_82485058;
+   L1341   forward    loc_82485060   | case 0x82485060: goto loc_82485060;
+   L1342   forward    loc_8248508C   | case 0x8248508C: goto loc_8248508C;
+   L1343   forward    loc_82485094   | case 0x82485094: goto loc_82485094;
+   L1344   forward    loc_8248509C   | case 0x8248509C: goto loc_8248509C;
+   L1345   forward    loc_824850A8   | case 0x824850A8: goto loc_824850A8;
+   L1346   forward    loc_824850BC   | case 0x824850BC: goto loc_824850BC;
+   L1347   forward    loc_824850C0   | case 0x824850C0: goto loc_824850C0;
+   L1348   forward    loc_824850D4   | case 0x824850D4: goto loc_824850D4;
+   L1349   forward    loc_824850D8   | case 0x824850D8: goto loc_824850D8;
+   L1350   forward    loc_824850EC   | case 0x824850EC: goto loc_824850EC;
+   L1351   forward    loc_824850F0   | case 0x824850F0: goto loc_824850F0;
+   L1352   forward    loc_82485104   | case 0x82485104: goto loc_82485104;
+   L1353   forward    loc_82485118   | case 0x82485118: goto loc_82485118;
+   L1354   forward    loc_8248511C   | case 0x8248511C: goto loc_8248511C;
+   L1355   forward    loc_82485130   | case 0x82485130: goto loc_82485130;
+   L1356   forward    loc_82485140   | case 0x82485140: goto loc_82485140;
+   L1357   forward    loc_82485148   | case 0x82485148: goto loc_82485148;
+   L1358   forward    loc_8248516C   | case 0x8248516C: goto loc_8248516C;
+   L1359   forward    loc_82485174   | case 0x82485174: goto loc_82485174;
+   L1360   forward    loc_82485198   | case 0x82485198: goto loc_82485198;
+   L1361   forward    loc_824851AC   | case 0x824851AC: goto loc_824851AC;
+   L1362   forward    loc_824851D0   | case 0x824851D0: goto loc_824851D0;
+   L1363   forward    loc_824851D8   | case 0x824851D8: goto loc_824851D8;
+   L1364   forward    loc_824851FC   | case 0x824851FC: goto loc_824851FC;
+   L1365   forward    loc_82485200   | case 0x82485200: goto loc_82485200;
+   L1366   forward    loc_82485214   | case 0x82485214: goto loc_82485214;
+   L1367   forward    loc_82485220   | case 0x82485220: goto loc_82485220;
+   L1368   forward    loc_82485234   | case 0x82485234: goto loc_82485234;
+   L1369   forward    loc_82485244   | case 0x82485244: goto loc_82485244;
+   L1370   forward    loc_82485254   | case 0x82485254: goto loc_82485254;
+   L1371   forward    loc_82485260   | case 0x82485260: goto loc_82485260;
+   L1372   forward    loc_8248526C   | case 0x8248526C: goto loc_8248526C;
+   L1373   forward    loc_82485274   | case 0x82485274: goto loc_82485274;
+   L1374   forward    loc_82485280   | case 0x82485280: goto loc_82485280;
+   L1375   forward    loc_824852A4   | case 0x824852A4: goto loc_824852A4;
+   L1376   forward    loc_824852B8   | case 0x824852B8: goto loc_824852B8;
+   L1377   forward    loc_824852C4   | case 0x824852C4: goto loc_824852C4;
+   L1378   forward    loc_824852D0   | case 0x824852D0: goto loc_824852D0;
+   L1379   forward    loc_824852E4   | case 0x824852E4: goto loc_824852E4;
+   L1380   forward    loc_824852F8   | case 0x824852F8: goto loc_824852F8;
+   L1381   forward    loc_824852FC   | case 0x824852FC: goto loc_824852FC;
+   L1382   forward    loc_82485310   | case 0x82485310: goto loc_82485310;
+   L1383   forward    loc_82485314   | case 0x82485314: goto loc_82485314;
+   L1384   forward    loc_82485328   | case 0x82485328: goto loc_82485328;
+   L1385   forward    loc_82485344   | case 0x82485344: goto loc_82485344;
+   L1386   forward    loc_82485350   | case 0x82485350: goto loc_82485350;
+   L1387   forward    loc_82485360   | case 0x82485360: goto loc_82485360;
+   L1388   forward    loc_82485370   | case 0x82485370: goto loc_82485370;
+   L1389   forward    loc_82485374   | case 0x82485374: goto loc_82485374;
+   L1390   forward    loc_824853A4   | case 0x824853A4: goto loc_824853A4;
+   L1391   forward    loc_824853B0   | case 0x824853B0: goto loc_824853B0;
+   L1392   forward    loc_824853C0   | case 0x824853C0: goto loc_824853C0;
+   L1393   forward    loc_824853D0   | case 0x824853D0: goto loc_824853D0;
+   L1394   forward    loc_824853DC   | case 0x824853DC: goto loc_824853DC;
+   L1395   forward    loc_824853EC   | case 0x824853EC: goto loc_824853EC;
+   L1396   forward    loc_82485400   | case 0x82485400: goto loc_82485400;
+   L1397   forward    loc_82485414   | case 0x82485414: goto loc_82485414;
+   L1398   forward    loc_82485420   | case 0x82485420: goto loc_82485420;
+   L1399   forward    loc_8248543C   | case 0x8248543C: goto loc_8248543C;
+   L1400   forward    loc_82485448   | case 0x82485448: goto loc_82485448;
+   L1401   forward    loc_82485474   | case 0x82485474: goto loc_82485474;
+   L1402   forward    loc_82485490   | case 0x82485490: goto loc_82485490;
+   L1403   forward    loc_824854A8   | case 0x824854A8: goto loc_824854A8;
+   L1404   forward    loc_824854B0   | case 0x824854B0: goto loc_824854B0;
+   L1405   forward    loc_824854BC   | case 0x824854BC: goto loc_824854BC;
+   L1406   forward    loc_824854D0   | case 0x824854D0: goto loc_824854D0;
+   L1407   forward    loc_824854E0   | case 0x824854E0: goto loc_824854E0;
+   L1408   forward    loc_824854EC   | case 0x824854EC: goto loc_824854EC;
+   L1409   forward    loc_824854F0   | case 0x824854F0: goto loc_824854F0;
+   L1410   forward    loc_82485508   | case 0x82485508: goto loc_82485508;
+   L1411   forward    loc_82485510   | case 0x82485510: goto loc_82485510;
+   L1412   forward    loc_82485520   | case 0x82485520: goto loc_82485520;
+   L1413   forward    loc_82485534   | case 0x82485534: goto loc_82485534;
+   L1414   forward    loc_82485538   | case 0x82485538: goto loc_82485538;
+   L1415   forward    loc_82485550   | case 0x82485550: goto loc_82485550;
+   L1416   forward    loc_82485560   | case 0x82485560: goto loc_82485560;
+   L1417   forward    loc_82485568   | case 0x82485568: goto loc_82485568;
+   L1418   forward    loc_82485578   | case 0x82485578: goto loc_82485578;
+   L1419   forward    loc_8248558C   | case 0x8248558C: goto loc_8248558C;
+   L1420   forward    loc_82485590   | case 0x82485590: goto loc_82485590;
+   L1421   forward    loc_824855A8   | case 0x824855A8: goto loc_824855A8;
+   L1422   forward    loc_824855B0   | case 0x824855B0: goto loc_824855B0;
+   L1423   forward    loc_824855C0   | case 0x824855C0: goto loc_824855C0;
+   L1424   forward    loc_824855D4   | case 0x824855D4: goto loc_824855D4;
+   L1425   forward    loc_824855D8   | case 0x824855D8: goto loc_824855D8;
+   L1426   forward    loc_824855F0   | case 0x824855F0: goto loc_824855F0;
+   L1427   forward    loc_824855F8   | case 0x824855F8: goto loc_824855F8;
+   L1428   forward    loc_82485608   | case 0x82485608: goto loc_82485608;
+   L1429   forward    loc_8248561C   | case 0x8248561C: goto loc_8248561C;
+   L1430   forward    loc_82485620   | case 0x82485620: goto loc_82485620;
+   L1431   forward    loc_82485638   | case 0x82485638: goto loc_82485638;
+   L1432   forward    loc_82485640   | case 0x82485640: goto loc_82485640;
+   L1433   forward    loc_82485650   | case 0x82485650: goto loc_82485650;
+   L1434   forward    loc_82485664   | case 0x82485664: goto loc_82485664;
+   L1435   forward    loc_82485668   | case 0x82485668: goto loc_82485668;
+   L1436   forward    loc_82485680   | case 0x82485680: goto loc_82485680;
+   L1437   forward    loc_82485688   | case 0x82485688: goto loc_82485688;
+   L1438   forward    loc_82485698   | case 0x82485698: goto loc_82485698;
+   L1439   forward    loc_824856AC   | case 0x824856AC: goto loc_824856AC;
+   L1440   forward    loc_824856B0   | case 0x824856B0: goto loc_824856B0;
+   L1441   forward    loc_824856C8   | case 0x824856C8: goto loc_824856C8;
+   L1442   forward    loc_824856D8   | case 0x824856D8: goto loc_824856D8;
+   L1443   forward    loc_824856E0   | case 0x824856E0: goto loc_824856E0;
+   L1444   forward    loc_824856F0   | case 0x824856F0: goto loc_824856F0;
+   L1445   forward    loc_82485704   | case 0x82485704: goto loc_82485704;
+   L1446   forward    loc_82485708   | case 0x82485708: goto loc_82485708;
+   L1447   forward    loc_82485720   | case 0x82485720: goto loc_82485720;
+   L1448   forward    loc_82485728   | case 0x82485728: goto loc_82485728;
+   L1449   forward    loc_8248573C   | case 0x8248573C: goto loc_8248573C;
+   L1450   forward    loc_82485748   | case 0x82485748: goto loc_82485748;
+   L1451   forward    loc_8248575C   | case 0x8248575C: goto loc_8248575C;
+   L1452   forward    loc_82485760   | case 0x82485760: goto loc_82485760;
+   L1453   forward    loc_82485778   | case 0x82485778: goto loc_82485778;
+   L1454   forward    loc_82485780   | case 0x82485780: goto loc_82485780;
+   L1455   forward    loc_82485790   | case 0x82485790: goto loc_82485790;
+   L1456   forward    loc_824857A4   | case 0x824857A4: goto loc_824857A4;
+   L1457   forward    loc_824857A8   | case 0x824857A8: goto loc_824857A8;
+   L1458   forward    loc_824857C0   | case 0x824857C0: goto loc_824857C0;
+   L1459   forward    loc_824857D0   | case 0x824857D0: goto loc_824857D0;
+   L1460   forward    loc_824857D8   | case 0x824857D8: goto loc_824857D8;
+   L1461   forward    loc_824857E4   | case 0x824857E4: goto loc_824857E4;
+   L1462   forward    loc_82485800   | case 0x82485800: goto loc_82485800;
+   L1463   forward    loc_82485810   | case 0x82485810: goto loc_82485810;
+   L1464   forward    loc_82485824   | case 0x82485824: goto loc_82485824;
+   L1465   forward    loc_82485828   | case 0x82485828: goto loc_82485828;
+   L1466   forward    loc_82485840   | case 0x82485840: goto loc_82485840;
+   L1467   forward    loc_82485854   | case 0x82485854: goto loc_82485854;
+   L1468   forward    loc_82485868   | case 0x82485868: goto loc_82485868;
+   L1469   forward    loc_82485890   | case 0x82485890: goto loc_82485890;
+   L1470   forward    loc_82485898   | case 0x82485898: goto loc_82485898;
+   L1471   forward    loc_824858A4   | case 0x824858A4: goto loc_824858A4;
+   L1472   forward    loc_824858C4   | case 0x824858C4: goto loc_824858C4;
+   L1473   forward    loc_824858D4   | case 0x824858D4: goto loc_824858D4;
+   L1474   forward    loc_824858E4   | case 0x824858E4: goto loc_824858E4;
+   L1475   forward    loc_824858E8   | case 0x824858E8: goto loc_824858E8;
+   L1476   forward    loc_82485904   | case 0x82485904: goto loc_82485904;
+   L1477   forward    loc_82485908   | case 0x82485908: goto loc_82485908;
+   L1478   forward    loc_82485928   | case 0x82485928: goto loc_82485928;
+   L1479   forward    loc_8248592C   | case 0x8248592C: goto loc_8248592C;
+   L1480   forward    loc_8248594C   | case 0x8248594C: goto loc_8248594C;
+   L1481   forward    loc_82485950   | case 0x82485950: goto loc_82485950;
+   L1482   forward    loc_8248596C   | case 0x8248596C: goto loc_8248596C;
+   L1483   forward    loc_82485970   | case 0x82485970: goto loc_82485970;
+   L1484   forward    loc_8248598C   | case 0x8248598C: goto loc_8248598C;
+   L1485   forward    loc_8248599C   | case 0x8248599C: goto loc_8248599C;
+   L1486   forward    loc_824859A4   | case 0x824859A4: goto loc_824859A4;
+   L1487   forward    loc_824859B0   | case 0x824859B0: goto loc_824859B0;
+   L1488   forward    loc_824859C0   | case 0x824859C0: goto loc_824859C0;
+   L1489   forward    loc_824859D8   | case 0x824859D8: goto loc_824859D8;
+   L1490   forward    loc_824859E8   | case 0x824859E8: goto loc_824859E8;
+   L1491   forward    loc_824859FC   | case 0x824859FC: goto loc_824859FC;
+   L1492   forward    loc_82485A10   | case 0x82485A10: goto loc_82485A10;
+   L1493   forward    loc_82485A20   | case 0x82485A20: goto loc_82485A20;
+   L1494   forward    loc_82485A2C   | case 0x82485A2C: goto loc_82485A2C;
+   L1495   forward    loc_82485A44   | case 0x82485A44: goto loc_82485A44;
+   L1496   forward    loc_82485A48   | case 0x82485A48: goto loc_82485A48;
+   L1497   forward    loc_82485A5C   | case 0x82485A5C: goto loc_82485A5C;
+   L1498   forward    loc_82485A80   | case 0x82485A80: goto loc_82485A80;
+   L1499   forward    loc_82485A84   | case 0x82485A84: goto loc_82485A84;
+   L1500   forward    loc_82485A88   | case 0x82485A88: goto loc_82485A88;
+   L1501   forward    loc_82485A9C   | case 0x82485A9C: goto loc_82485A9C;
+   L1502   forward    loc_82485AB0   | case 0x82485AB0: goto loc_82485AB0;
+   L1503   forward    loc_82485AC0   | case 0x82485AC0: goto loc_82485AC0;
+   L1504   forward    loc_82485AC8   | case 0x82485AC8: goto loc_82485AC8;
+   L1505   forward    loc_82485AD4   | case 0x82485AD4: goto loc_82485AD4;
+   L1506   forward    loc_82485AF8   | case 0x82485AF8: goto loc_82485AF8;
+   L1507   forward    loc_82485B08   | case 0x82485B08: goto loc_82485B08;
+   L1508   forward    loc_82485B18   | case 0x82485B18: goto loc_82485B18;
+   L1509   forward    loc_82485B20   | case 0x82485B20: goto loc_82485B20;
+   L1510   forward    loc_82485B30   | case 0x82485B30: goto loc_82485B30;
+   L1511   forward    loc_82485B54   | case 0x82485B54: goto loc_82485B54;
+   L1512   forward    loc_82485B5C   | case 0x82485B5C: goto loc_82485B5C;
+   L1513   forward    loc_82485B64   | case 0x82485B64: goto loc_82485B64;
+   L1514   forward    loc_82485B70   | case 0x82485B70: goto loc_82485B70;
+   L1515   forward    loc_82485B80   | case 0x82485B80: goto loc_82485B80;
+   L1516   forward    loc_82485B98   | case 0x82485B98: goto loc_82485B98;
+   L1517   forward    loc_82485BAC   | case 0x82485BAC: goto loc_82485BAC;
+   L1518   forward    loc_82485BD8   | case 0x82485BD8: goto loc_82485BD8;
+   L1519   forward    loc_82485BE0   | case 0x82485BE0: goto loc_82485BE0;
+   L1520   forward    loc_82485BEC   | case 0x82485BEC: goto loc_82485BEC;
+   L1521   forward    loc_82485BF0   | case 0x82485BF0: goto loc_82485BF0;
+   L1522   forward    loc_82485BF8   | case 0x82485BF8: goto loc_82485BF8;
+   L1523   forward    loc_82485BFC   | case 0x82485BFC: goto loc_82485BFC;
+   L1524   forward    loc_82485C0C   | case 0x82485C0C: goto loc_82485C0C;
+   L1525   forward    loc_82485C14   | case 0x82485C14: goto loc_82485C14;
+   L1526   forward    loc_82485C20   | case 0x82485C20: goto loc_82485C20;
+   L1527   forward    loc_82485C34   | case 0x82485C34: goto loc_82485C34;
+   L1528   forward    loc_82485C38   | case 0x82485C38: goto loc_82485C38;
+   L1529   forward    loc_82485C48   | case 0x82485C48: goto loc_82485C48;
+   L1530   forward    loc_82485C4C   | case 0x82485C4C: goto loc_82485C4C;
+   L1531   forward    loc_82485C50   | case 0x82485C50: goto loc_82485C50;
+   L1532   forward    loc_82485C58   | case 0x82485C58: goto loc_82485C58;
+   L1533   forward    loc_82485C68   | case 0x82485C68: goto loc_82485C68;
+   L1534   forward    loc_82485C78   | case 0x82485C78: goto loc_82485C78;
+   L1535   forward    loc_82485C7C   | case 0x82485C7C: goto loc_82485C7C;
+   L1536   forward    loc_82485C9C   | case 0x82485C9C: goto loc_82485C9C;
+   L1537   forward    loc_82485CAC   | case 0x82485CAC: goto loc_82485CAC;
+   L1538   forward    loc_82485CB4   | case 0x82485CB4: goto loc_82485CB4;
+   L1539   forward    loc_82485CB8   | case 0x82485CB8: goto loc_82485CB8;
+   L1540   forward    loc_82485CBC   | case 0x82485CBC: goto loc_82485CBC;
+   L1541   forward    loc_82485CD0   | case 0x82485CD0: goto loc_82485CD0;
+   L1542   forward    loc_82485CD8   | case 0x82485CD8: goto loc_82485CD8;
+   L1543   forward    loc_82485CE0   | case 0x82485CE0: goto loc_82485CE0;
+   L1544   forward    loc_82485CE8   | case 0x82485CE8: goto loc_82485CE8;
+   L1545   forward    loc_82485CF8   | case 0x82485CF8: goto loc_82485CF8;
+   L1546   forward    loc_82485D00   | case 0x82485D00: goto loc_82485D00;
+   L1547   forward    loc_82485D0C   | case 0x82485D0C: goto loc_82485D0C;
+   L1548   forward    loc_82485D30   | case 0x82485D30: goto loc_82485D30;
+   L1549   forward    loc_82485D38   | case 0x82485D38: goto loc_82485D38;
+   L1550   forward    loc_82485D44   | case 0x82485D44: goto loc_82485D44;
+   L1551   forward    loc_82485D68   | case 0x82485D68: goto loc_82485D68;
+   L1552   forward    loc_82485D70   | case 0x82485D70: goto loc_82485D70;
+   L1553   forward    loc_82485D7C   | case 0x82485D7C: goto loc_82485D7C;
+   L1554   forward    loc_82485D98   | case 0x82485D98: goto loc_82485D98;
+   L1555   forward    loc_82485DA4   | case 0x82485DA4: goto loc_82485DA4;
+   L1556   forward    loc_82485DB8   | case 0x82485DB8: goto loc_82485DB8;
+   L1557   forward    loc_82485DC0   | case 0x82485DC0: goto loc_82485DC0;
+   L1558   forward    loc_82485DCC   | case 0x82485DCC: goto loc_82485DCC;
+   L1559   forward    loc_82485DE8   | case 0x82485DE8: goto loc_82485DE8;
+   L1560   forward    loc_82485DF4   | case 0x82485DF4: goto loc_82485DF4;
+   L1561   forward    loc_82485E10   | case 0x82485E10: goto loc_82485E10;
+   L1562   forward    loc_82485E24   | case 0x82485E24: goto loc_82485E24;
+   L1563   forward    loc_82485E38   | case 0x82485E38: goto loc_82485E38;
+   L1564   forward    loc_82485E44   | case 0x82485E44: goto loc_82485E44;
+   L1565   forward    loc_82485E58   | case 0x82485E58: goto loc_82485E58;
+   L1566   forward    loc_82485E5C   | case 0x82485E5C: goto loc_82485E5C;
+   L1567   forward    loc_82485E64   | case 0x82485E64: goto loc_82485E64;
+   L1568   forward    loc_82485E70   | case 0x82485E70: goto loc_82485E70;
+   L1569   forward    loc_82485E84   | case 0x82485E84: goto loc_82485E84;
+   L1570   forward    loc_82485E8C   | case 0x82485E8C: goto loc_82485E8C;
+   L1571   forward    loc_82485E98   | case 0x82485E98: goto loc_82485E98;
+   L1572   forward    loc_82485EAC   | case 0x82485EAC: goto loc_82485EAC;
+   L1573   forward    loc_82485EC0   | case 0x82485EC0: goto loc_82485EC0;
+   L1574   forward    loc_82485ECC   | case 0x82485ECC: goto loc_82485ECC;
+   L1575   forward    loc_82485ED8   | case 0x82485ED8: goto loc_82485ED8;
+   L1576   forward    loc_82485EEC   | case 0x82485EEC: goto loc_82485EEC;
+   L1577   forward    loc_82485EF4   | case 0x82485EF4: goto loc_82485EF4;
+   L1578   forward    loc_82485F00   | case 0x82485F00: goto loc_82485F00;
+   L1579   forward    loc_82485F14   | case 0x82485F14: goto loc_82485F14;
+   L1580   forward    loc_82485F1C   | case 0x82485F1C: goto loc_82485F1C;
+   L1581   forward    loc_82485F28   | case 0x82485F28: goto loc_82485F28;
+   L1582   forward    loc_82485F44   | case 0x82485F44: goto loc_82485F44;
+   L1583   forward    loc_82485F50   | case 0x82485F50: goto loc_82485F50;
+   L1584   forward    loc_82485F6C   | case 0x82485F6C: goto loc_82485F6C;
+   L1585   forward    loc_82485F78   | case 0x82485F78: goto loc_82485F78;
+   L1586   forward    loc_82485F94   | case 0x82485F94: goto loc_82485F94;
+   L1587   forward    loc_82485FA0   | case 0x82485FA0: goto loc_82485FA0;
+   L1588   forward    loc_82485FB4   | case 0x82485FB4: goto loc_82485FB4;
+   L1589   forward    loc_82485FBC   | case 0x82485FBC: goto loc_82485FBC;
+   L1590   forward    loc_82485FC8   | case 0x82485FC8: goto loc_82485FC8;
+   L1591   forward    loc_82485FEC   | case 0x82485FEC: goto loc_82485FEC;
+   L1592   forward    loc_82485FFC   | case 0x82485FFC: goto loc_82485FFC;
+   L1593   forward    loc_8248600C   | case 0x8248600C: goto loc_8248600C;
+   L1594   forward    loc_8248602C   | case 0x8248602C: goto loc_8248602C;
+   L1595   forward    loc_8248603C   | case 0x8248603C: goto loc_8248603C;
+   L1596   forward    loc_8248604C   | case 0x8248604C: goto loc_8248604C;
+   L1597   forward    loc_8248605C   | case 0x8248605C: goto loc_8248605C;
+   L1598   forward    loc_82486064   | case 0x82486064: goto loc_82486064;
+   L1599   forward    loc_82486070   | case 0x82486070: goto loc_82486070;
+   L1600   forward    loc_82486084   | case 0x82486084: goto loc_82486084;
+   L1601   forward    loc_8248608C   | case 0x8248608C: goto loc_8248608C;
+   L1602   forward    loc_82486098   | case 0x82486098: goto loc_82486098;
+   L1603   forward    loc_824860AC   | case 0x824860AC: goto loc_824860AC;
+   L1604   forward    loc_824860B0   | case 0x824860B0: goto loc_824860B0;
+   L1605   forward    loc_824860B8   | case 0x824860B8: goto loc_824860B8;
+   L1606   forward    loc_824860C4   | case 0x824860C4: goto loc_824860C4;
+   L1607   forward    loc_824860E0   | case 0x824860E0: goto loc_824860E0;
+   L1608   forward    loc_824860EC   | case 0x824860EC: goto loc_824860EC;
+   L1609   forward    loc_8248610C   | case 0x8248610C: goto loc_8248610C;
+   L1610   forward    loc_82486118   | case 0x82486118: goto loc_82486118;
+   L1611   forward    loc_82486120   | case 0x82486120: goto loc_82486120;
+   L1612   forward    loc_82486124   | case 0x82486124: goto loc_82486124;
+   L1613   forward    loc_8248612C   | case 0x8248612C: goto loc_8248612C;
+   L1614   forward    loc_82486138   | case 0x82486138: goto loc_82486138;
+   L1615   forward    loc_82486140   | case 0x82486140: goto loc_82486140;
+   L1616   forward    loc_8248614C   | case 0x8248614C: goto loc_8248614C;
+   L1617   forward    loc_82486178   | case 0x82486178: goto loc_82486178;
+   L1618   forward    loc_82486188   | case 0x82486188: goto loc_82486188;
+   L1619   forward    loc_82486198   | case 0x82486198: goto loc_82486198;
+   L1620   forward    loc_824861A0   | case 0x824861A0: goto loc_824861A0;
+   L1621   forward    loc_824861AC   | case 0x824861AC: goto loc_824861AC;
+   L1622   forward    loc_824861E4   | case 0x824861E4: goto loc_824861E4;
+   L1623   forward    loc_824861EC   | case 0x824861EC: goto loc_824861EC;
+   L1624   forward    loc_824861F8   | case 0x824861F8: goto loc_824861F8;
+   L1625   forward    loc_82486204   | case 0x82486204: goto loc_82486204;
+   L1626   forward    loc_82486218   | case 0x82486218: goto loc_82486218;
+   L1627   forward    loc_82486220   | case 0x82486220: goto loc_82486220;
+   L1628   forward    loc_82486228   | case 0x82486228: goto loc_82486228;
+   L1629   forward    loc_82486234   | case 0x82486234: goto loc_82486234;
+   L1630   forward    loc_82486250   | case 0x82486250: goto loc_82486250;
+   L1631   forward    loc_8248625C   | case 0x8248625C: goto loc_8248625C;
+   L1632   forward    loc_82486270   | case 0x82486270: goto loc_82486270;
+   L1633   forward    loc_82486274   | case 0x82486274: goto loc_82486274;
+   L1634   forward    loc_82486294   | case 0x82486294: goto loc_82486294;
+   L1635   forward    loc_82486298   | case 0x82486298: goto loc_82486298;
+   L1636   forward    loc_824862B8   | case 0x824862B8: goto loc_824862B8;
+   L1637   forward    loc_824862CC   | case 0x824862CC: goto loc_824862CC;
+   L1638   forward    loc_824862D4   | case 0x824862D4: goto loc_824862D4;
+   L1639   forward    loc_824862E0   | case 0x824862E0: goto loc_824862E0;
+   L1640   forward    loc_824862F8   | case 0x824862F8: goto loc_824862F8;
+   L1641   forward    loc_82486300   | case 0x82486300: goto loc_82486300;
+   L1642   forward    loc_8248630C   | case 0x8248630C: goto loc_8248630C;
+   L1643   forward    loc_82486328   | case 0x82486328: goto loc_82486328;
+   L1644   forward    loc_82486330   | case 0x82486330: goto loc_82486330;
+   L1645   forward    loc_8248633C   | case 0x8248633C: goto loc_8248633C;
+   L1646   forward    loc_82486350   | case 0x82486350: goto loc_82486350;
+   L1647   forward    loc_82486358   | case 0x82486358: goto loc_82486358;
+   L1648   forward    loc_82486364   | case 0x82486364: goto loc_82486364;
+   L1649   forward    loc_82486390   | case 0x82486390: goto loc_82486390;
+   L1650   forward    loc_824863A0   | case 0x824863A0: goto loc_824863A0;
+   L1651   forward    loc_824863B0   | case 0x824863B0: goto loc_824863B0;
+   L1652   forward    loc_824863BC   | case 0x824863BC: goto loc_824863BC;
+   L1653   forward    loc_824863C8   | case 0x824863C8: goto loc_824863C8;
+   L1654   forward    loc_824863E4   | case 0x824863E4: goto loc_824863E4;
+   L1655   forward    loc_824863E8   | case 0x824863E8: goto loc_824863E8;
+   L1656   forward    loc_82486424   | case 0x82486424: goto loc_82486424;
+   L1657   forward    loc_8248644C   | case 0x8248644C: goto loc_8248644C;
+   L1658   forward    loc_82486454   | case 0x82486454: goto loc_82486454;
+   L1659   forward    loc_8248646C   | case 0x8248646C: goto loc_8248646C;
+   L1660   forward    loc_82486474   | case 0x82486474: goto loc_82486474;
+   L1661   forward    loc_824864A8   | case 0x824864A8: goto loc_824864A8;
+   L1662   forward    loc_824864B4   | case 0x824864B4: goto loc_824864B4;
+   L1663   forward    loc_824864BC   | case 0x824864BC: goto loc_824864BC;
+   L1664   forward    loc_824864D0   | case 0x824864D0: goto loc_824864D0;
+   L1665   forward    loc_824864DC   | case 0x824864DC: goto loc_824864DC;
+   L1666   forward    loc_824864E4   | case 0x824864E4: goto loc_824864E4;
+   L1667   forward    loc_824864F4   | case 0x824864F4: goto loc_824864F4;
+   L1668   forward    loc_82486500   | case 0x82486500: goto loc_82486500;
+   L1669   forward    loc_82486514   | case 0x82486514: goto loc_82486514;
+   L1670   forward    loc_82486520   | case 0x82486520: goto loc_82486520;
+   L1671   forward    loc_82486528   | case 0x82486528: goto loc_82486528;
+   L1672   forward    loc_82486540   | case 0x82486540: goto loc_82486540;
+   L1673   forward    loc_8248654C   | case 0x8248654C: goto loc_8248654C;
+   L1674   forward    loc_82486554   | case 0x82486554: goto loc_82486554;
+   L1675   forward    loc_82486584   | case 0x82486584: goto loc_82486584;
+   L1676   forward    loc_8248659C   | case 0x8248659C: goto loc_8248659C;
+   L1677   forward    loc_824865A0   | case 0x824865A0: goto loc_824865A0;
+   L1678   forward    loc_824865AC   | case 0x824865AC: goto loc_824865AC;
+   L1679   forward    loc_824865D4   | case 0x824865D4: goto loc_824865D4;
+   L1680   forward    loc_824865DC   | case 0x824865DC: goto loc_824865DC;
+   L1681   forward    loc_824865F4   | case 0x824865F4: goto loc_824865F4;
+   L1682   forward    loc_82486638   | case 0x82486638: goto loc_82486638;
+   L1683   forward    loc_8248663C   | case 0x8248663C: goto loc_8248663C;
+   L1684   forward    loc_82486644   | case 0x82486644: goto loc_82486644;
+   L1685   forward    loc_8248664C   | case 0x8248664C: goto loc_8248664C;
+   L1686   forward    loc_82486654   | case 0x82486654: goto loc_82486654;
+   L1687   forward    loc_8248665C   | case 0x8248665C: goto loc_8248665C;
+   L1688   forward    loc_82486664   | case 0x82486664: goto loc_82486664;
+   L1689   forward    loc_8248666C   | case 0x8248666C: goto loc_8248666C;
+   L1690   forward    loc_82486674   | case 0x82486674: goto loc_82486674;
+   L1691   forward    loc_8248667C   | case 0x8248667C: goto loc_8248667C;
+   L1692   forward    loc_82486690   | case 0x82486690: goto loc_82486690;
+   L1693   forward    loc_82486698   | case 0x82486698: goto loc_82486698;
+   L1694   forward    loc_824866A0   | case 0x824866A0: goto loc_824866A0;
+   L1695   forward    loc_824866B0   | case 0x824866B0: goto loc_824866B0;
+   L1696   forward    loc_824866C0   | case 0x824866C0: goto loc_824866C0;
+   L1697   forward    loc_824866C8   | case 0x824866C8: goto loc_824866C8;
+   L1698   forward    loc_824866D0   | case 0x824866D0: goto loc_824866D0;
+   L1699   forward    loc_824866D8   | case 0x824866D8: goto loc_824866D8;
+   L1700   forward    loc_824866E0   | case 0x824866E0: goto loc_824866E0;
+   L1870   forward    loc_824844F4   | if (ctx.cr0.eq) goto loc_824844F4;
+   L1878   forward    loc_824844F8   | goto loc_824844F8;
+   L1896   forward    loc_82484518   | if (ctx.cr0.eq) goto loc_82484518;
+   L1902   forward    loc_8248451C   | goto loc_8248451C;
+   L1924   forward    loc_82484544   | if (ctx.cr0.eq) goto loc_82484544;
+   L1932   forward    loc_82484548   | goto loc_82484548;
+   L1954   forward    loc_82484570   | if (ctx.cr0.eq) goto loc_82484570;
+   L1960   forward    loc_82484574   | goto loc_82484574;
+   L2000   forward    loc_824845B8   | if (ctx.cr0.eq) goto loc_824845B8;
+   L2008   forward    loc_824845BC   | goto loc_824845BC;
+   L2036   forward    loc_824845EC   | if (ctx.cr0.eq) goto loc_824845EC;
+   L2042   forward    loc_824845F0   | goto loc_824845F0;
+   L2064   forward    loc_8248462C   | if (!ctx.cr0.eq) goto loc_8248462C;
+   L2070   forward    loc_8248462C   | if (!ctx.cr0.eq) goto loc_8248462C;
+   L2076   forward    loc_82484634   | if (ctx.cr0.eq) goto loc_82484634;
+   L2082   forward    loc_82484680   | if (ctx.cr0.eq) goto loc_82484680;
+   L2088   forward    loc_82484660   | if (!ctx.cr0.eq) goto loc_82484660;
+   L2094   forward    loc_82484654   | if (!ctx.cr0.eq) goto loc_82484654;
+   L2100   forward    loc_82484660   | if (ctx.cr0.eq) goto loc_82484660;
+   L2107   forward    loc_82484674   | goto loc_82484674;
+   L2178   forward    loc_824846D8   | if (ctx.cr0.eq) goto loc_824846D8;
+   L2186   forward    loc_824846DC   | goto loc_824846DC;
+   L2294   forward    loc_824847A4   | if (ctx.cr6.eq) goto loc_824847A4;
+   L2472   forward    loc_824848B4   | if (ctx.cr0.eq) goto loc_824848B4;
+   L2480   forward    loc_824848CC   | goto loc_824848CC;
+   L2489   forward    loc_824848C8   | if (!ctx.cr0.eq) goto loc_824848C8;
+   L2615   forward    loc_824849A4   | if (ctx.cr0.eq) goto loc_824849A4;
+   L2621   forward    loc_824849A8   | goto loc_824849A8;
+   L2653   forward    loc_82484A20   | if (ctx.cr0.eq) goto loc_82484A20;
+   L2664   back-edge  loc_824849DC   | if (!ctx.cr6.eq) goto loc_824849DC;
+   L2673   forward    loc_82484A20   | if (ctx.cr0.eq) goto loc_82484A20;
+   L2689   forward    loc_82484A20   | if (ctx.cr0.eq) goto loc_82484A20;
+   L2805   forward    loc_82484AD0   | if (ctx.cr0.eq) goto loc_82484AD0;
+   L2815   forward    loc_82484AE4   | if (ctx.cr6.gt) goto loc_82484AE4;
+   L2828   forward    loc_82484AE8   | if (ctx.cr0.eq) goto loc_82484AE8;
+   L2858   forward    loc_82484B48   | if (!ctx.cr0.eq) goto loc_82484B48;
+   L2864   forward    loc_82484B48   | if (!ctx.cr0.eq) goto loc_82484B48;
+   L2870   forward    loc_82484B48   | if (!ctx.cr0.eq) goto loc_82484B48;
+   L2876   forward    loc_82484B44   | if (!ctx.cr0.eq) goto loc_82484B44;
+   L2882   forward    loc_82484B48   | if (ctx.cr0.eq) goto loc_82484B48;
+   L2913   forward    loc_82484B80   | if (ctx.cr6.eq) goto loc_82484B80;
+   L2921   forward    loc_82484B84   | goto loc_82484B84;
+   L2981   forward    loc_82484BE8   | if (ctx.cr0.eq) goto loc_82484BE8;
+   L2987   forward    loc_82484BEC   | goto loc_82484BEC;
+   L3009   forward    loc_82484C10   | if (ctx.cr0.eq) goto loc_82484C10;
+   L3015   forward    loc_82484C14   | goto loc_82484C14;
+   L3037   forward    loc_82484C84   | if (!ctx.cr0.eq) goto loc_82484C84;
+   L3043   forward    loc_82484C84   | if (!ctx.cr0.eq) goto loc_82484C84;
+   L3049   forward    loc_82484C84   | if (!ctx.cr0.eq) goto loc_82484C84;
+   L3085   forward    loc_82484C9C   | goto loc_82484C9C;
+   L3110   forward    loc_82484CB4   | if (ctx.cr0.eq) goto loc_82484CB4;
+   L3116   forward    loc_82484CB8   | goto loc_82484CB8;
+   L3156   forward    loc_82484CF4   | if (ctx.cr0.eq) goto loc_82484CF4;
+   L3162   forward    loc_82484CF8   | goto loc_82484CF8;
+   L3186   forward    loc_82484D24   | if (ctx.cr0.eq) goto loc_82484D24;
+   L3194   forward    loc_82484D28   | goto loc_82484D28;
+   L3212   forward    loc_82484D44   | if (!ctx.cr6.eq) goto loc_82484D44;
+   L3259   forward    loc_82484D8C   | if (ctx.cr0.eq) goto loc_82484D8C;
+   L3265   forward    loc_82484D90   | goto loc_82484D90;
+   L3305   forward    loc_82484DD0   | if (ctx.cr0.eq) goto loc_82484DD0;
+   L3311   forward    loc_82484DD4   | goto loc_82484DD4;
+   L3365   forward    loc_82484E2C   | if (ctx.cr0.eq) goto loc_82484E2C;
+   L3373   forward    loc_82484E30   | goto loc_82484E30;
+   L3391   forward    loc_82484E54   | if (ctx.cr0.eq) goto loc_82484E54;
+   L3399   forward    loc_82484E58   | goto loc_82484E58;
+   L3417   forward    loc_82484E78   | if (ctx.cr0.eq) goto loc_82484E78;
+   L3423   forward    loc_82484E7C   | goto loc_82484E7C;
+   L3679   forward    loc_82485010   | if (ctx.cr0.eq) goto loc_82485010;
+   L3685   forward    loc_82485014   | goto loc_82485014;
+   L3717   forward    loc_82485044   | if (ctx.cr0.eq) goto loc_82485044;
+   L3723   forward    loc_82485048   | goto loc_82485048;
+   L3749   forward    loc_82485080   | if (ctx.cr0.eq) goto loc_82485080;
+   L3761   forward    loc_82485084   | goto loc_82485084;
+   L3787   forward    loc_824850AC   | if (ctx.cr0.eq) goto loc_824850AC;
+   L3793   forward    loc_824850B0   | goto loc_824850B0;
+   L3905   forward    loc_8248515C   | if (ctx.cr0.eq) goto loc_8248515C;
+   L3934   forward    loc_82485188   | if (ctx.cr0.eq) goto loc_82485188;
+   L3955   forward    loc_824851FC   | if (ctx.cr0.eq) goto loc_824851FC;
+   L3969   forward    loc_824851C0   | if (ctx.cr0.eq) goto loc_824851C0;
+   L3998   forward    loc_824851EC   | if (ctx.cr0.eq) goto loc_824851EC;
+   L4095   forward    loc_82485284   | if (ctx.cr0.eq) goto loc_82485284;
+   L4101   forward    loc_82485288   | goto loc_82485288;
+   L4263   forward    loc_82485394   | if (ctx.cr0.eq) goto loc_82485394;
+   L4269   forward    loc_8248539C   | goto loc_8248539C;
+   L4323   forward    loc_82485404   | if (ctx.cr0.eq) goto loc_82485404;
+   L4334   forward    loc_82485404   | if (ctx.cr0.eq) goto loc_82485404;
+   L4350   back-edge  loc_824853D4   | if (!ctx.cr0.eq) goto loc_824853D4;
+   L4360   forward    loc_82485428   | if (ctx.cr0.eq) goto loc_82485428;
+   L4368   forward    loc_8248542C   | goto loc_8248542C;
+   L4386   forward    loc_8248544C   | if (ctx.cr0.eq) goto loc_8248544C;
+   L4392   forward    loc_82485450   | goto loc_82485450;
+   L4408   forward    loc_8248546C   | if (!ctx.cr6.eq) goto loc_8248546C;
+   L4425   forward    loc_82485488   | if (!ctx.cr6.eq) goto loc_82485488;
+   L4458   forward    loc_824854C4   | if (ctx.cr0.eq) goto loc_824854C4;
+   L4466   forward    loc_824854C8   | goto loc_824854C8;
+   L4522   forward    loc_82485528   | if (ctx.cr0.eq) goto loc_82485528;
+   L4532   forward    loc_8248552C   | goto loc_8248552C;
+   L4580   forward    loc_82485580   | if (ctx.cr0.eq) goto loc_82485580;
+   L4590   forward    loc_82485584   | goto loc_82485584;
+   L4628   forward    loc_824855C8   | if (ctx.cr0.eq) goto loc_824855C8;
+   L4638   forward    loc_824855CC   | goto loc_824855CC;
+   L4676   forward    loc_82485610   | if (ctx.cr0.eq) goto loc_82485610;
+   L4686   forward    loc_82485614   | goto loc_82485614;
+   L4724   forward    loc_82485658   | if (ctx.cr0.eq) goto loc_82485658;
+   L4734   forward    loc_8248565C   | goto loc_8248565C;
+   L4772   forward    loc_824856A0   | if (ctx.cr0.eq) goto loc_824856A0;
+   L4782   forward    loc_824856A4   | goto loc_824856A4;
+   L4830   forward    loc_824856F8   | if (ctx.cr0.eq) goto loc_824856F8;
+   L4840   forward    loc_824856FC   | goto loc_824856FC;
+   L4879   forward    loc_82485750   | if (ctx.cr0.eq) goto loc_82485750;
+   L4899   forward    loc_82485754   | goto loc_82485754;
+   L4937   forward    loc_82485798   | if (ctx.cr0.eq) goto loc_82485798;
+   L4947   forward    loc_8248579C   | goto loc_8248579C;
+   L4995   forward    loc_824857EC   | if (ctx.cr0.eq) goto loc_824857EC;
+   L5003   forward    loc_824857F0   | goto loc_824857F0;
+   L5021   forward    loc_82485818   | if (ctx.cr0.eq) goto loc_82485818;
+   L5031   forward    loc_8248581C   | goto loc_8248581C;
+   L5115   forward    loc_824858AC   | if (ctx.cr0.eq) goto loc_824858AC;
+   L5123   forward    loc_824858B0   | goto loc_824858B0;
+   L5293   forward    loc_82485A0C   | if (ctx.cr0.eq) goto loc_82485A0C;
+   L5317   forward    loc_824859F8   | if (!ctx.cr6.eq) goto loc_824859F8;
+   L5329   forward    loc_82485A64   | goto loc_82485A64;
+   L5342   forward    loc_82485A64   | goto loc_82485A64;
+   L5362   forward    loc_82485A58   | if (ctx.cr0.eq) goto loc_82485A58;
+   L5392   forward    loc_82485A64   | goto loc_82485A64;
+   L5472   forward    loc_82485ADC   | if (ctx.cr0.eq) goto loc_82485ADC;
+   L5480   forward    loc_82485AE0   | goto loc_82485AE0;
+   L5529   forward    loc_82485B48   | if (ctx.cr0.eq) goto loc_82485B48;
+   L5547   forward    loc_82485B4C   | goto loc_82485B4C;
+   L5573   forward    loc_82485B74   | if (ctx.cr0.eq) goto loc_82485B74;
+   L5579   forward    loc_82485B78   | goto loc_82485B78;
+   L5595   forward    loc_82485B90   | if (!ctx.cr6.eq) goto loc_82485B90;
+   L5688   forward    loc_82485C24   | if (ctx.cr0.eq) goto loc_82485C24;
+   L5694   forward    loc_82485C28   | goto loc_82485C28;
+   L5806   forward    loc_82485CCC   | if (!ctx.cr6.eq) goto loc_82485CCC;
+   L5851   forward    loc_82485D10   | if (ctx.cr0.eq) goto loc_82485D10;
+   L5857   forward    loc_82485D14   | goto loc_82485D14;
+   L5871   forward    loc_82485D2C   | if (!ctx.cr6.eq) goto loc_82485D2C;
+   L5888   forward    loc_82485D48   | if (ctx.cr0.eq) goto loc_82485D48;
+   L5894   forward    loc_82485D4C   | goto loc_82485D4C;
+   L5908   forward    loc_82485D64   | if (!ctx.cr6.eq) goto loc_82485D64;
+   L5925   forward    loc_82485D84   | if (ctx.cr0.eq) goto loc_82485D84;
+   L5933   forward    loc_82485D88   | goto loc_82485D88;
+   L5951   forward    loc_82485DA8   | if (ctx.cr0.eq) goto loc_82485DA8;
+   L5957   forward    loc_82485DAC   | goto loc_82485DAC;
+   L5979   forward    loc_82485DD4   | if (ctx.cr0.eq) goto loc_82485DD4;
+   L5987   forward    loc_82485DD8   | goto loc_82485DD8;
+   L6005   forward    loc_82485DFC   | if (ctx.cr0.eq) goto loc_82485DFC;
+   L6013   forward    loc_82485E00   | goto loc_82485E00;
+   L6055   forward    loc_82485E48   | if (ctx.cr0.eq) goto loc_82485E48;
+   L6061   forward    loc_82485E4C   | goto loc_82485E4C;
+   L6087   forward    loc_82485E74   | if (ctx.cr0.eq) goto loc_82485E74;
+   L6093   forward    loc_82485E78   | goto loc_82485E78;
+   L6115   forward    loc_82485E9C   | if (ctx.cr0.eq) goto loc_82485E9C;
+   L6121   forward    loc_82485EA0   | goto loc_82485EA0;
+   L6139   forward    loc_82485EC4   | if (ctx.cr6.eq) goto loc_82485EC4;
+   L6158   forward    loc_82485EDC   | if (ctx.cr0.eq) goto loc_82485EDC;
+   L6164   forward    loc_82485EE0   | goto loc_82485EE0;
+   L6186   forward    loc_82485F04   | if (ctx.cr0.eq) goto loc_82485F04;
+   L6192   forward    loc_82485F08   | goto loc_82485F08;
+   L6214   forward    loc_82485F30   | if (ctx.cr0.eq) goto loc_82485F30;
+   L6222   forward    loc_82485F34   | goto loc_82485F34;
+   L6240   forward    loc_82485F58   | if (ctx.cr0.eq) goto loc_82485F58;
+   L6248   forward    loc_82485F5C   | goto loc_82485F5C;
+   L6266   forward    loc_82485F80   | if (ctx.cr0.eq) goto loc_82485F80;
+   L6274   forward    loc_82485F84   | goto loc_82485F84;
+   L6292   forward    loc_82485FA4   | if (ctx.cr0.eq) goto loc_82485FA4;
+   L6298   forward    loc_82485FA8   | goto loc_82485FA8;
+   L6320   forward    loc_82485FD0   | if (ctx.cr0.eq) goto loc_82485FD0;
+   L6328   forward    loc_82485FD4   | goto loc_82485FD4;
+   L6424   forward    loc_82486078   | if (ctx.cr0.eq) goto loc_82486078;
+   L6432   forward    loc_8248607C   | goto loc_8248607C;
+   L6452   forward    loc_8248609C   | if (ctx.cr0.eq) goto loc_8248609C;
+   L6458   forward    loc_824860A0   | goto loc_824860A0;
+   L6484   forward    loc_824860CC   | if (ctx.cr0.eq) goto loc_824860CC;
+   L6492   forward    loc_824860D0   | goto loc_824860D0;
+   L6510   forward    loc_824860F4   | if (ctx.cr0.eq) goto loc_824860F4;
+   L6518   forward    loc_824860F8   | goto loc_824860F8;
+   L6577   forward    loc_82486150   | if (ctx.cr0.eq) goto loc_82486150;
+   L6583   forward    loc_82486154   | goto loc_82486154;
+   L6597   forward    loc_82486198   | if (ctx.cr0.eq) goto loc_82486198;
+   L6603   forward    loc_82486198   | if (ctx.cr0.eq) goto loc_82486198;
+   L6621   forward    loc_82486198   | if (ctx.cr0.eq) goto loc_82486198;
+   L6647   forward    loc_824861F0   | if (!ctx.cr0.eq) goto loc_824861F0;
+   L6653   forward    loc_824861D0   | if (!ctx.cr0.eq) goto loc_824861D0;
+   L6659   forward    loc_824861F0   | if (ctx.cr0.eq) goto loc_824861F0;
+   L6691   forward    loc_82486208   | if (ctx.cr0.eq) goto loc_82486208;
+   L6697   forward    loc_8248620C   | goto loc_8248620C;
+   L6725   forward    loc_8248623C   | if (ctx.cr0.eq) goto loc_8248623C;
+   L6733   forward    loc_82486240   | goto loc_82486240;
+   L6751   forward    loc_82486260   | if (ctx.cr0.eq) goto loc_82486260;
+   L6757   forward    loc_82486264   | goto loc_82486264;
+   L6779   forward    loc_82486294   | if (!ctx.cr0.eq) goto loc_82486294;
+   L6801   forward    loc_824862B8   | if (!ctx.cr0.eq) goto loc_824862B8;
+   L6835   forward    loc_824862E4   | if (ctx.cr0.eq) goto loc_824862E4;
+   L6841   forward    loc_824862E8   | goto loc_824862E8;
+   L6865   forward    loc_82486310   | if (ctx.cr0.eq) goto loc_82486310;
+   L6871   forward    loc_82486314   | goto loc_82486314;
+   L6897   forward    loc_82486340   | if (ctx.cr0.eq) goto loc_82486340;
+   L6903   forward    loc_82486344   | goto loc_82486344;
+   L6925   forward    loc_82486368   | if (ctx.cr0.eq) goto loc_82486368;
+   L6931   forward    loc_8248636C   | goto loc_8248636C;
+   L6945   forward    loc_82486554   | if (ctx.cr0.eq) goto loc_82486554;
+   L6951   forward    loc_82486474   | if (ctx.cr6.eq) goto loc_82486474;
+   L6960   forward    loc_82486474   | if (ctx.cr0.eq) goto loc_82486474;
+   L6996   forward    loc_82486474   | if (ctx.cr6.eq) goto loc_82486474;
+   L7016   forward    loc_82486474   | if (!ctx.cr6.lt) goto loc_82486474;
+   L7026   forward    loc_82486408   | if (!ctx.cr6.gt) goto loc_82486408;
+   L7101   forward    loc_8248652C   | if (ctx.cr6.eq) goto loc_8248652C;
+   L7105   forward    loc_82486508   | if (ctx.cr6.eq) goto loc_82486508;
+   L7109   forward    loc_824864E8   | if (ctx.cr6.eq) goto loc_824864E8;
+   L7113   forward    loc_824864C0   | if (ctx.cr6.eq) goto loc_824864C0;
+   L7138   forward    loc_82486554   | goto loc_82486554;
+   L7165   forward    loc_82486554   | goto loc_82486554;
+   L7186   back-edge  loc_824864B8   | goto loc_824864B8;
+   L7211   forward    loc_82486554   | goto loc_82486554;
+   L7244   forward    loc_8248657C   | if (ctx.cr0.eq) goto loc_8248657C;
+   L7250   forward    loc_8248657C   | if (ctx.cr6.eq) goto loc_8248657C;
+   L7256   forward    loc_8248657C   | if (!ctx.cr6.gt) goto loc_8248657C;
+   L7298   forward    loc_824865DC   | goto loc_824865DC;
+   L7330   back-edge  loc_824865B8   | if (ctx.cr0.eq) goto loc_824865B8;
+   L7342   forward    loc_82486638   | if (!ctx.cr0.eq) goto loc_82486638;
+   L7348   forward    loc_82486638   | if (!ctx.cr0.eq) goto loc_82486638;
+   L7354   forward    loc_82486638   | if (!ctx.cr0.eq) goto loc_82486638;
+   L7360   forward    loc_82486638   | if (!ctx.cr0.eq) goto loc_82486638;
+   L7366   forward    loc_82486638   | if (!ctx.cr0.eq) goto loc_82486638;
+
