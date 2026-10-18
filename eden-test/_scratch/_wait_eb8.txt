@@ -1,0 +1,403 @@
+﻿=== direct branches to 0x82465EB8 ===
+  default  pinyon_shift_recomp.10.cpp:27842   inside sub_82E37EF8    // bl 0x82465eb8
+  default  pinyon_shift_recomp.100.cpp:23416   inside sub_82C6E040    // bl 0x82465eb8
+  default  pinyon_shift_recomp.103.cpp:27323   inside sub_82C73310    // bl 0x82465eb8
+  default  pinyon_shift_recomp.104.cpp:39544   inside sub_8311B7E0    // bl 0x82465eb8
+  default  pinyon_shift_recomp.112.cpp:17274   inside sub_829FEC48    // bl 0x82465eb8
+  default  pinyon_shift_recomp.118.cpp:26507   inside sub_82C73190    // bl 0x82465eb8
+  default  pinyon_shift_recomp.12.cpp:26072   inside sub_82C7BCB8    // bl 0x82465eb8
+  default  pinyon_shift_recomp.120.cpp:23059   inside sub_82C029D8    // bl 0x82465eb8
+  default  pinyon_shift_recomp.122.cpp:31377   inside sub_82E37068    // bl 0x82465eb8
+  default  pinyon_shift_recomp.126.cpp:35761   inside sub_8313A458    // bl 0x82465eb8
+  default  pinyon_shift_recomp.128.cpp:40604   inside sub_830EB870    // bl 0x82465eb8
+  default  pinyon_shift_recomp.13.cpp:527     inside sub_823ED888    // bl 0x82465eb8
+  default  pinyon_shift_recomp.132.cpp:19011   inside sub_829F59D8    // bl 0x82465eb8
+  default  pinyon_shift_recomp.140.cpp:23614   inside sub_82C69268    // bl 0x82465eb8
+  default  pinyon_shift_recomp.146.cpp:38436   inside sub_83135240    // bl 0x82465eb8
+  default  pinyon_shift_recomp.148.cpp:26383   inside sub_82C7C9A0    // bl 0x82465eb8
+  default  pinyon_shift_recomp.149.cpp:18998   inside sub_829FEFB0    // bl 0x82465eb8
+  default  pinyon_shift_recomp.15.cpp:25538   inside sub_82C63F58    // bl 0x82465eb8
+  default  pinyon_shift_recomp.150.cpp:26025   inside sub_82C7BBE8    // bl 0x82465eb8
+  default  pinyon_shift_recomp.151.cpp:25148   inside sub_82C60F88    // bl 0x82465eb8
+  default  pinyon_shift_recomp.152.cpp:38522   inside sub_8311F690    // bl 0x82465eb8
+  default  pinyon_shift_recomp.152.cpp:38753   inside sub_8311F690    // bl 0x82465eb8
+  default  pinyon_shift_recomp.153.cpp:39979   inside sub_831220C8    // bl 0x82465eb8
+  default  pinyon_shift_recomp.16.cpp:28998   inside sub_82D8D0B8    // bl 0x82465eb8
+  default  pinyon_shift_recomp.160.cpp:5028    inside sub_8258A158    // bl 0x82465eb8
+  default  pinyon_shift_recomp.160.cpp:6610    inside sub_826249D0    // bl 0x82465eb8
+  default  pinyon_shift_recomp.161.cpp:25015   inside sub_82C72FB0    // bl 0x82465eb8
+  default  pinyon_shift_recomp.163.cpp:25808   inside sub_82C73C88    // bl 0x82465eb8
+  default  pinyon_shift_recomp.164.cpp:19999   inside sub_82A6EC40    // bl 0x82465eb8
+  default  pinyon_shift_recomp.164.cpp:32889   inside sub_82EAD520    // bl 0x82465eb8
+  default  pinyon_shift_recomp.165.cpp:39936   inside sub_8311A8F8    // bl 0x82465eb8
+  default  pinyon_shift_recomp.17.cpp:37721   inside sub_830C6DC8    // bl 0x82465eb8
+  default  pinyon_shift_recomp.171.cpp:26035   inside sub_82C63FF8    // bl 0x82465eb8
+  default  pinyon_shift_recomp.171.cpp:39035   inside sub_83117538    // bl 0x82465eb8
+  default  pinyon_shift_recomp.175.cpp:25      inside sub_823E91C0    // bl 0x82465eb8
+  default  pinyon_shift_recomp.175.cpp:3421    inside sub_825109E8    // bl 0x82465eb8
+  default  pinyon_shift_recomp.176.cpp:31382   inside sub_82E1F4D0    // bl 0x82465eb8
+  default  pinyon_shift_recomp.179.cpp:18355   inside sub_829FE7F8    // bl 0x82465eb8
+  default  pinyon_shift_recomp.179.cpp:18498   inside sub_829FE7F8    // bl 0x82465eb8
+  default  pinyon_shift_recomp.179.cpp:18826   inside sub_829FE7F8    // bl 0x82465eb8
+  default  pinyon_shift_recomp.179.cpp:37961   inside sub_83140530    // bl 0x82465eb8
+  default  pinyon_shift_recomp.180.cpp:37527   inside sub_830C7108    // bl 0x82465eb8
+  default  pinyon_shift_recomp.185.cpp:21662   inside sub_82AF2B18    // bl 0x82465eb8
+  default  pinyon_shift_recomp.187.cpp:23958   inside sub_82C07068    // bl 0x82465eb8
+  default  pinyon_shift_recomp.187.cpp:24106   inside sub_82C07068    // bl 0x82465eb8
+  default  pinyon_shift_recomp.190.cpp:33019   inside sub_82ED3390    // bl 0x82465eb8
+  default  pinyon_shift_recomp.192.cpp:24636   inside sub_82C6B928    // bl 0x82465eb8
+  default  pinyon_shift_recomp.193.cpp:837     inside sub_82467B18    // bl 0x82465eb8
+  default  pinyon_shift_recomp.194.cpp:28621   inside sub_82E19650    // bl 0x82465eb8
+  default  pinyon_shift_recomp.194.cpp:28750   inside sub_82E19650    // bl 0x82465eb8
+  default  pinyon_shift_recomp.194.cpp:36327   inside sub_83125C30    // bl 0x82465eb8
+  default  pinyon_shift_recomp.195.cpp:30158   inside sub_82D8D178    // bl 0x82465eb8
+  default  pinyon_shift_recomp.197.cpp:29096   inside sub_82D8CFD8    // bl 0x82465eb8
+  default  pinyon_shift_recomp.198.cpp:40152   inside sub_8311D9D0    // bl 0x82465eb8
+  default  pinyon_shift_recomp.198.cpp:40250   inside sub_8311D9D0    // bl 0x82465eb8
+  default  pinyon_shift_recomp.199.cpp:40513   inside sub_83122358    // bl 0x82465eb8
+  default  pinyon_shift_recomp.2.cpp:1067    inside sub_8246E988    // bl 0x82465eb8
+  default  pinyon_shift_recomp.20.cpp:25228   inside sub_82C694E0    // bl 0x82465eb8
+  default  pinyon_shift_recomp.205.cpp:31110   inside sub_82E1C3E8    // bl 0x82465eb8
+  default  pinyon_shift_recomp.205.cpp:31118   inside sub_82E1C3E8    // bl 0x82465eb8
+  default  pinyon_shift_recomp.205.cpp:31217   inside sub_82E1C3E8    // bl 0x82465eb8
+  default  pinyon_shift_recomp.205.cpp:31240   inside sub_82E1C3E8    // bl 0x82465eb8
+  default  pinyon_shift_recomp.205.cpp:31280   inside sub_82E1C3E8    // bl 0x82465eb8
+  default  pinyon_shift_recomp.205.cpp:31300   inside sub_82E1C3E8    // bl 0x82465eb8
+  default  pinyon_shift_recomp.205.cpp:31308   inside sub_82E1C3E8    // bl 0x82465eb8
+  default  pinyon_shift_recomp.205.cpp:40431   inside sub_831171B8    // bl 0x82465eb8
+  default  pinyon_shift_recomp.207.cpp:31106   inside sub_82E36DB0    // bl 0x82465eb8
+  default  pinyon_shift_recomp.208.cpp:21889   inside sub_82AC4718    // bl 0x82465eb8
+  default  pinyon_shift_recomp.208.cpp:36671   inside sub_83117D80    // bl 0x82465eb8
+  default  pinyon_shift_recomp.209.cpp:20555   inside sub_82ACE090    // bl 0x82465eb8
+  default  pinyon_shift_recomp.209.cpp:25523   inside sub_82C73B70    // bl 0x82465eb8
+  default  pinyon_shift_recomp.209.cpp:30298   inside sub_82E217A0    // bl 0x82465eb8
+  default  pinyon_shift_recomp.209.cpp:30306   inside sub_82E217A0    // bl 0x82465eb8
+  default  pinyon_shift_recomp.209.cpp:31077   inside sub_82E217A0    // bl 0x82465eb8
+  default  pinyon_shift_recomp.209.cpp:31910   inside sub_82E217A0    // bl 0x82465eb8
+  default  pinyon_shift_recomp.212.cpp:6527    inside sub_82616AF8    // bl 0x82465eb8
+  default  pinyon_shift_recomp.212.cpp:26407   inside sub_82C719C8    // bl 0x82465eb8
+  default  pinyon_shift_recomp.214.cpp:25923   inside sub_82C63620    // bl 0x82465eb8
+  default  pinyon_shift_recomp.214.cpp:26178   inside sub_82C73780    // bl 0x82465eb8
+  default  pinyon_shift_recomp.217.cpp:39340   inside sub_83115B20    // bl 0x82465eb8
+  default  pinyon_shift_recomp.217.cpp:39514   inside sub_83115B20    // bl 0x82465eb8
+  default  pinyon_shift_recomp.217.cpp:39902   inside sub_83115B20    // bl 0x82465eb8
+  default  pinyon_shift_recomp.217.cpp:39985   inside sub_83115B20    // bl 0x82465eb8
+  default  pinyon_shift_recomp.218.cpp:39930   inside sub_831175D8    // bl 0x82465eb8
+  default  pinyon_shift_recomp.219.cpp:40786   inside sub_8311A668    // bl 0x82465eb8
+  default  pinyon_shift_recomp.222.cpp:23614   inside sub_82C61540    // bl 0x82465eb8
+  default  pinyon_shift_recomp.224.cpp:40146   inside sub_8310FC08    // bl 0x82465eb8
+  default  pinyon_shift_recomp.225.cpp:32066   inside sub_82E37718    // bl 0x82465eb8
+  default  pinyon_shift_recomp.228.cpp:22409   inside sub_82AC5210    // bl 0x82465eb8
+  default  pinyon_shift_recomp.230.cpp:30048   inside sub_82E0A1D8    // bl 0x82465eb8
+  default  pinyon_shift_recomp.230.cpp:30064   inside sub_82E0A1D8    // bl 0x82465eb8
+  default  pinyon_shift_recomp.231.cpp:38184   inside sub_83121C50    // bl 0x82465eb8
+  default  pinyon_shift_recomp.232.cpp:29709   inside sub_82D8D260    // bl 0x82465eb8
+  default  pinyon_shift_recomp.24.cpp:2823    inside sub_824EA310    // bl 0x82465eb8
+  default  pinyon_shift_recomp.3.cpp:775     inside sub_8246E400    // bl 0x82465eb8
+  default  pinyon_shift_recomp.3.cpp:26344   inside sub_82C7CB20    // bl 0x82465eb8
+  default  pinyon_shift_recomp.30.cpp:21742   inside sub_82AF2C00    // bl 0x82465eb8
+  default  pinyon_shift_recomp.30.cpp:24487   inside sub_82C00FF0    // bl 0x82465eb8
+  default  pinyon_shift_recomp.35.cpp:22189   inside sub_82B3EBC8    // bl 0x82465eb8
+  default  pinyon_shift_recomp.37.cpp:41103   inside sub_8311F890    // bl 0x82465eb8
+  default  pinyon_shift_recomp.37.cpp:41242   inside sub_8311F890    // bl 0x82465eb8
+  default  pinyon_shift_recomp.39.cpp:31897   inside sub_82E9D7F0    // bl 0x82465eb8
+  default  pinyon_shift_recomp.39.cpp:32062   inside sub_82EAD450    // bl 0x82465eb8
+  default  pinyon_shift_recomp.44.cpp:39165   inside sub_83116318    // bl 0x82465eb8
+  default  pinyon_shift_recomp.46.cpp:21554   inside sub_82B3F3F0    // bl 0x82465eb8
+  default  pinyon_shift_recomp.46.cpp:29007   inside sub_82DC84E8    // bl 0x82465eb8
+  default  pinyon_shift_recomp.47.cpp:40480   inside sub_831217A8    // bl 0x82465eb8
+  default  pinyon_shift_recomp.47.cpp:40576   inside sub_831217A8    // bl 0x82465eb8
+  default  pinyon_shift_recomp.47.cpp:40826   inside sub_831217A8    // bl 0x82465eb8
+  default  pinyon_shift_recomp.49.cpp:202     inside sub_823F27E8    // bl 0x82465eb8
+  default  pinyon_shift_recomp.50.cpp:24919   inside sub_82BFFE20    // bl 0x82465eb8
+  default  pinyon_shift_recomp.53.cpp:24977   inside sub_82C71A90    // bl 0x82465eb8
+  default  pinyon_shift_recomp.57.cpp:38785   inside sub_831224A0    // bl 0x82465eb8
+  default  pinyon_shift_recomp.60.cpp:26532   inside sub_82C64110    // bl 0x82465eb8
+  default  pinyon_shift_recomp.60.cpp:34558   inside sub_82ED31C0    // bl 0x82465eb8
+  default  pinyon_shift_recomp.62.cpp:40241   inside sub_83117678    // bl 0x82465eb8
+  default  pinyon_shift_recomp.62.cpp:40964   inside sub_83145B10    // bl 0x82465eb8
+  default  pinyon_shift_recomp.62.cpp:41271   inside sub_83145B10    // bl 0x82465eb8
+  default  pinyon_shift_recomp.62.cpp:41380   inside sub_83145B10    // bl 0x82465eb8
+  default  pinyon_shift_recomp.64.cpp:26109   inside sub_82C6D858    // bl 0x82465eb8
+  default  pinyon_shift_recomp.64.cpp:31989   inside sub_82E34560    // bl 0x82465eb8
+  default  pinyon_shift_recomp.65.cpp:23351   inside sub_82C02AB0    // bl 0x82465eb8
+  default  pinyon_shift_recomp.69.cpp:39646   inside sub_8310F098    // bl 0x82465eb8
+  default  pinyon_shift_recomp.69.cpp:40149   inside sub_83136700    // bl 0x82465eb8
+  default  pinyon_shift_recomp.69.cpp:40207   inside sub_83136700    // bl 0x82465eb8
+  default  pinyon_shift_recomp.69.cpp:40297   inside sub_83136700    // bl 0x82465eb8
+  default  pinyon_shift_recomp.69.cpp:40341   inside sub_83136700    // bl 0x82465eb8
+  default  pinyon_shift_recomp.69.cpp:40395   inside sub_83136700    // bl 0x82465eb8
+  default  pinyon_shift_recomp.71.cpp:23872   inside sub_82C4B258    // bl 0x82465eb8
+  default  pinyon_shift_recomp.71.cpp:24282   inside sub_82C693A0    // bl 0x82465eb8
+  default  pinyon_shift_recomp.75.cpp:25630   inside sub_82CCE728    // bl 0x82465eb8
+  default  pinyon_shift_recomp.76.cpp:38026   inside sub_831368E0    // bl 0x82465eb8
+  default  pinyon_shift_recomp.77.cpp:26388   inside sub_82C6DEF0    // bl 0x82465eb8
+  default  pinyon_shift_recomp.78.cpp:31274   inside sub_82E9DB80    // bl 0x82465eb8
+  default  pinyon_shift_recomp.79.cpp:1003    inside sub_82472E48    // bl 0x82465eb8
+  default  pinyon_shift_recomp.80.cpp:6221    inside sub_82622B78    // bl 0x82465eb8
+  default  pinyon_shift_recomp.80.cpp:6363    inside sub_82622B78    // bl 0x82465eb8
+  default  pinyon_shift_recomp.80.cpp:6536    inside sub_82622B78    // bl 0x82465eb8
+  default  pinyon_shift_recomp.80.cpp:26294   inside sub_82C6DD58    // bl 0x82465eb8
+  default  pinyon_shift_recomp.81.cpp:619     inside sub_82463D60    // bl 0x82465eb8
+  default  pinyon_shift_recomp.81.cpp:40192   inside sub_8311B6E8    // bl 0x82465eb8
+  default  pinyon_shift_recomp.82.cpp:25483   inside sub_82C73F88    // bl 0x82465eb8
+  default  pinyon_shift_recomp.82.cpp:39513   inside sub_8311A538    // bl 0x82465eb8
+  default  pinyon_shift_recomp.84.cpp:34359   inside sub_82F97E98    // bl 0x82465eb8
+  default  pinyon_shift_recomp.85.cpp:39186   inside sub_8311A1A8    // bl 0x82465eb8
+  default  pinyon_shift_recomp.86.cpp:24594   inside sub_82C6DB20    // bl 0x82465eb8
+  default  pinyon_shift_recomp.87.cpp:24895   inside sub_82C74670    // bl 0x82465eb8
+  default  pinyon_shift_recomp.90.cpp:30975   inside sub_82E37348    // bl 0x82465eb8
+  default  pinyon_shift_recomp.92.cpp:28644   inside sub_82D4DCC8    // bl 0x82465eb8
+  default  pinyon_shift_recomp.95.cpp:25259   inside sub_82C7BD90    // bl 0x82465eb8
+  default  pinyon_shift_recomp.95.cpp:25275   inside sub_82C7BD90    // bl 0x82465eb8
+  default  pinyon_shift_recomp.95.cpp:25654   inside sub_82C7BD90    // bl 0x82465eb8
+  default  pinyon_shift_recomp.95.cpp:25666   inside sub_82C7BD90    // bl 0x82465eb8
+  default  pinyon_shift_recomp.98.cpp:27166   inside sub_82C71C98    // bl 0x82465eb8
+  (files actually walked: 296)
+
+=== owning functions ===
+  sub_82E37EF8   1 site(s)  in pinyon_shift_recomp.10.cpp
+  sub_82C6E040   1 site(s)  in pinyon_shift_recomp.100.cpp
+  sub_82C73310   1 site(s)  in pinyon_shift_recomp.103.cpp
+  sub_8311B7E0   1 site(s)  in pinyon_shift_recomp.104.cpp
+  sub_829FEC48   1 site(s)  in pinyon_shift_recomp.112.cpp
+  sub_82C73190   1 site(s)  in pinyon_shift_recomp.118.cpp
+  sub_82C7BCB8   1 site(s)  in pinyon_shift_recomp.12.cpp
+  sub_82C029D8   1 site(s)  in pinyon_shift_recomp.120.cpp
+  sub_82E37068   1 site(s)  in pinyon_shift_recomp.122.cpp
+  sub_8313A458   1 site(s)  in pinyon_shift_recomp.126.cpp
+  sub_830EB870   1 site(s)  in pinyon_shift_recomp.128.cpp
+  sub_823ED888   1 site(s)  in pinyon_shift_recomp.13.cpp
+  sub_829F59D8   1 site(s)  in pinyon_shift_recomp.132.cpp
+  sub_82C69268   1 site(s)  in pinyon_shift_recomp.140.cpp
+  sub_83135240   1 site(s)  in pinyon_shift_recomp.146.cpp
+  sub_82C7C9A0   1 site(s)  in pinyon_shift_recomp.148.cpp
+  sub_829FEFB0   1 site(s)  in pinyon_shift_recomp.149.cpp
+  sub_82C63F58   1 site(s)  in pinyon_shift_recomp.15.cpp
+  sub_82C7BBE8   1 site(s)  in pinyon_shift_recomp.150.cpp
+  sub_82C60F88   1 site(s)  in pinyon_shift_recomp.151.cpp
+  sub_8311F690   2 site(s)  in pinyon_shift_recomp.152.cpp
+  sub_831220C8   1 site(s)  in pinyon_shift_recomp.153.cpp
+  sub_82D8D0B8   1 site(s)  in pinyon_shift_recomp.16.cpp
+  sub_8258A158   1 site(s)  in pinyon_shift_recomp.160.cpp
+  sub_826249D0   1 site(s)  in pinyon_shift_recomp.160.cpp
+  sub_82C72FB0   1 site(s)  in pinyon_shift_recomp.161.cpp
+  sub_82C73C88   1 site(s)  in pinyon_shift_recomp.163.cpp
+  sub_82A6EC40   1 site(s)  in pinyon_shift_recomp.164.cpp
+  sub_82EAD520   1 site(s)  in pinyon_shift_recomp.164.cpp
+  sub_8311A8F8   1 site(s)  in pinyon_shift_recomp.165.cpp
+  sub_830C6DC8   1 site(s)  in pinyon_shift_recomp.17.cpp
+  sub_82C63FF8   1 site(s)  in pinyon_shift_recomp.171.cpp
+  sub_83117538   1 site(s)  in pinyon_shift_recomp.171.cpp
+  sub_823E91C0   1 site(s)  in pinyon_shift_recomp.175.cpp
+  sub_825109E8   1 site(s)  in pinyon_shift_recomp.175.cpp
+  sub_82E1F4D0   1 site(s)  in pinyon_shift_recomp.176.cpp
+  sub_829FE7F8   3 site(s)  in pinyon_shift_recomp.179.cpp
+  sub_83140530   1 site(s)  in pinyon_shift_recomp.179.cpp
+  sub_830C7108   1 site(s)  in pinyon_shift_recomp.180.cpp
+  sub_82AF2B18   1 site(s)  in pinyon_shift_recomp.185.cpp
+  sub_82C07068   2 site(s)  in pinyon_shift_recomp.187.cpp
+  sub_82ED3390   1 site(s)  in pinyon_shift_recomp.190.cpp
+  sub_82C6B928   1 site(s)  in pinyon_shift_recomp.192.cpp
+  sub_82467B18   1 site(s)  in pinyon_shift_recomp.193.cpp
+  sub_82E19650   2 site(s)  in pinyon_shift_recomp.194.cpp
+  sub_83125C30   1 site(s)  in pinyon_shift_recomp.194.cpp
+  sub_82D8D178   1 site(s)  in pinyon_shift_recomp.195.cpp
+  sub_82D8CFD8   1 site(s)  in pinyon_shift_recomp.197.cpp
+  sub_8311D9D0   2 site(s)  in pinyon_shift_recomp.198.cpp
+  sub_83122358   1 site(s)  in pinyon_shift_recomp.199.cpp
+  sub_8246E988   1 site(s)  in pinyon_shift_recomp.2.cpp
+  sub_82C694E0   1 site(s)  in pinyon_shift_recomp.20.cpp
+  sub_82E1C3E8   7 site(s)  in pinyon_shift_recomp.205.cpp
+  sub_831171B8   1 site(s)  in pinyon_shift_recomp.205.cpp
+  sub_82E36DB0   1 site(s)  in pinyon_shift_recomp.207.cpp
+  sub_82AC4718   1 site(s)  in pinyon_shift_recomp.208.cpp
+  sub_83117D80   1 site(s)  in pinyon_shift_recomp.208.cpp
+  sub_82ACE090   1 site(s)  in pinyon_shift_recomp.209.cpp
+  sub_82C73B70   1 site(s)  in pinyon_shift_recomp.209.cpp
+  sub_82E217A0   4 site(s)  in pinyon_shift_recomp.209.cpp
+  sub_82616AF8   1 site(s)  in pinyon_shift_recomp.212.cpp
+  sub_82C719C8   1 site(s)  in pinyon_shift_recomp.212.cpp
+  sub_82C63620   1 site(s)  in pinyon_shift_recomp.214.cpp
+  sub_82C73780   1 site(s)  in pinyon_shift_recomp.214.cpp
+  sub_83115B20   4 site(s)  in pinyon_shift_recomp.217.cpp
+  sub_831175D8   1 site(s)  in pinyon_shift_recomp.218.cpp
+  sub_8311A668   1 site(s)  in pinyon_shift_recomp.219.cpp
+  sub_82C61540   1 site(s)  in pinyon_shift_recomp.222.cpp
+  sub_8310FC08   1 site(s)  in pinyon_shift_recomp.224.cpp
+  sub_82E37718   1 site(s)  in pinyon_shift_recomp.225.cpp
+  sub_82AC5210   1 site(s)  in pinyon_shift_recomp.228.cpp
+  sub_82E0A1D8   2 site(s)  in pinyon_shift_recomp.230.cpp
+  sub_83121C50   1 site(s)  in pinyon_shift_recomp.231.cpp
+  sub_82D8D260   1 site(s)  in pinyon_shift_recomp.232.cpp
+  sub_824EA310   1 site(s)  in pinyon_shift_recomp.24.cpp
+  sub_8246E400   1 site(s)  in pinyon_shift_recomp.3.cpp
+  sub_82C7CB20   1 site(s)  in pinyon_shift_recomp.3.cpp
+  sub_82AF2C00   1 site(s)  in pinyon_shift_recomp.30.cpp
+  sub_82C00FF0   1 site(s)  in pinyon_shift_recomp.30.cpp
+  sub_82B3EBC8   1 site(s)  in pinyon_shift_recomp.35.cpp
+  sub_8311F890   2 site(s)  in pinyon_shift_recomp.37.cpp
+  sub_82E9D7F0   1 site(s)  in pinyon_shift_recomp.39.cpp
+  sub_82EAD450   1 site(s)  in pinyon_shift_recomp.39.cpp
+  sub_83116318   1 site(s)  in pinyon_shift_recomp.44.cpp
+  sub_82B3F3F0   1 site(s)  in pinyon_shift_recomp.46.cpp
+  sub_82DC84E8   1 site(s)  in pinyon_shift_recomp.46.cpp
+  sub_831217A8   3 site(s)  in pinyon_shift_recomp.47.cpp
+  sub_823F27E8   1 site(s)  in pinyon_shift_recomp.49.cpp
+  sub_82BFFE20   1 site(s)  in pinyon_shift_recomp.50.cpp
+  sub_82C71A90   1 site(s)  in pinyon_shift_recomp.53.cpp
+  sub_831224A0   1 site(s)  in pinyon_shift_recomp.57.cpp
+  sub_82C64110   1 site(s)  in pinyon_shift_recomp.60.cpp
+  sub_82ED31C0   1 site(s)  in pinyon_shift_recomp.60.cpp
+  sub_83117678   1 site(s)  in pinyon_shift_recomp.62.cpp
+  sub_83145B10   3 site(s)  in pinyon_shift_recomp.62.cpp
+  sub_82C6D858   1 site(s)  in pinyon_shift_recomp.64.cpp
+  sub_82E34560   1 site(s)  in pinyon_shift_recomp.64.cpp
+  sub_82C02AB0   1 site(s)  in pinyon_shift_recomp.65.cpp
+  sub_8310F098   1 site(s)  in pinyon_shift_recomp.69.cpp
+  sub_83136700   5 site(s)  in pinyon_shift_recomp.69.cpp
+  sub_82C4B258   1 site(s)  in pinyon_shift_recomp.71.cpp
+  sub_82C693A0   1 site(s)  in pinyon_shift_recomp.71.cpp
+  sub_82CCE728   1 site(s)  in pinyon_shift_recomp.75.cpp
+  sub_831368E0   1 site(s)  in pinyon_shift_recomp.76.cpp
+  sub_82C6DEF0   1 site(s)  in pinyon_shift_recomp.77.cpp
+  sub_82E9DB80   1 site(s)  in pinyon_shift_recomp.78.cpp
+  sub_82472E48   1 site(s)  in pinyon_shift_recomp.79.cpp
+  sub_82622B78   3 site(s)  in pinyon_shift_recomp.80.cpp
+  sub_82C6DD58   1 site(s)  in pinyon_shift_recomp.80.cpp
+  sub_82463D60   1 site(s)  in pinyon_shift_recomp.81.cpp
+  sub_8311B6E8   1 site(s)  in pinyon_shift_recomp.81.cpp
+  sub_82C73F88   1 site(s)  in pinyon_shift_recomp.82.cpp
+  sub_8311A538   1 site(s)  in pinyon_shift_recomp.82.cpp
+  sub_82F97E98   1 site(s)  in pinyon_shift_recomp.84.cpp
+  sub_8311A1A8   1 site(s)  in pinyon_shift_recomp.85.cpp
+  sub_82C6DB20   1 site(s)  in pinyon_shift_recomp.86.cpp
+  sub_82C74670   1 site(s)  in pinyon_shift_recomp.87.cpp
+  sub_82E37348   1 site(s)  in pinyon_shift_recomp.90.cpp
+  sub_82D4DCC8   1 site(s)  in pinyon_shift_recomp.92.cpp
+  sub_82C7BD90   4 site(s)  in pinyon_shift_recomp.95.cpp
+  sub_82C71C98   1 site(s)  in pinyon_shift_recomp.98.cpp
+
+=== is any owner a DIRECT callee of sub_824843E8 ? ===
+  sub_824843E8 direct callees resolved: 0
+  sub_82E37EF8   -> NOT a direct callee
+  sub_82C6E040   -> NOT a direct callee
+  sub_82C73310   -> NOT a direct callee
+  sub_8311B7E0   -> NOT a direct callee
+  sub_829FEC48   -> NOT a direct callee
+  sub_82C73190   -> NOT a direct callee
+  sub_82C7BCB8   -> NOT a direct callee
+  sub_82C029D8   -> NOT a direct callee
+  sub_82E37068   -> NOT a direct callee
+  sub_8313A458   -> NOT a direct callee
+  sub_830EB870   -> NOT a direct callee
+  sub_823ED888   -> NOT a direct callee
+  sub_829F59D8   -> NOT a direct callee
+  sub_82C69268   -> NOT a direct callee
+  sub_83135240   -> NOT a direct callee
+  sub_82C7C9A0   -> NOT a direct callee
+  sub_829FEFB0   -> NOT a direct callee
+  sub_82C63F58   -> NOT a direct callee
+  sub_82C7BBE8   -> NOT a direct callee
+  sub_82C60F88   -> NOT a direct callee
+  sub_8311F690   -> NOT a direct callee
+  sub_831220C8   -> NOT a direct callee
+  sub_82D8D0B8   -> NOT a direct callee
+  sub_8258A158   -> NOT a direct callee
+  sub_826249D0   -> NOT a direct callee
+  sub_82C72FB0   -> NOT a direct callee
+  sub_82C73C88   -> NOT a direct callee
+  sub_82A6EC40   -> NOT a direct callee
+  sub_82EAD520   -> NOT a direct callee
+  sub_8311A8F8   -> NOT a direct callee
+  sub_830C6DC8   -> NOT a direct callee
+  sub_82C63FF8   -> NOT a direct callee
+  sub_83117538   -> NOT a direct callee
+  sub_823E91C0   -> NOT a direct callee
+  sub_825109E8   -> NOT a direct callee
+  sub_82E1F4D0   -> NOT a direct callee
+  sub_829FE7F8   -> NOT a direct callee
+  sub_83140530   -> NOT a direct callee
+  sub_830C7108   -> NOT a direct callee
+  sub_82AF2B18   -> NOT a direct callee
+  sub_82C07068   -> NOT a direct callee
+  sub_82ED3390   -> NOT a direct callee
+  sub_82C6B928   -> NOT a direct callee
+  sub_82467B18   -> NOT a direct callee
+  sub_82E19650   -> NOT a direct callee
+  sub_83125C30   -> NOT a direct callee
+  sub_82D8D178   -> NOT a direct callee
+  sub_82D8CFD8   -> NOT a direct callee
+  sub_8311D9D0   -> NOT a direct callee
+  sub_83122358   -> NOT a direct callee
+  sub_8246E988   -> NOT a direct callee
+  sub_82C694E0   -> NOT a direct callee
+  sub_82E1C3E8   -> NOT a direct callee
+  sub_831171B8   -> NOT a direct callee
+  sub_82E36DB0   -> NOT a direct callee
+  sub_82AC4718   -> NOT a direct callee
+  sub_83117D80   -> NOT a direct callee
+  sub_82ACE090   -> NOT a direct callee
+  sub_82C73B70   -> NOT a direct callee
+  sub_82E217A0   -> NOT a direct callee
+  sub_82616AF8   -> NOT a direct callee
+  sub_82C719C8   -> NOT a direct callee
+  sub_82C63620   -> NOT a direct callee
+  sub_82C73780   -> NOT a direct callee
+  sub_83115B20   -> NOT a direct callee
+  sub_831175D8   -> NOT a direct callee
+  sub_8311A668   -> NOT a direct callee
+  sub_82C61540   -> NOT a direct callee
+  sub_8310FC08   -> NOT a direct callee
+  sub_82E37718   -> NOT a direct callee
+  sub_82AC5210   -> NOT a direct callee
+  sub_82E0A1D8   -> NOT a direct callee
+  sub_83121C50   -> NOT a direct callee
+  sub_82D8D260   -> NOT a direct callee
+  sub_824EA310   -> NOT a direct callee
+  sub_8246E400   -> NOT a direct callee
+  sub_82C7CB20   -> NOT a direct callee
+  sub_82AF2C00   -> NOT a direct callee
+  sub_82C00FF0   -> NOT a direct callee
+  sub_82B3EBC8   -> NOT a direct callee
+  sub_8311F890   -> NOT a direct callee
+  sub_82E9D7F0   -> NOT a direct callee
+  sub_82EAD450   -> NOT a direct callee
+  sub_83116318   -> NOT a direct callee
+  sub_82B3F3F0   -> NOT a direct callee
+  sub_82DC84E8   -> NOT a direct callee
+  sub_831217A8   -> NOT a direct callee
+  sub_823F27E8   -> NOT a direct callee
+  sub_82BFFE20   -> NOT a direct callee
+  sub_82C71A90   -> NOT a direct callee
+  sub_831224A0   -> NOT a direct callee
+  sub_82C64110   -> NOT a direct callee
+  sub_82ED31C0   -> NOT a direct callee
+  sub_83117678   -> NOT a direct callee
+  sub_83145B10   -> NOT a direct callee
+  sub_82C6D858   -> NOT a direct callee
+  sub_82E34560   -> NOT a direct callee
+  sub_82C02AB0   -> NOT a direct callee
+  sub_8310F098   -> NOT a direct callee
+  sub_83136700   -> NOT a direct callee
+  sub_82C4B258   -> NOT a direct callee
+  sub_82C693A0   -> NOT a direct callee
+  sub_82CCE728   -> NOT a direct callee
+  sub_831368E0   -> NOT a direct callee
+  sub_82C6DEF0   -> NOT a direct callee
+  sub_82E9DB80   -> NOT a direct callee
+  sub_82472E48   -> NOT a direct callee
+  sub_82622B78   -> NOT a direct callee
+  sub_82C6DD58   -> NOT a direct callee
+  sub_82463D60   -> NOT a direct callee
+  sub_8311B6E8   -> NOT a direct callee
+  sub_82C73F88   -> NOT a direct callee
+  sub_8311A538   -> NOT a direct callee
+  sub_82F97E98   -> NOT a direct callee
+  sub_8311A1A8   -> NOT a direct callee
+  sub_82C6DB20   -> NOT a direct callee
+  sub_82C74670   -> NOT a direct callee
+  sub_82E37348   -> NOT a direct callee
+  sub_82D4DCC8   -> NOT a direct callee
+  sub_82C7BD90   -> NOT a direct callee
+  sub_82C71C98   -> NOT a direct callee
