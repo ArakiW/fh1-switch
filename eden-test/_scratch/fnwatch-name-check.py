@@ -93,16 +93,52 @@ SETFN = re.compile(r"SetFunction\(\s*(0x[0-9A-Fa-f]+)\s*,\s*([A-Za-z_][A-Za-z0-9
 
 
 def main():
-    if not os.path.exists(REG):
-        print("MISSING: " + REG)
-        return 2
     WATCH = load_watch_table()
-    print("reading %s (%.1f MB) ..." % (os.path.basename(REG), os.path.getsize(REG) / 1048576.0))
     print("kFnWatch table read live from %s: %d rows"
           % (os.path.basename(SRC), len(WATCH)))
     if not WATCH:
         print("VERDICT: UNUSABLE -- table parser returned zero rows")
         return 1
+    # A parser regression that silently reads PART of the table would shrink
+    # coverage without failing anything -- every remaining name still exists, every
+    # remaining row still unique. So the row count is itself an assertion, not a
+    # progress line. Bump this when rows are added; a drop means the parser broke.
+    MIN_ROWS = 80
+    if len(WATCH) < MIN_ROWS:
+        print("VERDICT: UNUSABLE -- table parser read only %d rows (expected at least %d)."
+              % (len(WATCH), MIN_ROWS))
+        print("         A short read passes every name check below while checking a")
+        print("         subset of the table. Fix the parser before trusting a PASS.")
+        return 1
+
+    # --- duplicate names: the check that needs NOTHING but the source table, so
+    # it runs before the 20 MB registration table is even opened. See the long
+    # note further down: this is exactly the class of defect that a missing tool
+    # used to skip entirely.
+    _dup_early = {}
+    dups_early = []
+    for idx, w in enumerate(WATCH):
+        if w in _dup_early:
+            dups_early.append((_dup_early[w], idx, w))
+        else:
+            _dup_early[w] = idx
+    if dups_early:
+        print("VERDICT: FAIL -- %d duplicated name(s), before any other check ran:"
+              % len(dups_early))
+        for first, second, w in dups_early:
+            print("    %-16s row #%d is shadowed by row #%d -> prints 0 forever"
+                  % (w, second, first))
+        return 1
+    print("DUPLICATE-NAME CHECK (first strcmp match wins; a repeat is a dead row):")
+    print("  OK   no name appears twice among %d rows (checked before any other"
+          % len(WATCH))
+    print("       check ran, so nothing external can skip it)")
+    print()
+
+    if not os.path.exists(REG):
+        print("MISSING: " + REG)
+        return 2
+    print("reading %s (%.1f MB) ..." % (os.path.basename(REG), os.path.getsize(REG) / 1048576.0))
     names = set()
     entries = {}
     total = 0
@@ -140,7 +176,15 @@ def main():
         print("VERDICT: UNUSABLE -- a name that cannot exist was reported present.")
         return 1
 
-    # --- duplicate names: SILENT-ZERO ROWS, checked before the existence test ---
+    # --- duplicate names: SILENT-ZERO ROWS. --------------------------------------
+    # FIRST, and ahead of anything that touches the 20 MB registration table.
+    #
+    # Ordering matters more than it looks (audit finding, 2026-10-19): the missing
+    # `aarch64-none-elf-nm` incident returned before ANY check ran, so the one
+    # defect class that produces a row indistinguishable from a measurement never
+    # got looked at. This check needs only the source table, so nothing external
+    # is allowed to short-circuit it.
+    #
     # fh1_pc_sample() scans kFnWatch and `break`s on the first strcmp match, so a
     # name that appears twice yields ONE live counter plus one row that is 0 for
     # the entire run and prints exactly like a measurement. Three such rows were

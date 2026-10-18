@@ -755,6 +755,37 @@ static constexpr FnWatch kFnWatch[] = {
     {"sub_82E65808", "fnw57: RtlEnter/Leave pair in the BE2 loop, 2x per iteration"},
     {"sub_82E439F0", "fnw57: called at the end of each BE2 pass"},
 
+    // ---- fnw58: THE DOUBLE-CREATE.  The root cause in one row ---------------
+    // The fence post, read straight out of the recompiled code:
+    //
+    //   sub_82C00E10(ptr)            recomp.41.cpp:24039..24083
+    //       mr r31,r3 ; li r3,0 ; bl sub_82A6DCB8 ; stw r3,0(r31) ; mr r3,r31
+    //   => creates a handle and STORES it into *ptr.  Not idempotent: a second
+    //      call on the same slot orphans whatever the first one installed.
+    //
+    //   sub_82C00E48(ptr)            recomp.179.cpp:23269..23276
+    //       lwz r3,0(r3) ; b sub_82A6D958        => dereferences, does NOT write
+    //
+    //   sub_82C00E50(ptr,n)          recomp.187.cpp:23790..23832
+    //       -> sub_82474F98 -> __imp__NtReleaseSemaphore  => the release
+    //
+    // Only sub_8255AE10, sub_8255AE80, sub_8315E8A8 and sub_831DB918 pass the slot
+    // 0x832E6404 (four references tree-wide, all pass-arg, none inlines a store).
+    // So:
+    //   sub_82C00E10 == 2  => sub_82C00E10 ran twice on some slot, and if the two
+    //                         calls were the same slot then the main thread's
+    //                         handle is provably orphaned. THE DECISIVE COUNT.
+    //   sub_82C00E10 == 1  => the second value was installed some other way.
+    {"sub_82C00E10", "fnw58 THE DECISIVE COUNT: creates a handle and STORES it into the slot"},
+    {"sub_82C00E48", "fnw58: loads the slot and does NOT write"},
+    {"sub_8315E8A8", "fnw58: the only caller passing the slot to sub_82C00E10"},
+    {"sub_831DB918", "fnw58: passes the slot to sub_82C00E48"},
+    {"sub_823E91C0", "fnw58: sub_8255AE80 passes the slot here; derefs then waits"},
+    // sub_82C00E50 is deliberately NOT re-listed here: it already has a row at
+    // idx 60 from fnw55, and fnwatch-name-check.py caught the duplicate the first
+    // time this comment was written. A repeat would have been a row that prints 0
+    // forever -- the exact defect class this table keeps producing.
+
     // ---- fnw54: WIDEN THE WATCHING SURFACE ----
     // Why: two wrong verdicts in a row came from the watched set being too small.
     // "All counters frozen" was read as "the guest stalled"; it was actually one
@@ -1825,6 +1856,42 @@ void fh1_spinflag_report(rex::memory::Memory* mem) {
                      "falls through to loc_824865F4");
   WatchEmit("SPINFLAG %08X = %u (adjacent byte, written by the same block)\n",
             kFlag + 1u, (unsigned)p[1]);
+
+  // ---- the deadlocked handle slot, every beat, with the change flagged --------
+  //
+  // The whole root cause is ONE WORD changing value while the main thread is
+  // already blocked on the old one. So the report has to show WHEN it changed, not
+  // just what it is now: kLastSlot is a per-process running comparison, and the
+  // report prints a marker only on a transition, which makes the overwrite
+  // visible in the log at the beat it happened instead of requiring two runs
+  // compared by hand.
+  //
+  // 0x832E6404 is the slot sub_8255AE80 passes to sub_823E91C0 (the wait) and
+  // sub_8255AE10 passes to sub_82C00E50 (the release). 0x30024024 is the only
+  // other place the orphaned handle F80003C4 was ever found, so both are printed:
+  // "the slot says X" alone cannot distinguish "the slot holds the right handle"
+  // from "the right handle still exists somewhere".
+  static const std::uint32_t kSlot = 0x832E6404u;
+  static const std::uint32_t kOrphan = 0x30024024u;
+  static std::uint32_t last_slot = 0xFFFFFFFFu;  // 0 is a legal value, so init to an
+  static bool last_seen = false;                  // impossible one and use a flag
+  if (const auto* sp = mem->TranslateVirtual(kSlot)) {
+    const std::uint32_t cur = rex::memory::load_and_swap<std::uint32_t>(sp);
+    const bool changed = last_seen && cur != last_slot;
+    std::uint32_t orphan = 0xFFFFFFFFu;
+    const bool orphan_ok = [&] {
+      if (const auto* op = mem->TranslateVirtual(kOrphan)) {
+        orphan = rex::memory::load_and_swap<std::uint32_t>(op);
+        return true;
+      }
+      return false;
+    }();
+    WatchEmit("SLOT %08X = %08X%s%s   orphan-copy %08X = %s%08X\n", kSlot, cur,
+              changed ? "   <== CHANGED THIS BEAT" : "", changed ? "" : "        ",
+              kOrphan, orphan_ok ? "" : "UNMAPPED ", orphan_ok ? orphan : 0u);
+    last_slot = cur;
+    last_seen = true;
+  }
 }
 
 // beat / elapsed_ms are the parameters of fh1_watch_report(), NOT of this function:
