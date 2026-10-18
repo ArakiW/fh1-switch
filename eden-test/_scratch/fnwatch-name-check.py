@@ -27,6 +27,10 @@ SRC = r"E:/AI/FH1_SWITCH/projects/nro-slimming/src/fh1_switch_main_extdata.cpp"
 
 _TABLE_OPEN = re.compile(r"static\s+constexpr\s+FnWatch\s+kFnWatch\s*\[\s*\]\s*=\s*\{")
 _ROW = re.compile(r'\{\s*"([^"]+)"\s*,')
+# A whole row: name plus the note, so the width check sees what the emitter sees.
+# The note is matched non-greedily up to the closing quote and allows escaped
+# quotes, so a note containing \" does not desynchronise the parse.
+_FULLROW = re.compile(r'\{\s*"([^"]+)"\s*,\s*"(.*?)"\s*\}')
 
 
 def load_watch_table():
@@ -54,6 +58,32 @@ def load_watch_table():
         if m:
             names.append(m.group(1))
     return names
+
+def load_watch_notes():
+    """Same live read as load_watch_table(), but keeping each row's note.
+
+    Needed by the row-width check: the emitter's format string is
+    "  %-14s entries=%-9u %s\n" into a fixed char[320], and a row that does not
+    fit is SKIPPED rather than truncated. A skipped row reads exactly like a
+    zero row, so its length has to be part of the gate, not a code-review habit.
+    """
+    with io.open(SRC, "r", encoding="utf-8", errors="replace") as f:
+        lines = f.read().split("\n")
+    start = None
+    for i, L in enumerate(lines):
+        if _TABLE_OPEN.search(L):
+            start = i
+            break
+    if start is None:
+        raise SystemExit("could not locate the kFnWatch table in " + SRC)
+    out = []
+    for L in lines[start + 1:]:
+        if L.strip().startswith("};"):
+            break
+        m = _FULLROW.search(L)
+        if m:
+            out.append((m.group(1), m.group(2)))
+    return out
 
 # Control names: one that certainly exists, one that certainly does not.
 CONTROL_PRESENT = ["__savegprlr_29", "__restgprlr_27", "__imp__RtlEnterCriticalSection"]
@@ -108,6 +138,58 @@ def main():
         return 1
     if ctrl_bad:
         print("VERDICT: UNUSABLE -- a name that cannot exist was reported present.")
+        return 1
+
+    # --- duplicate names: SILENT-ZERO ROWS, checked before the existence test ---
+    # fh1_pc_sample() scans kFnWatch and `break`s on the first strcmp match, so a
+    # name that appears twice yields ONE live counter plus one row that is 0 for
+    # the entire run and prints exactly like a measurement. Three such rows were
+    # live in the tree (sub_82C06AD8, sub_82CFCED0, sub_8240AC00) until 2026-10-17.
+    # Existence in the registration table cannot catch this -- every one of those
+    # names is a perfectly real symbol, which is exactly why the name check passed
+    # while the table was lying.
+    seen = {}
+    dups = []
+    for idx, w in enumerate(WATCH):
+        if w in seen:
+            dups.append((seen[w], idx, w))
+        else:
+            seen[w] = idx
+    print("DUPLICATE-NAME CHECK (first strcmp match wins; a repeat is a dead row):")
+    if not dups:
+        print("  OK   no name appears twice among %d rows" % len(WATCH))
+    else:
+        for first, second, w in dups:
+            print("  DUP  %-14s row #%d is shadowed by row #%d -> prints 0 forever"
+                  % (w, second, first))
+    print()
+
+    # --- row width: the emitter prints "  %-14s entries=%-9u %s\n" into char[320]
+    # and SKIPS the row when it does not fit. A dropped row is indistinguishable
+    # from a zero row, which is the same failure as a duplicate name.
+    WIDTH_FMT = "  %-14s entries=%-9u %s\n"
+    notes = load_watch_notes()
+    print("ROW-WIDTH CHECK (emitter drops rows that do not fit char[320]):")
+    too_wide = []
+    for w, note in notes:
+        # worst case: a 10-digit u32 count
+        need = len(WIDTH_FMT % (w, 4294967295, note))
+        if need > 320:
+            too_wide.append((w, need))
+            print("  WIDE %-14s needs %d B, buffer is 320 -> row dropped when hot"
+                  % (w, need))
+    if not too_wide:
+        print("  OK   every row fits char[320] even at entries=4294967295")
+    print()
+
+    if dups:
+        print("VERDICT: FAIL -- %d shadowed row(s): a zero there means 'shadowed', not"
+              % len(dups))
+        print("         'never called'. Merge the notes into one row per name.")
+        return 1
+    if too_wide:
+        print("VERDICT: FAIL -- %d row(s) can be dropped by the emitter at high counts."
+              % len(too_wide))
         return 1
 
     # --- the actual check ---

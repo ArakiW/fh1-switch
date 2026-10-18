@@ -565,7 +565,13 @@ static constexpr FnWatch kFnWatch[] = {
     // sub_82CC6478 is the guarded work: the 35-record x 244-byte critical-section
     // init table. sub_82410630 is the one that takes RtlEnter/RtlLeave every pass
     // (blocked=0, so it is not a lock deadlock -- it is a retry loop).
-    {"sub_8240AC00", "cycle[0] lazy-init wrapper"},
+    // ONE row per name, forever. fh1_pc_sample() breaks on the first strcmp match,
+    // so a repeated name is not "two measurements" -- it is one live counter plus
+    // one row that prints 0 for the whole run and is indistinguishable from a real
+    // zero. Three such rows existed here (sub_82C06AD8, sub_82CFCED0, sub_8240AC00)
+    // and were found on 2026-10-17 only because the shadowing was checked
+    // explicitly; fnwatch-name-check.py now rejects duplicates outright.
+    {"sub_8240AC00", "cycle[0] lazy-init wrapper; fnw54: F80003E4 sampled here too"},
     {"sub_8240AA48", "cycle[1] lazy-init wrapper"},
     {"sub_8240A9D8", "cycle[2] lazy-init wrapper"},
     {"sub_8240ACB0", "cycle[3] lazy-init wrapper (calls 8240A7E8 + 82410630)"},
@@ -660,9 +666,9 @@ static constexpr FnWatch kFnWatch[] = {
     // copied out of the crash log's lr column, which are NOT symbol names.
     // fnwatch-name-check.py caught both as dead rows; resolved via the
     // registration table, which owns those addresses:
-    {"sub_82C06AD8", "fnw48: owns lr=0x82C06CB4, 3rd most common main-thread lr"},
+    {"sub_82C06AD8", "fnw48: owns lr=0x82C06CB4, 3rd most common main-thread lr; fnw54: F80003E4 top frame"},
     {"sub_82C01D80", "fnw48: owns lr=0x82C01E0C; KNOWN CALLER of sub_82CFC648"},
-    {"sub_82CFCED0", "fnw48: owns lr=0x82CFCF10 / 0x82CFCF24 / 0x82CFCED8"},
+    {"sub_82CFCED0", "fnw48: owns lr=0x82CFCF10/24/D8; fnw54: F80003E4"},
     {"sub_82CFC5E0", "fnw48: owns lr=0x82CFC620"},
     // Helpers of the tokenizer, to tell the two 81080 callers apart by shape.
     {"sub_82A81100", "fnw48: tokenizer skip/escape helper"},
@@ -715,6 +721,30 @@ static constexpr FnWatch kFnWatch[] = {
     {"sub_824843E8", "fnw56 candidate stall #1, between the lazy init and the release"},
     {"sub_823ED888", "fnw56 candidate stall #2, last call before the release"},
     {"sub_824839E8", "fnw56: the allocate-failure cleanup path"},
+    // sub_824866F0 was MISSING from this chain until 2026-10-17: the fnw56 note
+    // listed five calls from sub_8255AE10 and this is the fifth one. It sits
+    // between sub_823ED888 and sub_82C00E50, so "everything after the thread
+    // entry is 0" was leaving a whole call site unwatched. Read and cleared:
+    // 427 lines, 40 direct callees, ZERO back-edges, no kernel imports -- it
+    // cannot spin. Kept as a row anyway, because a cleared candidate that later
+    // starts firing is a finding, and an unwatched call site is how this chain
+    // went wrong once already.
+    {"sub_824866F0", "fnw57: the call fnw56 forgot; 0 back-edges, cleared 2026-10-17"},
+
+    // ---- fnw57: the BE4 flag poll inside sub_824843E8 ----------------------
+    // loc_824865B8 polls guest byte 0x8321F804 with no counter and no backoff.
+    // These four rows say WHICH PART of that neighbourhood is live, so a run that
+    // reaches the loop and a run that stops short of it cannot look the same:
+    //   sub_824843E8  == 0  -> the thread never got to the poll at all
+    //   sub_824843E8  > 0 and sub_82A6D810 == 0  -> parked in the poll on the
+    //                      FIRST iteration, before the loop body's own call
+    //   sub_82A6D810  > 0 and sub_824A2D88 == 0  -> the loop body ran but the only
+    //                      clearer of the flag was NEVER dispatched to
+    //   sub_824A2D88  > 0                          -> the flag was cleared; look again
+    {"sub_82A6D810", "fnw57: the one call inside the BE4 poll body (li r3,1)"},
+    {"sub_824A2D88", "fnw57: SOLE writer of 0x8321F804; zero bl sites, indirect only"},
+    {"sub_82E65808", "fnw57: RtlEnter/Leave pair in the BE2 loop, 2x per iteration"},
+    {"sub_82E439F0", "fnw57: called at the end of each BE2 pass"},
 
     // ---- fnw54: WIDEN THE WATCHING SURFACE ----
     // Why: two wrong verdicts in a row came from the watched set being too small.
@@ -727,9 +757,10 @@ static constexpr FnWatch kFnWatch[] = {
     {"sub_82CFCE88", "fnw54 F80003E4: was 82CFCC28 in the original chain"},
     {"sub_82CFCC28", "fnw54 F80003E4: the node it kept returning to"},
     {"sub_82CFCCA8", "fnw54 F80003E4"},
-    {"sub_82C06AD8", "fnw54 F80003E4: topmost frame on its busiest stacks"},
-    {"sub_82CFCED0", "fnw54 F80003E4"},
-    {"sub_8240AC00", "fnw54 F80003E4: lazy-init wrapper"},
+    // sub_82C06AD8 / sub_82CFCED0 / sub_8240AC00 used to be repeated here as
+    // "fnw54 F80003E4" rows.  DELETED 2026-10-17: fh1_pc_sample() stops at the
+    // first matching name, so each repeat was a permanently-zero row that printed
+    // exactly like a measurement.  Their notes were merged into the live rows above.
     {"sub_824959D8", "fnw54 F80003E4"},
     {"sub_824966B0", "fnw54 F80003E4"},
     {"sub_82496708", "fnw54 F80003E4"},
@@ -1721,7 +1752,81 @@ void fh1_hot_global_report(rex::memory::Memory* mem) {
   }
 }
 
-void fh1_pc_report() {  const std::uint32_t e = g_pc_entries.load(std::memory_order_relaxed);
+// ---- fnw57: THE SPIN FLAG, read directly instead of inferred -----------------
+// sub_824843E8 loc_824865B8 (pinyon_shift_recomp.72.cpp:7299..7330) is a bare
+// flag poll with no counter, no CTR and no backoff:
+//
+//   loc_824865B8:  lwz r3,608(r27); lwz r11,0(r3); lwz r11,44(r11); mtctr; bctrl
+//                  li r3,1 ; bl sub_82A6D810
+//   loc_824865DC:  stb r24,-2043(r31)   -> guest 0x8321F805   (r31 = lis -31966)
+//                  lbz r11,-2044(r30)   -> guest 0x8321F804   <-- THE SPIN FLAG
+//                  cmplwi r11,0 ; beq 0x824865B8
+//
+// Nothing in that body clears the flag. The only stores to it in the whole
+// generated tree are two lines in sub_824A2D88 (recomp.103.cpp:1850/1857), which
+// has ZERO `bl` call sites and is therefore reachable only through an indirect
+// dispatch. If that dispatch never resolves to it, the flag keeps whatever value
+// the XEX image gave it and the thread spins in pure user space with no syscall.
+//
+// Why read the byte instead of trusting the counter chain: "everything after
+// sub_8255AE10 is 0" is consistent with BOTH "never got there" and "parked in the
+// spin". Only the flag's value separates them, and only if the read itself
+// distinguishes unmapped from zero -- which is why UNMAPPED is a third state here
+// and never folded into "0".
+void fh1_spinflag_report(rex::memory::Memory* mem) {
+  static const std::uint32_t kFlag = 0x8321F804u;
+  if (!mem) {
+    return;
+  }
+  const std::uint8_t* p = mem->TranslateVirtual(kFlag);
+  if (!p) {
+    WatchEmit("SPINFLAG %08X = UNMAPPED  -> unknown, NOT zero: the spin bound is\n"
+              "          unreadable, so this says nothing about the loop's state\n",
+              kFlag);
+    return;
+  }
+  const unsigned v = *p;
+  // Positive control, and the reason this is not a one-liner: the neighbour
+  // window is dumped verbatim every beat. A report that can only ever print one
+  // number is a report whose single number can be wrong in a way nobody notices.
+  // Assembled into ONE buffer and shipped in one emit -- 16 separate emits per
+  // beat would be 16 synchronous SD writes a second for a cosmetic extra.
+  char win[160];
+  int n = snprintf(win, sizeof(win), "SPINFLAG win %08X:", kFlag & ~0xFull);
+  for (unsigned i = 0; n > 0 && n < static_cast<int>(sizeof(win)) && i < 16u; ++i) {
+    n += snprintf(win + n, sizeof(win) - static_cast<std::size_t>(n), " %02X",
+                  (unsigned)p[i]);
+  }
+  if (n < 0 || n >= static_cast<int>(sizeof(win))) {
+    WatchEmit("*** SPINFLAG WINDOW TRUNCATED (need %d B, buf %d B) ***\n", n,
+              static_cast<int>(sizeof(win)));
+  } else {
+    n += snprintf(win + n, sizeof(win) - static_cast<std::size_t>(n), "\n");
+    if (n < 0 || n >= static_cast<int>(sizeof(win))) {
+      WatchEmit("*** SPINFLAG WINDOW TRUNCATED ON NEWLINE ***\n");
+    } else {
+      WatchEmit("%s", win);
+    }
+  }
+  WatchEmit("SPINFLAG %08X = %u (%s)\n", kFlag, v,
+            v == 0 ? "ZERO -> loc_824865B8 does NOT return: its test is "
+                     "`beq 0x824865B8`, i.e. it branches BACK while the byte is 0. "
+                     "An unterminated poll here spins forever in user space."
+                   : "NON-ZERO -> the same `beq` is not taken, so the poll exits and "
+                     "falls through to loc_824865F4");
+  WatchEmit("SPINFLAG %08X = %u (adjacent byte, written by the same block)\n",
+            kFlag + 1u, (unsigned)p[1]);
+}
+
+// beat / elapsed_ms are the parameters of fh1_watch_report(), NOT of this function:
+// the FN-WATCH block lives in fh1_watch_report, and an earlier version of this edit
+// put the parameters here, which compiled into "beat was not declared in this scope"
+// inside the wrong function. Measured from sd_tick0() (armGetSystemTick, ns), NOT
+// from frames/30: the frame count is a nominal 30 Hz estimate and drifts, so using it
+// as the clock would put a fabricated axis on the one report meant to carry the real
+// one.
+void fh1_pc_report() {
+  const std::uint32_t e = g_pc_entries.load(std::memory_order_relaxed);
   const std::uint32_t s = g_pc_samples.load(std::memory_order_relaxed);
   const std::uint32_t w = g_pc_written.load(std::memory_order_relaxed);
   // e == 0 means the hook never ran.  That is a different statement from "the guest
@@ -1749,7 +1854,12 @@ void fh1_pc_report() {  const std::uint32_t e = g_pc_entries.load(std::memory_or
 // block in the log is the terminal state even if the run is killed mid-write.  A zero
 // for a watched target is a real answer here -- unlike a memory read of an uncommitted
 // page, this counter can only be zero if the increment never executed.
-void fh1_watch_report() {
+// The FN-WATCH header used to carry NO time axis at all, which is why 2026-10-17 had
+// to compare two runs (fnw55 and fnw56, identical code, identical ~44 s lifetime)
+// purely on counter magnitude, and could not tell "the guest stalled" from "the guest
+// never got that far this time".  A count without a beat number is not a measurement
+// of progress; it is a tally of one attempt.  The heartbeat owns both values.
+void fh1_watch_report(std::uint32_t beat, std::uint64_t elapsed_ms) {
   const int n = fh1_watch::kTargetCount;
   const std::uint32_t all = fh1_watch::g_all_indirect.load(std::memory_order_relaxed);
   std::uint32_t watched = 0;
@@ -1802,7 +1912,22 @@ void fh1_watch_report() {
   // but is not" failure the OOR block below is written to avoid, committed one
   // section after it was documented. Each row is now its own emit, so no row can
   // truncate any other, and a row is only printed if snprintf says it fit.
-  WatchEmit("FN-WATCH cumulative entries (never forgets, all entry paths):\n");
+  {
+    // Same discipline as the rows below: a silently truncated header would eat the
+    // time axis this was added to carry, which is worse than no header at all.
+    char hdr[192];
+    const int hn = snprintf(hdr, sizeof(hdr),
+                            "FN-WATCH cumulative entries beat=%u t=%llu.%03llu s (never "
+                            "forgets, all entry paths):\n",
+                            beat, static_cast<unsigned long long>(elapsed_ms / 1000ull),
+                            static_cast<unsigned long long>(elapsed_ms % 1000ull));
+    if (hn < 0 || hn >= static_cast<int>(sizeof(hdr))) {
+      WatchEmit("*** FN-WATCH HEADER TRUNCATED (need %d B, buf %d B) -- TIME AXIS LOST ***\n",
+                hn, static_cast<int>(sizeof(hdr)));
+    } else {
+      WatchEmit("%s", hdr);
+    }
+  }
   {
     std::uint32_t any = 0;
     for (int i = 0; i < kFnWatchCount; ++i) {
@@ -3434,7 +3559,8 @@ int main(int argc, char** argv) {
       // Counters are in pinyon_shift_pch.h; this only reports them.  Placed here, on
       // the heartbeat, because the harness kills the emulator with taskkill and
       // TerminateProcess runs neither atexit nor signal handlers.
-      fh1_watch_report();
+      fh1_watch_report(frames / 30u,
+                       (fh1_trace::sd_now() - fh1_trace::sd_tick0()) / 1000000ull);
       fh1_pc_report();
       fh1_walk_report();
       // The sweep ring is flushed HERE, once per beat, and never from
@@ -3463,6 +3589,10 @@ int main(int argc, char** argv) {
         // one word and, only if that word is a readable pointer, eight table
         // entries -- so the cost is a handful of TranslateVirtual lookups per beat.
         fh1_hot_global_report(ks->memory());
+        // One byte at a fixed guest address, the whole bound of the BE4 poll in
+        // sub_824843E8. Same reason as the reports above: the harness kills the
+        // emulator, so nothing downstream of this beat gets a second chance.
+        fh1_spinflag_report(ks->memory());
         // The pointer the guest hands to its string parser (sub_82CFC530). The word
           // 'hashing' in an earlier version of this comment was wrong and is
           // retracted: that function is a parser whose return value selects a

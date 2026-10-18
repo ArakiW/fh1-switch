@@ -1,6 +1,14 @@
 ﻿# FH1-Switch 项目状态
 
 > 创建：2026-09-15（M0 第一轮静态审计）
+> **最新：2026-10-17 夜（「客机不出帧」因果链收敛到唯一候选 + 修掉三条仪器缺陷）**
+> 详见 **`docs/INVESTIGATION-STATUS.md`** 与会话日志第 53 节。三条要点：
+> ① 因果链 5 个候选**排除 4 个**，只剩 `sub_824843E8` 里一个轮询客机字节
+> `0x8321F804` 的裸自旋（该字节全树唯一写者 `sub_824A2D88` **零个 `bl` 调用点**）；
+> ② 计数表 3 行**重名**导致永远为 0 的假测量，读取器 2000 行**静默截断**却照常报行数，
+> 两者合起来让第 50 节的关键结论建立在 31% 的函数体视图上；
+> ③ 同代码同时长两轮工作量差 **1400 倍**，**单轮计数不是证据**，须跑 N 轮。
+
 > **最新：2026-09-28 10:40（里程碑 M4-A：Pinyon Shift 路线首次成功链接出 Switch NRO）**
 > 升级：2026-09-19 01:32（**M3-C pipeline 5-stage 完整端到端 PASS**：fxobj_parse.py v1 + fxobj_analyze.py v2 + fxobj_extract_ucode.py v3 + fxobj_hash_ucode.py v4 + fxobj_enrich_meta.py v4 + fxobj_pipeline.py orchestrator；174 .fxobj → **2920 shader entries → 2920 ReXGlue-ready .ucode.bin + .meta.json**；Sub-task B: xenos::ShaderType mapping **100% match**（vs_3_0=1514 → kVertex=0，ps_3_0=1407 → kPixel=1）；Sub-task C: ucode_data_hash XXH3_64 **2920 个全部算出**，2050 unique（70% dedup）；每个 .meta.json 嵌入 `ucode_data_hash_xxh3_64` + `xenos_shader_type` (name + value) + `ucode_size_dwords` = **ReXGlue Shader::Shader 4 参全部就绪**；.fxobj 真实结构确认 = Turn 10 multi-shader container，UPDB build path `&c:\Temp\UPDB\<xx>\<xx>-<xxxxxxxx>.updb` + SDK version 2.0.20680.0；README.md + M3-C-NEXT-STEPS.md 整合文档就位；M1-D 仍待 user push 跑 setup-preview.ps1）
 > 文档基线：`FH1_SWITCH_DEVELOPMENT_PLAN.md` v1.0
