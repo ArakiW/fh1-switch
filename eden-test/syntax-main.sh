@@ -76,7 +76,8 @@ ls -d "$DEVKITPRO/libnx/include" >/dev/null 2>&1 \
 # 25 minutes late, in step 1's wake.  Both use the same $INC and $SLIM_FLAGS in
 # link-trace.sh (steps 2.1 and 2.4).
 rc=0
-for tu in src/fh1_switch_main_extdata.cpp src/fh1_handle_census.cpp; do
+for tu in src/fh1_switch_main_extdata.cpp src/fh1_handle_census.cpp \
+          src/fh1_waiter_search.cpp; do
   echo "--- -fsyntax-only $tu ---"
   if ! aarch64-none-elf-g++ -std=gnu++23 -fsyntax-only -w -fPIC $SLIM \
         "$SL/$tu" $INC 2>&1 | head -30; then

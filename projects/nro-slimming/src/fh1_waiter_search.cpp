@@ -638,3 +638,106 @@ void fh1_waiter_search_tick(rex::memory::Memory* mem, std::uint32_t handle,
   }
 }
 #endif  // FH1_WAITER_SEARCH
+
+// ---------------------------------------------------------------------------
+// WHO POINTS AT A STATIC DISPATCH TABLE, 2026-10-18.
+//
+// The last open question about the stale-handle deadlock: guest slot 0x832E6404 is
+// written by exactly one function, sub_82C00E10, whose only caller that passes the
+// slot is sub_8315E8A8. sub_8315E8A8 has ZERO direct branch sites tree-wide, so it
+// is dispatched indirectly -- and in the decrypted image its pointer sits at guest
+// 0x823C93B0, slot 239 of the static table that starts at 0x823C8C38.
+//
+// A static table is not enough: something must hold a pointer to it. This scans the
+// same three regions for a small FIXED list of table-start pointers and prints where
+// each one is stored, which names the object.
+//
+// ONE pass only (guarded by a std::atomic_flag), and only on the first heartbeat:
+// a vtable pointer is established at construction and never changes, so re-scanning
+// it every beat would be pure cost -- the same reasoning that made the sweep ring
+// budgeted. The regions are page-at-a-time for the reason documented above
+// (per-WORD TranslateVirtual burned an entire 150 s run budget on the first build).
+// ---------------------------------------------------------------------------
+#if FH1_WAITER_SEARCH
+// Plain C++ linkage, NOT extern "C": the sibling entry points in this file
+// (fh1_waiter_search_job_queue_tick, fh1_handle_table_dump) are declared that way in
+// fh1_switch_main_extdata.cpp with a comment explaining that main.o's undefined list
+// carries their mangled names. An extern "C" definition here would mangle differently
+// and fail to link -- which the -fsyntax-only gate cannot catch, so it is worth
+// saying out loud rather than rediscovering in a 25-minute build.
+void fh1_table_ptr_scan_once(rex::memory::Memory* mem) {
+  static std::atomic_flag done = ATOMIC_FLAG_INIT;
+  if (!mem || done.test_and_set(std::memory_order_relaxed)) {
+    return;
+  }
+  // { pointer we are looking for, what it is }
+  //
+  // TARGETING, corrected 2026-10-18 after the first build of this scan reported
+  // NO HIT for both of its original targets (the ordinal-table starts
+  // 0x823C8C38 / 0x823687F0). That was my error, not a negative result: those
+  // 2400-slot runs are the XEX module's ordinal function table -- what
+  // ppc_func_mappings.bin encodes -- and NOTHING stores a pointer to its base,
+  // because it is indexed by ordinal, not referenced by an object.
+  //
+  // What is referenced is the real vtable, and it lives in .bss: the image contains
+  // 0x8315E8A8 at guest 0x831F780C, with 0x8315E870 immediately before it, zeros
+  // all around, and ZERO pointers to 0x831F7808/0x831F780C anywhere in the image.
+  // That is the signature of a vtable the XEX loader fills in at load time.
+  //
+  // So scan for the FUNCTION POINTERS themselves. A hit is then the address of a
+  // vtable slot inside some object, which is what names the object.
+  struct Want {
+    std::uint32_t ptr;
+    const char* what;
+  };
+  static const Want kWant[] = {
+      {0x8315E8A8u, "sub_8315E8A8 -> sub_82C00E10 (THE SLOT WRITER)"},
+      {0x8255AE10u, "sub_8255AE10 (worker thread entry)"},
+      {0x8255AE80u, "sub_8255AE80 (main thread: spawn then wait forever)"},
+  };
+  const int fd = g_fd.load(std::memory_order_acquire);
+  if (fd < 0) {
+    return;
+  }
+  Wsf("TABLE-PTR-SCAN one-shot over %d region(s), %d target(s)\n", kRegionCount,
+      static_cast<int>(sizeof(kWant) / sizeof(kWant[0])));
+  for (const Want& want : kWant) {
+    int total = 0;
+    for (int ri = 0; ri < kRegionCount && total < kMaxHits; ++ri) {
+      const Region& r = kRegions[ri];
+      int here = 0;
+      for (std::uint32_t a = r.lo; a + 4 <= r.hi;) {
+        const std::uint8_t* page = mem->TranslateVirtual(a);
+        if (!page) {
+          a = (a & ~0xFFFu) + 0x1000u;
+          continue;
+        }
+        const std::uint32_t words = 0x1000u - (a & 0xFFFu);
+        for (std::uint32_t k = 0; k + 4 <= words; k += 4) {
+          if (rex::memory::load_and_swap<std::uint32_t>(page + k) == want.ptr) {
+            Wsf("  HIT %-20s addr=%08X  (in %s)  <== %s\n", r.name, a + k, r.name,
+                want.what);
+            ++here;
+            ++total;
+            if (total >= kMaxHits) {
+              break;
+            }
+          }
+        }
+        a += words;
+      }
+      if (here > 0) {
+        Wsf("  -- %s contributed %d hit(s) for %08X\n", r.name, here, want.ptr);
+      }
+    }
+    if (total == 0) {
+      Wsf("  NO HIT for %08X (%s). It is not stored as a plainly aligned 32-bit\n"
+          "      value inside these three regions -- a real result, and it does NOT\n"
+          "      mean the table is unreachable.\n",
+          want.ptr, want.what);
+    } else {
+      Wsf("  total hits for %08X: %d\n", want.ptr, total);
+    }
+  }
+}
+#endif  // FH1_WAITER_SEARCH

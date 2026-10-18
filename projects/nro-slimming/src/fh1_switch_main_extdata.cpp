@@ -221,6 +221,9 @@ void tick(rex::memory::Memory* mem, const char* why);
 // friends, with no namespace component.
 void fh1_waiter_search_tick(rex::memory::Memory* mem, std::uint32_t handle, std::uint32_t owner);
 void fh1_waiter_search_job_queue_tick(rex::memory::Memory* mem);
+// One-shot scan for pointers to the static dispatch tables the deadlocking slot
+// writer lives in. Self-guarded; see its definition for why once is enough.
+void fh1_table_ptr_scan_once(rex::memory::Memory* mem);
 void fh1_handle_table_dump(rex::memory::Memory* mem);
 void fh1_worker_vtable_dump(rex::memory::Memory* mem, std::uint32_t guest_obj,
                             std::uint32_t owner, const char* name);
@@ -3650,6 +3653,10 @@ int main(int argc, char** argv) {
         // guessing a commit state.
         g_str_mem = ks->memory();
         fh1_waiter_search_job_queue_tick(ks->memory());
+        // Once per process: find whatever holds a pointer to the static dispatch
+        // tables the deadlocking slot writer lives in. Self-guarded, so calling it
+        // on every beat costs one relaxed atomic load after the first.
+        fh1_table_ptr_scan_once(ks->memory());
         fh1_handle_table_dump(ks->memory());
         fh1_boot_gate_report(ks->memory());
         // The global the two hottest functions (31,022 calls) dereference.  Reads
