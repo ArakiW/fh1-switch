@@ -2426,30 +2426,58 @@ void dump_thread_states(rex::system::KernelState* kernel_state, const char* why)
         start_readable = true;
       }
     }
+    // The caller's return address, spilled by the wait wrapper itself.
+    //
+    // sub_82465EC0 begins  mflr r12 / stw r12,-8(r1) / stwu r1,-128(r1),  and every
+    // parked thread's lr is 0x82465EF8 -- an address INSIDE that wrapper.  So all of
+    // them arrived through the guest's own wait wrapper rather than by calling the
+    // host import directly, which makes `lr` useless for telling them apart: it is
+    // the same value for all of them.  What differs is the CALLER, and the wrapper
+    // spilled it: *(sp-8) holds r12, the return address of whoever called
+    // sub_82465EB8.  That is the one word that names the waiter's caller, and it was
+    // not being printed even though `sp` right next to it already was.
+    //
+    // UNMAPPED is a third state and never folds into 0: a zero here would read as
+    // "the caller was address 0", which is a claim rather than a measurement.
+    std::uint32_t caller_lr = 0;
+    bool caller_ok = false;
+    if (sp != 0) {
+      if (const auto* cp = kernel_state->memory()->TranslateVirtual(sp - 8)) {
+        caller_lr = rex::memory::load_and_swap<std::uint32_t>(cp);
+        caller_ok = true;
+      }
+    }
+
+    // ONE snprintf for the whole row.  The previous version built the row, then
+    // appended start= and caller_lr= with two `snprintf(line + n - 1, ...)` calls and
+    // a `line[n - 1] = '\n'` after each.  That drifts by one byte per append and turns
+    // the final digit of the previous field into a newline, so the second build
+    // printed `start= caller_lr=<0x7f 0xDA>82C07068BEBEBEBE` -- the values were IN the
+    // line, just displaced into garbage.  It looked like "the probe read nothing"
+    // rather than "the probe's formatter is wrong", which is the worst kind of
+    // failure: a correct measurement rendered unreadable.
+    char start_buf[16];
+    char caller_buf[16];
+    if (start_readable) {
+      std::snprintf(start_buf, sizeof(start_buf), "%08X", start);
+    } else {
+      std::snprintf(start_buf, sizeof(start_buf), "UNMAPPED");
+    }
+    if (caller_ok) {
+      std::snprintf(caller_buf, sizeof(caller_buf), "%08X", caller_lr);
+    } else {
+      std::snprintf(caller_buf, sizeof(caller_buf), "UNMAPPED");
+    }
+    // Marker appended as part of the SAME call for the same reason.
+    const char* worker_mark =
+        (start_readable && start == kWorkerStart) ? "   <== THIS IS THE sub_8255AE10 WORKER" : "";
+
     n = std::snprintf(line, sizeof(line),
                       "  '%s' F-handle=%08X guest=%08X %s lr=%08X r30=%08X r31=%08X "
-                      "disp=%08X indir=%08X tid=%08X start=%s\n",
+                      "disp=%08X indir=%08X tid=%08X start=%s caller_lr=%s%s\n",
                       t->name().c_str(), t->handle(), gobj0,
                       t->is_running() ? "run" : "---", lr, r30, r31, disp, indirect, tid,
-                      start_readable ? "" : "UNMAPPED");
-    if (start_readable) {
-      // Only rewrite when there is room; otherwise the row above loses its start
-      // value, which is the whole point of this column. House rule: a row that does
-      // not fit is a bug in the table, not a reason to ship half of it.
-      const int extra = std::snprintf(line + n - 1, sizeof(line) - static_cast<size_t>(n - 1),
-                                      "%08X", start);
-      if (extra > 0) {
-        n += extra;
-        line[n - 1] = '\n';
-      }
-    }
-    if (start_readable && start == kWorkerStart) {
-      const int m2 = std::snprintf(line + n - 1, sizeof(line) - static_cast<size_t>(n - 1),
-                                   "   <== THIS IS THE sub_8255AE10 WORKER\n");
-      if (m2 > 0) {
-        n += m2;
-      }
-    }
+                      start_buf, caller_buf, worker_mark);
     if (n < 0 || n >= static_cast<int>(sizeof(line))) {
       char bad[128];
       const int bn = std::snprintf(bad, sizeof(bad),
