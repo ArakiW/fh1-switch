@@ -755,6 +755,44 @@ static constexpr FnWatch kFnWatch[] = {
     {"sub_82E65808", "fnw57: RtlEnter/Leave pair in the BE2 loop, 2x per iteration"},
     {"sub_82E439F0", "fnw57: called at the end of each BE2 pass"},
 
+    // ---- fnw59: WHICH CALLER OF sub_823E91C0 ADMITTED THE WORKER'S WAIT ----
+    // Both parked threads report caller_r12 = 0x823E91D4, i.e. both entered the wait
+    // wrapper from sub_823E91C0.  The main thread's route is direct and known
+    // (recomp.186.cpp:4066, inside sub_8255AE80).  The worker's route is unknown.
+    //
+    // sub_823E91C0 has 24 distinct direct callers tree-wide.  Two are already
+    // excluded by measurement:
+    //   sub_8255AE80  the main thread's own route
+    //   sub_825A6328  the obj+0x8E0 pair, zero samples in every run
+    // The remaining 22 are listed here so one run names the layer directly, which is
+    // narrower than working through sub_824843E8's 54 indirect dispatch sites.
+    //
+    // GATE FIRST: this table is scanned with first-match-wins, so a duplicated name
+    // is a row that prints 0 forever. sub_8255AE80 and sub_825A6328 are deliberately
+    // NOT added even though they appear above; fnwatch-name-check.py catches that.
+    {"sub_82BAC498", "fnw59: caller of sub_823E91C0"},
+    {"sub_82D4DE30", "fnw59: caller of sub_823E91C0"},
+    {"sub_82DCCDF0", "fnw59: caller of sub_823E91C0 (2 sites)"},
+    {"sub_82C0C8C8", "fnw59: caller of sub_823E91C0"},
+    {"sub_82DD7418", "fnw59: caller of sub_823E91C0"},
+    {"sub_8259F3E8", "fnw59: caller of sub_823E91C0 (2 sites)"},
+    {"sub_82BAF5D0", "fnw59: caller of sub_823E91C0"},
+    {"sub_82E4B3A0", "fnw59: caller of sub_823E91C0"},
+    {"sub_82471690", "fnw59: caller of sub_823E91C0"},
+    {"sub_82C16C18", "fnw59: caller of sub_823E91C0"},
+    {"sub_82BAD440", "fnw59: caller of sub_823E91C0"},
+    {"sub_82CBE818", "fnw59: caller of sub_823E91C0"},
+    {"sub_82472908", "fnw59: caller of sub_823E91C0 (2 sites)"},
+    {"sub_82473090", "fnw59: caller of sub_823E91C0 (2 sites)"},
+    {"sub_82DB8630", "fnw59: caller of sub_823E91C0"},
+    {"sub_82D6AC60", "fnw59: caller of sub_823E91C0 (2 sites)"},
+    {"sub_82D65608", "fnw59: caller of sub_823E91C0"},
+    {"sub_82CBF4E0", "fnw59: caller of sub_823E91C0"},
+    {"sub_82E4B478", "fnw59: caller of sub_823E91C0"},
+    {"sub_82DC84E8", "fnw59: caller of sub_823E91C0 (3 sites)"},
+    {"sub_8246E8F8", "fnw59: caller of sub_823E91C0"},
+    {"sub_82E4B2D0", "fnw59: caller of sub_823E91C0"},
+
     // ---- fnw58: THE DOUBLE-CREATE.  The root cause in one row ---------------
     // The fence post, read straight out of the recompiled code:
     //
