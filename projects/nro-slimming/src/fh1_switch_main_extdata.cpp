@@ -2385,15 +2385,16 @@ void dump_thread_states(rex::system::KernelState* kernel_state, const char* why)
     }
     std::uint32_t lr = 0, r30 = 0, r31 = 0, disp = 0, indirect = 0;
     std::uint32_t sp = 0;
-    if (auto* ts = t->thread_state()) {
-      if (auto* ctx = ts->context()) {
-        lr = static_cast<std::uint32_t>(ctx->lr);
-        r30 = ctx->r30.u32;
-        r31 = ctx->r31.u32;
-        disp = ctx->dispatch_address;
-        indirect = ctx->last_indirect_target;
-        sp = ctx->r1.u32;
-      }
+    // Hoisted so r12 stays reachable after the block that populated it.
+    const auto* ctx =
+        (t->thread_state() != nullptr) ? t->thread_state()->context() : nullptr;
+    if (ctx) {
+      lr = static_cast<std::uint32_t>(ctx->lr);
+      r30 = ctx->r30.u32;
+      r31 = ctx->r31.u32;
+      disp = ctx->dispatch_address;
+      indirect = ctx->last_indirect_target;
+      sp = ctx->r1.u32;
     }
     // The thread's OWN identity, read out of its guest XThread struct.
     //
@@ -2414,6 +2415,8 @@ void dump_thread_states(rex::system::KernelState* kernel_state, const char* why)
     static const std::uint32_t kGuestTidOff = 0x14Cu;
     static const std::uint32_t kGuestStartOff = 0x150u;
     static const std::uint32_t kWorkerStart = 0x8255AE10u;  // sub_8255AE10
+    static const std::uint32_t kGuestLo = 0x82000000u;      // image base .. image end
+    static const std::uint32_t kGuestHi = 0x84000000u;
     std::uint32_t tid = 0, start = 0;
     bool start_readable = false;
     const std::uint32_t gobj0 = t->guest_object();
@@ -2426,27 +2429,30 @@ void dump_thread_states(rex::system::KernelState* kernel_state, const char* why)
         start_readable = true;
       }
     }
-    // The caller's return address, spilled by the wait wrapper itself.
+    // The CALLER of the wait wrapper, taken from r12 -- and this one is derived from
+    // the helper's actual shape rather than guessed.
     //
-    // sub_82465EC0 begins  mflr r12 / stw r12,-8(r1) / stwu r1,-128(r1),  and every
-    // parked thread's lr is 0x82465EF8 -- an address INSIDE that wrapper.  So all of
-    // them arrived through the guest's own wait wrapper rather than by calling the
-    // host import directly, which makes `lr` useless for telling them apart: it is
-    // the same value for all of them.  What differs is the CALLER, and the wrapper
-    // spilled it: *(sp-8) holds r12, the return address of whoever called
-    // sub_82465EB8.  That is the one word that names the waiter's caller, and it was
-    // not being printed even though `sp` right next to it already was.
+    // sub_82465EC0 begins  mflr r12 ; bl __savegprlr_28 ; stwu r1,-128(r1), and
+    // __savegprlr_N is not a host function at all: phase_register.cpp:523-526
+    // registers those helpers as guest PPC stubs out of the binary's own sections,
+    // and sig_scanner.cpp:112-116 describes the shape as a run of `stw rN, off(r12)`
+    // followed by `stw r0, 8(r12)` and `blr`.  r0 at that instant is the return
+    // address of whoever called the wrapper, and mflr r12 just put it in r12, so
+    // **r12 IS the caller's return address**, and the helper also spilled it to guest
+    // address r12+8.
     //
-    // UNMAPPED is a third state and never folds into 0: a zero here would read as
-    // "the caller was address 0", which is a claim rather than a measurement.
-    std::uint32_t caller_lr = 0;
-    bool caller_ok = false;
-    if (sp != 0) {
-      if (const auto* cp = kernel_state->memory()->TranslateVirtual(sp - 8)) {
-        caller_lr = rex::memory::load_and_swap<std::uint32_t>(cp);
-        caller_ok = true;
-      }
-    }
+    // The previous column read *(sp-8) and got BEBEBEBE / FFFFFFFF / 00000000: that
+    // offset was invented.  r12 may since have been clobbered by the intervening
+    // `bl sub_82A7C200` (r12 is volatile in the PPC ABI), and this column is
+    // self-checking about that: r12 either prints as a plausible guest code address,
+    // in which case it IS the caller, or as obvious garbage, which is itself the
+    // answer and saves guessing at a second offset.
+    // r12 comes from the ctx captured above; ctx is null-safe here because a thread
+    // with no live context also has no meaningful caller.
+    const std::uint32_t r12 = ctx ? ctx->r12.u32 : 0u;
+    const bool r12_plausible = (r12 >= kGuestLo && r12 <= kGuestHi);
+    char caller_buf[16];
+    std::snprintf(caller_buf, sizeof(caller_buf), "%s%08X", r12_plausible ? "" : "?", r12);
 
     // ONE snprintf for the whole row.  The previous version built the row, then
     // appended start= and caller_lr= with two `snprintf(line + n - 1, ...)` calls and
@@ -2457,24 +2463,17 @@ void dump_thread_states(rex::system::KernelState* kernel_state, const char* why)
     // rather than "the probe's formatter is wrong", which is the worst kind of
     // failure: a correct measurement rendered unreadable.
     char start_buf[16];
-    char caller_buf[16];
     if (start_readable) {
       std::snprintf(start_buf, sizeof(start_buf), "%08X", start);
     } else {
       std::snprintf(start_buf, sizeof(start_buf), "UNMAPPED");
     }
-    if (caller_ok) {
-      std::snprintf(caller_buf, sizeof(caller_buf), "%08X", caller_lr);
-    } else {
-      std::snprintf(caller_buf, sizeof(caller_buf), "UNMAPPED");
-    }
-    // Marker appended as part of the SAME call for the same reason.
     const char* worker_mark =
         (start_readable && start == kWorkerStart) ? "   <== THIS IS THE sub_8255AE10 WORKER" : "";
 
     n = std::snprintf(line, sizeof(line),
                       "  '%s' F-handle=%08X guest=%08X %s lr=%08X r30=%08X r31=%08X "
-                      "disp=%08X indir=%08X tid=%08X start=%s caller_lr=%s%s\n",
+                      "disp=%08X indir=%08X tid=%08X start=%s caller_r12=%s%s\n",
                       t->name().c_str(), t->handle(), gobj0,
                       t->is_running() ? "run" : "---", lr, r30, r31, disp, indirect, tid,
                       start_buf, caller_buf, worker_mark);
