@@ -16,6 +16,14 @@
 //          payload (entry_count * 12 B): { u32 guest, u32 ordinal }
 //      written in the order the runtime iterates today.
 //
+// The emitted host table is SELF-CONTAINED: it declares exactly the symbols
+// it references with DECLARE_REX_FUNC (defined in pinyon_shift_pch.h)
+// instead of including the aggregate pinyon_shift_funcs.h. That header is
+// emitted per module by rexglue, and one facade copy of it was truncated to
+// 0 B, which broke the facade host tables with thousands of
+// "'sub_...' was not declared in this scope" errors. The table therefore
+// does not depend on it.
+//
 // The point of `ordinal` instead of a raw function pointer is to keep the
 // blob link-base independent: the loader fills in kHostTable[ordinal] at
 // boot, after ld has placed every host function.
@@ -139,7 +147,17 @@ bool WriteHostTableCpp(const std::string& path,
   out << "// kHostTable[] is consumed by the runtime loader to resolve the\n";
   out << "// compact {guest, ordinal} blob into a runtime PPCFuncMapping[].\n";
   out << "#include \"pinyon_shift_pch.h\"\n";
-  out << "#include \"pinyon_shift_funcs.h\"\n\n";
+  out << "#include <cstddef>\n\n";
+  // Self-contained declarations: exactly the symbols kHostTable[] below
+  // references, so this TU does not depend on the aggregate
+  // pinyon_shift_funcs.h. DECLARE_REX_FUNC is defined in pinyon_shift_pch.h
+  // and is the very macro that aggregate header used for every symbol kind
+  // (guest functions, register thunks, __imp__* host imports), so the
+  // declarations emitted here are byte-for-byte the ones it provided.
+  for (const std::string& host : hosts) {
+    out << "DECLARE_REX_FUNC(" << host << ");\n";
+  }
+  out << "\n";
   out << "namespace " << ns << " {\n";
   out << "::PPCFunc* kHostTable[] = {\n";
   for (std::size_t i = 0; i < hosts.size(); ++i) {

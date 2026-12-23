@@ -60,6 +60,13 @@ class SwitchGraphicsSystem final : public rex::system::IGraphicsSystem {
   // defaults (provider()/presenter() return nullptr; the SetInterrupt/
   // InitializeRingBuffer/etc. no-ops). Override the ones we actually wire.
 
+  // The guest registers its graphics ISR here (xboxkrnl_video.cpp's
+  // VdSetGraphicsInterruptCallback_entry forwards to this).  The base class
+  // records it in the program-wide GpuInterruptCallback that the host's
+  // vblank dispatcher fires; this override only adds a trace line so the
+  // registration is visible in the log.
+  void SetInterruptCallback(uint32_t callback, uint32_t user_data) override;
+
   // Internal helpers used by the standalone .nro harness too.
   bool Initialize(bool headless = false);
   void ShutdownImpl();

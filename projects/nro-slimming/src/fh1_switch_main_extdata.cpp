@@ -42,17 +42,27 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+#include <pthread.h>
+
 #include <cstdint>
 #include <cstdarg>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <atomic>
+#include <chrono>
 #include <exception>
 #include <typeinfo>
 #include <utility>
 #include <vector>
 
+#include <rex/memory/guest_watch.h>
+// cutJV (2026-10-24): the address-kind diagnostic's compile-time switch.
+// Included explicitly so the heartbeat's `#if FH1_ADDR_KIND` cannot silently
+// evaluate to 0 in a unit that never saw the definition.
+#include <rex/memory/addr_kind.h>
 #include <rex/runtime.h>
+#include <rex/thread/mutex.h>
 #include <rex/ppc/func.h>
 #include <rex/system/gpu_plugin.h>
 #include <rex/kernel/init.h>
@@ -177,6 +187,15 @@ extern volatile std::size_t kHostTableSize;
 #ifndef FH1_HOSTPTR_SCAN
 #define FH1_HOSTPTR_SCAN 0
 #endif
+// cutJX (2026-10-24): the dedicated context-leak scan has its OWN switch.
+// It defaults to FH1_HOSTPTR_SCAN so that a build which already ships the
+// host-pointer probe also ships this one without any build-system edit, and
+// the two TUs that need the macro (this file and fh1_hostptr_scan.cpp) then
+// always agree.  At RUN time it is off unless sdmc:/fh1_ctxleak.cfg says
+// on=1, so the A/B artefact carries the code but never runs it.
+#ifndef FH1_CTXLEAK_SCAN
+#define FH1_CTXLEAK_SCAN FH1_HOSTPTR_SCAN
+#endif
 #ifndef FH1_HANDLE_CENSUS
 #define FH1_HANDLE_CENSUS 0
 #endif
@@ -208,6 +227,15 @@ void init();
 void tick(rex::memory::Memory* mem, const char* why);
 }  // namespace fh1_hostptr_scan
 
+// cutJX (2026-10-24): the dedicated context-leak scan.  Its own compile-time
+// switch (FH1_CTXLEAK_SCAN, in fh1_hostptr_scan.cpp) and its own runtime
+// switch (sdmc:/fh1_ctxleak.cfg with on=1), so the A/B artefact carries the
+// code but never runs it.
+namespace fh1_ctxleak_scan {
+void init();
+void tick(rex::memory::Memory* mem, rex::system::KernelState* ks, const char* why);
+}  // namespace fh1_ctxleak_scan
+
 namespace fh1_handle_census {
 void tick(rex::system::KernelState* ks, const char* why);
 }  // namespace fh1_handle_census
@@ -227,6 +255,33 @@ void fh1_table_ptr_scan_once(rex::memory::Memory* mem);
 void fh1_handle_table_dump(rex::memory::Memory* mem);
 void fh1_worker_vtable_dump(rex::memory::Memory* mem, std::uint32_t guest_obj,
                             std::uint32_t owner, const char* name);
+
+// ---------------------------------------------------------------------------
+// The RtlLeaveCriticalSection step probe, which lives in the SDK.
+//
+// rexglue's src/kernel/xboxkrnl/xboxkrnl_rtl.cpp records a step marker in
+// RtlLeaveCriticalSection_entry and keeps the last 32 of them in a lock-free
+// ring.  The guest's worker thread is parked inside that call, and the ring
+// says which of the two mutexes on that path it is waiting for.  This side
+// only reads the ring out of a process that is about to be killed.
+//
+// WEAK on purpose.  Some builds link the PREBUILT SDK archive, whose
+// xboxkrnl_rtl.o predates the probe, and a strong undefined reference there
+// is a link error with no diagnostic value.  A weak reference resolves to the
+// null address instead, and the call site checks for it.
+extern "C" void fh1_cs_leave_probe_dump() __attribute__((weak));
+
+// The wait / event observation dump (SDK: src/system/xobject.cpp).  Same weak
+// trick and the same reason: it reads the SDK's table of waits that entered
+// and never returned, plus the guest-visible dispatch header of every object
+// that was set or waited on.  The harness ends a run with taskkill, and
+// Windows TerminateProcess runs neither atexit handlers nor signal handlers,
+// so a dump wired to those produces nothing.
+//
+// WEAK: the prebuilt SDK archive predates the probe, and a strong undefined
+// reference there is a link error with no diagnostic value.  A weak reference
+// resolves to the null address instead, and the call site checks for it.
+extern "C" void fh1_wait_probe_dump() __attribute__((weak));
 
 // ---------------------------------------------------------------------------
 // The three symbols the linker needs when the census is OFF.
@@ -269,6 +324,18 @@ void fh1_walk_probe(std::uint32_t count, std::uint32_t begin, std::uint32_t end,
   (void)owner_a;
   (void)owner_b;
   (void)base;
+}
+
+void fh1_tblwalk_enter(std::uint8_t* base, std::uint32_t start, std::uint32_t r20) {
+  (void)base;
+  (void)start;
+  (void)r20;
+}
+
+void fh1_tblwalk_probe(std::uint8_t* base, std::uint32_t cur, std::uint32_t end) {
+  (void)base;
+  (void)cur;
+  (void)end;
 }
 
 namespace fh1_watch {
@@ -326,14 +393,21 @@ void WatchEmit(const char* fmt, ...) {
       return;
     }
   }
-  char buf[512];
+  // cutFO: 512 bytes was not enough.  A longer report was truncated mid-word and
+  // the newline was cut with it, so the next report was glued onto the truncated
+  // one after a NUL byte -- which is exactly how a live census looks like a
+  // census that died half way through a run.
+  char buf[8192];
   va_list ap;
   va_start(ap, fmt);
   int n = vsnprintf(buf, sizeof(buf), fmt, ap);
   va_end(ap);
   if (n > 0) {
     if (n > static_cast<int>(sizeof(buf))) {
+      // Say so instead of shipping a report that looks complete but is not.
       n = static_cast<int>(sizeof(buf));
+      (void)!write(fd, "*** REPORT TRUNCATED AT 8191 B -- THE REST IS MISSING ***\n",
+                   54);
     }
     (void)!write(fd, buf, static_cast<size_t>(n));
   }
@@ -425,7 +499,79 @@ static constexpr int kGfxTargetCount = int(sizeof(kGfxTargets) / sizeof(kGfxTarg
 static std::atomic<std::uint32_t> g_gfx_inband{0};
 static std::atomic<std::uint32_t> g_gfx_hits[kGfxTargetCount];
 
-[[gnu::noinline]] void fh1_watch::Count(std::uint32_t target) {  fh1_watch::g_all_indirect.fetch_add(1u, std::memory_order_relaxed);
+// M2_PROBE xstart.entry -- sink for the guest-side entry probe.
+//
+// The guest's xstart is entered twice but the host's own entry sites only
+// account for one of them, so the probe has to live in the guest.  It is
+// declared with a local extern "C" in recomp.167.cpp so the shared PCH
+// (and therefore the other 233 recomp TUs) stay untouched.
+//
+// Record here, print from the heartbeat: the probe must never write to the
+// SD card from the guest's execution path.
+static constexpr std::uint32_t kXstartProbeMax = 16u;
+static std::atomic<std::uint32_t> g_xstart_probe_n{0};
+static std::atomic<std::uint32_t> g_xstart_probe_lr[kXstartProbeMax];
+static std::atomic<std::uint32_t> g_xstart_probe_disp[kXstartProbeMax];
+
+// M2_PROBE ctorwalk.entry -- sink for the walker probe.
+//
+// Same discipline as the xstart probe: record in the guest, print from
+// the heartbeat, never write to the SD card from the guest's path.
+static constexpr std::uint32_t kCtorWalkProbeMax = 16u;
+static std::atomic<std::uint32_t> g_ctorwalk_probe_n{0};
+static std::atomic<std::uint32_t> g_ctorwalk_probe_lr[kCtorWalkProbeMax];
+static std::atomic<std::uint32_t> g_ctorwalk_probe_disp[kCtorWalkProbeMax];
+
+extern "C" void fh1_ctorwalk_entry_probe(std::uint32_t lr, std::uint32_t disp) {
+  const std::uint32_t n = g_ctorwalk_probe_n.fetch_add(1u, std::memory_order_relaxed);
+  if (n < kCtorWalkProbeMax) {
+    g_ctorwalk_probe_lr[n].store(lr, std::memory_order_relaxed);
+    g_ctorwalk_probe_disp[n].store(disp, std::memory_order_relaxed);
+  }
+}
+
+extern "C" void fh1_xstart_entry_probe(std::uint32_t lr, std::uint32_t disp) {
+  const std::uint32_t n = g_xstart_probe_n.fetch_add(1u, std::memory_order_relaxed);
+  if (n < kXstartProbeMax) {
+    g_xstart_probe_lr[n].store(lr, std::memory_order_relaxed);
+    g_xstart_probe_disp[n].store(disp, std::memory_order_relaxed);
+  }
+}
+
+// EVERY indirect dispatch target, 2026-10-20.
+//
+// WHY.  g_all_indirect counts the dispatches but not their destinations, so a
+// run could say "7 indirect calls" without saying where they went.  There
+// are only SEVEN of them in a whole run, which makes them the cheapest
+// possible discriminator between the two remaining hypotheses for the
+// guest's second entry into its own entry point:
+//
+//   (a) the guest branches to 0x82A6FBC0 (or one of its 12 interior
+//       re-entry labels) through an indirect dispatch -- then one of the
+//       recorded targets IS an xstart address;
+//   (b) the guest calls it directly -- then no recorded target is an
+//       xstart address, and the "zero direct call sites" claim has to be
+//       re-checked.
+//
+// The xstart window has its own counter, so the answer does not depend on
+// reading the ring at all.  Cost on the dispatch path: one compare and,
+// for the first 64 dispatches of the run, one store.  No I/O here; the
+// heartbeat prints it.
+static constexpr std::uint32_t kAllRing = 64u;
+static std::atomic<std::uint32_t> g_all_ring[kAllRing];
+static std::atomic<std::uint32_t> g_xstart_alias_hits{0};
+static constexpr std::uint32_t kXstartLo = 0x82A6FBC0u;
+static constexpr std::uint32_t kXstartHi = 0x82A6FD68u;
+
+[[gnu::noinline]] void fh1_watch::Count(std::uint32_t target) {
+  const std::uint32_t seq = fh1_watch::g_all_indirect.fetch_add(1u, std::memory_order_relaxed);
+  const std::uint32_t seq_n = seq + 1u;
+  if (seq_n <= kAllRing) {
+    g_all_ring[seq_n - 1u].store(target, std::memory_order_relaxed);
+  }
+  if (target >= kXstartLo && target <= kXstartHi) {
+    g_xstart_alias_hits.fetch_add(1u, std::memory_order_relaxed);
+  }
   // The guest graphics band, and the one function-pointer hop above it.  Checked BEFORE
   // the 0x82A7 early-out below, because these addresses are outside that block and would
   // otherwise be dropped without ever being counted.
@@ -492,6 +638,10 @@ namespace {
 constexpr std::uint32_t kPcSampleStride = 1;
 constexpr std::uint32_t kPcRing = 1024;
 const char* g_ring_fn[kPcRing] = {};std::uint32_t g_ring_base[kPcRing] = {};
+// cutEL: the HOST THREAD that produced each sample.  The ring is global, so
+// without this the samples of every guest thread are interleaved and a
+// merely HOT function looks like the place a thread is stuck.
+std::uint32_t g_ring_tid[kPcRing] = {};
 std::atomic<std::uint32_t> g_pc_entries{0};
 std::atomic<std::uint32_t> g_pc_samples{0};
 std::atomic<std::uint32_t> g_pc_written{0};
@@ -852,15 +1002,869 @@ static constexpr FnWatch kFnWatch[] = {
     {"sub_82C010A0", "fnw54 parked workers: has a self-branch AFTER taking a CS"},
     {"sub_82A7C890", "fnw54 parked workers"},
     {"sub_82A7D410", "fnw54 parked workers: outermost frame"},
+
+    // ---- fnw77: WHO WALKS THE CONSTRUCTOR TABLE, AND HOW OFTEN ----------
+    //
+    // THE QUESTION.  sub_8315E8A8 (the ctor that creates the semaphore into slot
+    // 0x832E6404) is measured at entries=2, so the semaphore is created twice and
+    // the slot is overwritten between the two creations.  The main thread then
+    // waits on the FIRST handle while the worker releases the SECOND.  The whole
+    // bug reduces to one question: WHO calls sub_8315E8A8 twice?
+    //
+    // WHAT IS ALREADY PROVEN STATICALLY (2026-10-19, all big-endian, all with a
+    // positive control):
+    //
+    //  * The walker is sub_82A7C738 (recomp.159.cpp:18708).  It walks TWO tables:
+    //      Table1  [0x8321D7B4, 0x8321D7CC)  =  6 entries  (loop @0x82A7C788,
+    //             indirect call's return address is 0x82A7C7A4) -- walked FIRST,
+    //             and its loop checks r3 != 0 and aborts the whole walk;
+    //      Table2  [0x831F0010, 0x8321D7B0)  =  46568 entries (loop @0x82A7C7D4,
+    //             indirect call's return address is 0x82A7C7F0) -- walked SECOND,
+    //             and its loop does NOT check r3.
+    //  * Table2 has 10075 non-zero entries and NOT ONE repeated value, so the
+    //    table cannot call the same ctor twice by itself.
+    //  * sub_8315E8A8 IS a Table2 entry: index 7679 (16.49% through the table).
+    //  * The walker has exactly ONE static call site in the whole recomp tree:
+    //    xstart at recomp.167.cpp:18074.  xstart itself has ZERO static call
+    //    sites, so xstart is the guest module entry point and the HOST calls it.
+    //  * sub_8255AE80 -- the function that starts the worker and then waits on
+    //    the slot -- is NOT in either table.  It has exactly one static call
+    //    site: sub_8255EB08 at recomp.201.cpp:3653.
+    //
+    // THE CONTRADICTION THAT NEEDS A RUNTIME COUNT.  xstart calls sub_82A6F9D8
+    // at line 18049 and only reaches the table walk at line 18074.  If the main
+    // thread is parked inside sub_82A6F9D8's chain, xstart never reaches the
+    // walk, yet sub_8315E8A8 demonstrably ran.  So the table must be walked
+    // from somewhere else, or more than once.  The ONLY measurement that
+    // settles it is the walker's own entry count.
+    //
+    // ROW SEMANTICS.  FH1_CALL_CENSUS=1 puts FH1_PC_SAMPLE(#name, base) inside
+    // the DEFINE_REX_FUNC forwarder, so entries= is the TRUE number of entries
+    // into that guest function -- including entries made through the ctor
+    // table's indirect call, which is a plain call of the registered forwarder.
+    // Every name below was verified to exist as a real DEFINE_REX_FUNC in the
+    // recomp tree BEFORE being added, because a name that does not exist prints
+    // a permanently-zero row that reads exactly like a measurement.
+    {"sub_82A7C738", "fnw77 THE KEY: the ctor-table walker -- entries = times the table was walked"},
+    {"xstart", "fnw77: the guest module entry point -- entries = times the host entered it"},
+    {"sub_8255EB08", "fnw77: calls sub_8255AE80 directly (recomp.201.cpp:3653)"},
+    {"sub_8255AE80", "fnw77: starts worker sub_8255AE10, then waits on slot 0x832E6404"},
+    {"sub_82A6F9D8", "fnw77: xstart's call at line 18049, BEFORE the table walk at 18074"},
+    {"sub_82A7CA40", "fnw77: xstart's call at line 18039"},
+    {"sub_82A838A0", "fnw77: xstart's call at line 18064"},
+    {"sub_82A7C818", "fnw77: xstart's call at line 18068"},
+    // fnw81: the four guest functions whose TAIL BRANCH lands inside the
+    // xstart body (0x82A6FBC0-0x82A6FD68).  Found by decoding every bl/b
+    // in the decrypted image: 387599 bl + 243477 b, of which exactly seven
+    // branch into that window.  0x828EDBC4 -> 0x82A6FBC8 is the only one
+    // that re-runs all four xstart callees AND the global-constructor
+    // table walk, so it is the candidate for the second init pass.
+    {"sub_828EDB28", "fnw81: holds b 0x82A6FBC8 (tail branch INTO xstart)"},
+    {"sub_828EDC98", "fnw81: holds b 0x82A6FD2C/0x82A6FCC8/0x82A6FD44"},
+    {"sub_829D5BD0", "fnw81: holds b 0x82A6FC6C"},
+    {"sub_829D6C90", "fnw81: holds b 0x82A6FD50"},
+    // fnw89: the 12-byte pool at 0x83487978 (4096 entries, 6 u16 each) and the
+    // 4-entry table at 0x83487954.  These are the functions the static
+    // enumeration (eden-test/_scratch/cutR-writers3.py) found to touch the
+    // pool, plus the spinner's caller chain.  The entry counts are the
+    // discriminator the parent asked for: a function that runs ONCE is a
+    // startup initialiser, a function that runs thousands of times is in the
+    // per-attempt path.
+    {"sub_82CBCC58", "fnw89: THE SPINNER -- pool[page].f6 = f6+1 (recomp.64)"},
+    {"sub_82449608", "fnw89: the spinner's only caller (recomp.82)"},
+    {"sub_8255AE10", "fnw89: the worker thread body"},
+    {"sub_82CC5E58", "fnw89: ONE-TIME pool+table initialiser (recomp.0)"},
+    {"sub_824090B0", "fnw89: the GUARDED caller of sub_82CC5E58 (recomp.75)"},
+    {"sub_82CBC8B8", "fnw89: 4-entry TABLE initialiser (recomp.52)"},
+    {"sub_82CC5F48", "fnw89: FULL 12-byte entry re-init, writes f6 (recomp.74)"},
+    {"sub_82410630", "fnw89: single entry, f6 = f6-1 (recomp.137)"},
+    {"sub_8240ACB0", "fnw89: the caller of sub_82410630 (recomp.216)"},
+    {"sub_8240AC00", "fnw89: the localisation singleton (recomp.227)"},
+    {"sub_82CBC9F8", "fnw89: pool f10 + table (recomp.50)"},
+    {"sub_82CBC940", "fnw89: pool f10/f0 (recomp.170)"},
+    {"sub_82CBCB40", "fnw89: 4-entry table (recomp.119)"},
+    {"sub_82CBCDC8", "fnw89: pool f2 (recomp.198)"},
+
+    // ---- fnw90: THE WORKER'S CYCLE, measured at runtime (2026-10-22) ----
+    //
+    // The heartbeat thread snapshot puts the worker thread (guest object
+    // 30033018, entry sub_8255AE10) at guest PC 0x824713FC, which resolves to
+    // sub_82470CB0 + 0x74C == `bl __imp__RtlLeaveCriticalSection`
+    // (pinyon_shift_recomp.134.cpp:1896).  The PC ROTATES across heartbeats
+    // (0x824713FC x7, 0x8240AD08 x2, 0x82410698 x2 ...), and the SDK's own
+    // critical-section step probe completes full 0->7 cycles, so the worker is
+    // LOOPING, not blocked on a mutex.
+    //
+    // Static trace (recomp.133.cpp): sub_8255AE10's tail after loc_8255AE3C is
+    // straight-line, so the release (__imp__NtReleaseSemaphore via
+    // sub_82474F98) is DEAD CODE unless sub_824843E8 returns -- and it does not
+    // (census: sub_824843E8 = 1, sub_823ED888 = 0).
+    //
+    // These rows exist to answer the next question: is the loop the worker is
+    // inside bounded, and is the guard that was supposed to bound it one-shot?
+    // sub_82CC3458 > 1 refutes the "one-shot" reading.
+    {"sub_82CC3458", "fnw90: the 128-iteration loop the worker is inside (back edge recomp.93.cpp:26749)"},
+    {"sub_82479E28", "fnw90: the ONE-SHOT guarded initialiser for sub_82CC3458 (recomp.205.cpp:1072)"},
+    {"sub_82470CB0", "fnw90: holds the worker's PC (CS leave at +0x74C)"},
+    {"sub_82471558", "fnw90: member of the worker's 10-function cycle"},
+    {"sub_823E8428", "fnw90: member of the worker's 10-function cycle"},
+    {"sub_82CC1A00", "fnw90: member of the worker's 10-function cycle"},
+    {"sub_82CC1210", "fnw90: member of the worker's 10-function cycle"},
+    {"sub_82A6D870", "fnw90: member of the worker's 10-function cycle"},
+
+    // ---- fnw91: THE CALLS AFTER THE 128-ITERATION LOOP (2026-10-22) ----
+    //
+    // Measured (fnwH1, 8 rounds, new instrument): sub_82CC1A00 -- the per-node
+    // work inside sub_82CC3458's bounded 128-iteration walk -- reads 128 in the
+    // rounds that get furthest (fnwH1-03/-04/-06) and 26 in one that does not
+    // (fnwH1-05).  So there are TWO distinct stall shapes:
+    //   A) the loop COMPLETES (128) and the block is after it
+    //   B) the loop does NOT complete (26) and the block is inside one iteration
+    // and both shapes occur, which is why some rounds never even reach the
+    // launcher.
+    //
+    // These rows cover every CALL site from the loop's fall-through
+    // (recomp.93.cpp:26751) to the end of the function, so one relink pins
+    // shape A to a single callee.  A row reading 0 means the block is BEFORE
+    // that call; the first row that reads non-zero is where execution got to.
+    {"sub_824683B0", "fnw91: first call AFTER the 128-loop (x3, recomp.93.cpp:26769/77/85)"},
+    {"sub_82411478", "fnw91: body of the 8-iteration loop that follows (recomp.93.cpp:26832)"},
+    {"sub_82CD6FD8", "fnw91: after the 8-loop (recomp.93.cpp:26946)"},
+    {"sub_82CD79B0", "fnw91: after the 8-loop (recomp.93.cpp:26958)"},
+    {"sub_823FD208", "fnw91: (recomp.93.cpp:27014)"},
+    {"sub_82CFCA38", "fnw91: (recomp.93.cpp:27095)"},
+    {"sub_82CE5160", "fnw91: (recomp.93.cpp:27168)"},
+    {"sub_826E1B10", "fnw91: (recomp.93.cpp:27190)"},
+    {"sub_82D7BE30", "fnw91: (recomp.93.cpp:27198/27214/27271)"},
+    {"sub_82D82238", "fnw91: (recomp.93.cpp:27206)"},
+    {"sub_823E9AF8", "fnw91: (recomp.93.cpp:27231)"},
+    {"sub_82D842F8", "fnw91: (recomp.93.cpp:27257)"},
+    {"sub_82DE7330", "fnw91: (recomp.93.cpp:27263)"},
+    {"sub_823E4818", "fnw91: (recomp.93.cpp:27316/27353)"},
+    {"sub_82CE20B0", "fnw91: (recomp.93.cpp:27365)"},
 };
 static constexpr int kFnWatchCount = int(sizeof(kFnWatch) / sizeof(kFnWatch[0]));
 static std::atomic<std::uint32_t> g_fn_watch_hits[kFnWatchCount];
 
+// ---------------------------------------------------------------------------
+// cutAI (2026-10-22): THREAD ATTRIBUTION for the push/pop pair.
+//
+// WHY.  The census says how many times each guest function ran, but not on
+// WHICH thread.  The question Hunt B has to answer is exactly that: the pool's
+// PUSH side (sub_8240A848) and its POP side (sub_8240ACB0) both end up in the
+// same Y object, and the design only works if they run on different threads.
+// Counting them per thread answers it at runtime, with no extra guest call.
+//
+// HOW.  The thread identity is the host pthread id, taken with pthread_self()
+// inside the census hook.  Each watched function gets a small table of
+// (thread id, count) buckets; the table is printed on the heartbeat next to
+// the cumulative counts, so the two can be read side by side.
+//
+// COST.  Eight extra strcmp calls per guest function entry, on top of the
+// kFnWatchCount strcmps the hook already does.  No I/O, no lock, no change to
+// any guest register, address or branch.
+// ---------------------------------------------------------------------------
+namespace {
+constexpr int kThreadWatchCount = 10;
+constexpr int kThreadBuckets = 8;
+const char* const kThreadWatchNames[kThreadWatchCount] = {
+    "sub_8240A848",  // PUSH   -- the Y object's vtable+0x0C
+    "sub_8240ACB0",  // POP    -- the Y object's vtable+0x08
+    "sub_82CBCC58",  // THE SPINNER -- pool[page].f6 = f6+1
+    "sub_8240A938",  // the X object's vtable+0x0C (the producer method)
+    "sub_8255AE10",  // the worker thread body
+    "sub_824843E8",  // the worker thread's work function
+    "sub_8240AC00",  // the singleton wrapper (X vtable+0x08)
+    "sub_82C0F6C0",  // the trampoline that tail-calls the singleton
+    // cutAI (2026-10-22): THE PRODUCER AND THE CONSUMER ENTRY POINTS.
+    // sub_823F3430 is the ONLY caller of sub_82CBE6A8 (which dispatches the Y
+    // object's vtable+0x0C, the PUSH), and sub_823F2FE8 is the ONLY caller of
+    // sub_82CBE610 (which dispatches the Y object's vtable+0x08, the POP).
+    // BOTH have ZERO static callers, so both are reached only through an
+    // indirect call -- i.e. the game registers them as callbacks.  Which
+    // thread runs each of them is the question the deadlock turns on.
+    "sub_823F3430",  // THE PRODUCER ENTRY (push side)
+    "sub_823F2FE8",  // THE CONSUMER ENTRY (pop side)
+};
+std::atomic<std::uint32_t> g_thread_watch_tid[kThreadWatchCount][kThreadBuckets];
+std::atomic<std::uint32_t> g_thread_watch_count[kThreadWatchCount][kThreadBuckets];
+}  // namespace
+
+// ---------------------------------------------------------------------------
+// cutBR: the stalling linked-list walk in sub_82470CB0 (recomp.134.cpp:1797).
+//
+// WHY.  The worker's guest PC is 0x824713FC, which is inside sub_82470CB0's
+// list walk, and that walk only ends on `r10 == r11` (tail sentinel) or
+// `r9 <= r8` (size limit).  Neither fires, and the CHAINPROBE rows show the
+// chain is a CYCLE (640 rows, 33 distinct nodes, a tight 5-6 node loop).
+// The pool is built by the guest AT RUNTIME, so the original XEX image cannot
+// tell us what those four registers hold -- only a runtime probe can.
+//
+// WHAT.  fh1_loop_tick records (r11, r10, r8, r9) at the loop head in a
+// lock-free ring; fh1_loop_done counts walks that actually TERMINATED.
+//   ticks huge, done == 0  =>  the walk never terminates.  That is the deadlock.
+//   done > 0                =>  walks do finish and the stall is elsewhere.
+//
+// COST.  One relaxed atomic increment plus four atomic stores per iteration.
+// No lock, no I/O, and no guest register, address or branch is touched.
+//
+// The ring is a seqlock: the writer bumps the slot's sequence to odd, writes,
+// bumps it to even; the reader takes the sequence before and after and drops
+// the slot if it changed.  A plain struct array would tear, and a torn read
+// here would look exactly like a plausible answer.
+// ---------------------------------------------------------------------------
+namespace {
+struct LoopSlot {
+  std::atomic<std::uint32_t> seq{0};
+  std::atomic<std::uint64_t> a{0};  // r11 | r10 << 32
+  std::atomic<std::uint64_t> b{0};  // r8  | r9  << 32
+};
+constexpr int kLoopRing = 32;
+LoopSlot g_loop_ring[kLoopRing];
+std::atomic<std::uint32_t> g_loop_pos{0};
+std::atomic<std::uint32_t> g_loop_ticks{0};
+std::atomic<std::uint32_t> g_loop_dones{0};
+}  // namespace
+
+void fh1_loop_tick(std::uint8_t* base, std::uint32_t r11, std::uint32_t r10,
+                   std::uint32_t r8, std::uint32_t r9) {
+  (void)base;
+  const std::uint32_t pos = g_loop_pos.fetch_add(1u, std::memory_order_relaxed) % kLoopRing;
+  LoopSlot& s = g_loop_ring[pos];
+  s.seq.fetch_add(1u, std::memory_order_acq_rel);
+  s.a.store((static_cast<std::uint64_t>(r11) | (static_cast<std::uint64_t>(r10) << 32)),
+            std::memory_order_relaxed);
+  s.b.store((static_cast<std::uint64_t>(r8) | (static_cast<std::uint64_t>(r9) << 32)),
+            std::memory_order_relaxed);
+  s.seq.fetch_add(1u, std::memory_order_release);
+  g_loop_ticks.fetch_add(1u, std::memory_order_relaxed);
+}
+
+void fh1_loop_done(std::uint8_t* base) {
+  (void)base;
+  g_loop_dones.fetch_add(1u, std::memory_order_relaxed);
+}
+
+// ---------------------------------------------------------------------------
+// cutBX: the memcpys in sub_82CC1210 (recomp.109.cpp:27089-27120).
+//
+// THIS is where the worker actually spins.  Loop A is an 8-byte-granular
+// copy:
+//
+//     r11 = *(u32*)r31          source cursor
+//     r9  = *(u32*)(r31+4)      END pointer
+//     r10 = r30                 destination cursor
+//   loc_82CC12A0:  cmplw r11,r9 ; bne loc_82CC1280     <-- the ONLY exit
+//   loc_82CC1280:  *(r10) = *(r11) ; *(r10+4) = *(r11+4)
+//   loc_82CC1298:  r11 += 8 ; r10 += 8
+//
+// The copy ends only when the source cursor lands EXACTLY on the end
+// pointer.  The cursor advances by 8, so an end pointer that is not 8-aligned
+// relative to the start can never be hit: the copy runs off the end, writes
+// past its destination, and reads back its own output -- which is exactly
+// what the CHAINPROBE data shows (33 distinct nodes, a tight repeating
+// cycle).  The "cyclic chain" is a SYMPTOM of an over-long copy.
+//
+// The probe prints (src cursor, end pointer, dst cursor) so we can see
+// whether the cursor ever reaches the end.
+// ---------------------------------------------------------------------------
+namespace {
+struct CopySlot {
+  std::atomic<std::uint32_t> seq{0};
+  std::atomic<std::uint64_t> a{0};  // src | end << 32
+  std::atomic<std::uint64_t> b{0};  // dst | iter << 32
+};
+constexpr int kCopyRing = 32;
+CopySlot g_copy_ring[kCopyRing];
+std::atomic<std::uint32_t> g_copy_pos{0};
+std::atomic<std::uint32_t> g_copy_ticks{0};
+std::atomic<std::uint32_t> g_copy_dones{0};
+}  // namespace
+
+void fh1_copy_tick(std::uint8_t* base, std::uint32_t src, std::uint32_t end,
+                   std::uint32_t dst) {
+  (void)base;
+  const std::uint32_t pos = g_copy_pos.fetch_add(1u, std::memory_order_relaxed) % kCopyRing;
+  CopySlot& s = g_copy_ring[pos];
+  s.seq.fetch_add(1u, std::memory_order_acq_rel);
+  s.a.store((static_cast<std::uint64_t>(src) | (static_cast<std::uint64_t>(end) << 32)),
+            std::memory_order_relaxed);
+  s.b.store(static_cast<std::uint64_t>(dst), std::memory_order_relaxed);
+  s.seq.fetch_add(1u, std::memory_order_release);
+  g_copy_ticks.fetch_add(1u, std::memory_order_relaxed);
+}
+
+void fh1_copy_done(std::uint8_t* base) {
+  (void)base;
+  g_copy_dones.fetch_add(1u, std::memory_order_relaxed);
+}
+
+// ---------------------------------------------------------------------------
+// cutCD: entry/exit pairing.
+//
+// WHY.  The census counts function ENTRIES.  A count of 128 for a function says
+// nothing about whether the 128th call returned, and §104 showed exactly that
+// trap: the copy counter said 128 copies completed while the census said 128
+// entries, which looked like "the last one is stuck" and was wrong.
+//
+// So: probe the entry and the exit of the three functions in the worker's
+// cycle and print BOTH numbers side by side.  A function whose entry count
+// exceeds its exit count by one is the call that never returns -- that is the
+// whole question, and it cannot be answered from the census alone.
+//
+// TAGS: 1 = sub_82470CB0, 2 = sub_82CC1A00, 3 = sub_823E8428.
+// ---------------------------------------------------------------------------
+namespace {
+constexpr int kEntExtTags = 21;
+std::atomic<std::uint32_t> g_ent_count[kEntExtTags];
+std::atomic<std::uint32_t> g_ext_count[kEntExtTags];
+// cutEM: WHICH THREAD is inside each watched function.  The counters above are
+// process-wide, so "ent > ext" cannot say whether it is the main thread (the
+// one parked on the semaphore) or the worker.  A bucket per (tag, thread)
+// carries the in-flight depth, so a non-zero depth IS a live "stuck here".
+constexpr int kStuckBuckets = 8;
+std::atomic<std::uint32_t> g_stuck_tid[kEntExtTags][kStuckBuckets];
+std::atomic<std::uint32_t> g_stuck_depth[kEntExtTags][kStuckBuckets];
+const char* const kEntExtName[kEntExtTags] = {
+    "-",
+    "sub_82470CB0",  // 1
+    "sub_82CC1A00",  // 2
+    "sub_823E8428",  // 3
+    "sub_824843E8",  // 4
+    "sub_82CC1210",  // 5
+    "sub_82411478",  // 6
+    "sub_823FD208",  // 7
+    "sub_82A7D730",  // 8
+    "sub_8240D528",  // 9  candidate: the window 1789..1860
+    "sub_82481228",  // 10
+    "sub_82510928",  // 11
+    "sub_82518390",  // 12
+    "sub_82482E70",  // 13
+    "sub_825109E8",  // 14
+    "sub_82482928",  // 15 control: known to have completed (mark t1 fired after it)
+    "sub_82CC3458",  // 16 spin-loop head (only back-edge around sub_82CC1A00)
+    "sub_82A6D870",  // 17 allocator front-end
+    "sub_82479E28",  // 18 calls sub_82CC3458
+    "sub_8257C220",  // 19 the mark-14 callee
+    "sub_82CBEDE0",  // 20 alternate route into sub_82A6D870
+};
+}  // namespace
+
+void fh1_ent(std::uint8_t* base, std::uint32_t tag) {
+  (void)base;
+  if (tag >= static_cast<std::uint32_t>(kEntExtTags)) {
+    return;
+  }
+  g_ent_count[tag].fetch_add(1u, std::memory_order_relaxed);
+  // cutEM: remember that THIS thread is now inside this function.
+  const std::uint32_t tid =
+      static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(pthread_self()) & 0xFFFFFFFFu);
+  for (int b = 0; b < kStuckBuckets; ++b) {
+    std::uint32_t expected = 0u;
+    if (g_stuck_tid[tag][b].compare_exchange_strong(expected, tid)) {
+      g_stuck_depth[tag][b].fetch_add(1u, std::memory_order_relaxed);
+      return;
+    }
+    if (expected == tid) {
+      g_stuck_depth[tag][b].fetch_add(1u, std::memory_order_relaxed);
+      return;
+    }
+  }
+}
+
+void fh1_ext(std::uint8_t* base, std::uint32_t tag) {
+  (void)base;
+  if (tag >= static_cast<std::uint32_t>(kEntExtTags)) {
+    return;
+  }
+  g_ext_count[tag].fetch_add(1u, std::memory_order_relaxed);
+  // cutEM: and that this thread is no longer inside it.
+  const std::uint32_t tid =
+      static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(pthread_self()) & 0xFFFFFFFFu);
+  for (int b = 0; b < kStuckBuckets; ++b) {
+    if (g_stuck_tid[tag][b].load(std::memory_order_relaxed) == tid) {
+      g_stuck_depth[tag][b].fetch_sub(1u, std::memory_order_relaxed);
+      return;
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// cutCK: a plain "I got here" marker, for bisecting a function body that
+// stalls in STRAIGHT-LINE code (no calls at all).
+//
+// sub_824843E8 is 6358 lines with ~400 call sites, and every one of its
+// callees returns (measured, §106).  So the stall is either straight-line code
+// or an indirect call.  A marker placed at a handful of labels inside the
+// function tells us which labels were reached: the last one that fires is
+// before the stall.
+//
+// COST: one relaxed atomic increment.  No register, address, branch or I/O is
+// touched, and it is not a function call boundary in the guest's terms.
+// ---------------------------------------------------------------------------
+namespace {
+// cutEN: 64 marks -- tags 10..47 bisect sub_82482E70's 38 call sites.
+// cutFH: a mark used to be a bare process-wide counter, so "the highest tag that
+// fired" could not be attributed to a thread.  g_mark_tid records the thread that
+// fired it LAST, which is the thread that is still inside the marked region.
+constexpr int kMarkTags = 64;
+std::atomic<std::uint32_t> g_mark_count[kMarkTags];
+std::atomic<std::uint32_t> g_mark_tid[kMarkTags];
+}  // namespace
+
+void fh1_mark(std::uint8_t* base, std::uint32_t tag) {
+  (void)base;
+  if (tag < static_cast<std::uint32_t>(kMarkTags)) {
+    g_mark_count[tag].fetch_add(1u, std::memory_order_relaxed);
+    const std::uint32_t tid =
+        static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(pthread_self()) & 0xFFFFFFFFu);
+    g_mark_tid[tag].store(tid, std::memory_order_relaxed);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// cutCU: the byte-by-byte comparison loop inside sub_824E8968
+// (recomp.94.cpp, label loc_824E89DC).
+//
+// WHY.  sub_825109E8's 427-iteration loop only ends when the search helper
+// sub_824E8968 returns -1 ("not found").  That helper is a binary search over
+// a sorted array of STRINGS, and its inner loop compares the candidate's
+// bytes one at a time:
+//
+//     loc_824E89DC:
+//       lbz   r11,0(r31)     ; next byte of the candidate
+//       extsb r11,r11
+//       cmpw  r6,r11,r29     ; compare with the byte we are looking for
+//       bne   → done
+//
+// If the two strings are byte-identical for ever, this loop never ends, the
+// helper never returns, and the outer loop never sees -1.  That is the most
+// likely shape of the stall, and it is ONE counter away from being proven.
+//
+// The probe records (string pointer, wanted byte, byte actually read) for the
+// last few iterations, plus two counters that separate the hypotheses:
+//   same     -- the byte matched the wanted one (the loop is comparing equal
+//               bytes: the strings may be identical)
+//   sameptr  -- the string pointer did not advance (the loop is stuck on the
+//               same character, not walking the string)
+//
+// COST: one relaxed atomic increment plus one 16-byte ring store.  No guest
+// register, address or branch is touched.
+// ---------------------------------------------------------------------------
+namespace {
+constexpr int kCutCuRing = 8;
+constexpr int kCutCuMax = 48;
+struct CutCuSlot {
+  std::uint32_t ptr;
+  std::uint32_t want;
+  std::uint32_t got;
+  std::uint32_t txtlen;
+  std::uint8_t txt[kCutCuMax];
+};
+CutCuSlot g_cutcu_ring[kCutCuRing];
+std::atomic<std::uint32_t> g_cutcu_pos{0};
+std::atomic<std::uint32_t> g_cutcu_calls{0};
+std::atomic<std::uint32_t> g_cutcu_same{0};
+std::atomic<std::uint32_t> g_cutcu_sameptr{0};
+std::atomic<std::uint32_t> g_cutcu_lastptr{0};
+}  // namespace
+
+void fh1_cutcu_byte_probe(std::uint8_t* base, std::uint32_t ptr, std::uint32_t want,
+                          std::uint32_t got, const std::uint8_t* text) {  (void)base;
+  const std::uint32_t n = g_cutcu_calls.fetch_add(1u, std::memory_order_relaxed);
+  const std::uint32_t pos = g_cutcu_pos.fetch_add(1u, std::memory_order_relaxed) % kCutCuRing;
+  CutCuSlot& s = g_cutcu_ring[pos];
+  s.ptr = ptr;
+  s.want = want;
+  s.got = got;
+  s.txtlen = 0;
+  // Copy the candidate's bytes, but only every 16th comparison: the loop runs
+  // thousands of times per beat and a 48-byte copy each time would be a
+  // measurement of the probe, not of the guest.
+  //
+  // `text` MUST be the TRANSLATED host pointer (base + guest_va +
+  // REX_PHYS_HOST_OFFSET).  Reading the guest VA directly would read whatever
+  // happens to live at that host address -- which is how the older probe ended
+  // up reporting "all zero" for every single string.
+  if (text && (n & 0xFu) == 0) {
+    std::uint32_t len = 0;
+    for (; len < kCutCuMax; ++len) {
+      const std::uint8_t b = text[len];
+      s.txt[len] = b;
+      if (b == 0) {
+        break;
+      }
+    }
+    s.txtlen = len;
+  }
+  if (got == want) {
+    g_cutcu_same.fetch_add(1u, std::memory_order_relaxed);
+  }
+  const std::uint32_t last = g_cutcu_lastptr.exchange(ptr, std::memory_order_relaxed);
+  if (last == ptr) {
+    g_cutcu_sameptr.fetch_add(1u, std::memory_order_relaxed);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// cutDD: what does the 427-iteration loop's search RETURN, iteration after
+// iteration?
+//
+// The loop in sub_825109E8 ends only when the search helper returns -1
+// ("no more").  The helper is a binary search over the XEX resource-name table
+// and it keeps finding a match.  The one question left is whether it keeps
+// finding the SAME entry (the table is not being consumed / not advancing) or
+// different ones (the loop is enumerating and the stall is elsewhere).
+//
+// The probe records the returned pointer and the key, and counts how often the
+// returned pointer is the SAME as the previous one.
+// ---------------------------------------------------------------------------
+namespace {
+constexpr int kMatchRing = 8;
+std::uint32_t g_match_ring[kMatchRing];
+std::uint32_t g_match_key[kMatchRing];
+std::atomic<std::uint32_t> g_match_pos{0};
+std::atomic<std::uint32_t> g_match_calls{0};
+std::atomic<std::uint32_t> g_match_same{0};
+std::atomic<std::uint32_t> g_match_last{0};
+}  // namespace
+
+void fh1_match_probe(std::uint8_t* base, std::uint32_t match, std::uint32_t key) {
+  (void)base;
+  const std::uint32_t pos = g_match_pos.fetch_add(1u, std::memory_order_relaxed) % kMatchRing;
+  g_match_ring[pos] = match;
+  g_match_key[pos] = key;
+  g_match_calls.fetch_add(1u, std::memory_order_relaxed);
+  const std::uint32_t last = g_match_last.exchange(match, std::memory_order_relaxed);
+  if (last == match) {
+    g_match_same.fetch_add(1u, std::memory_order_relaxed);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// cutDE: the 40-byte-stride table walk in sub_825109E8.
+//
+// The loop's ONLY exit is `r31 == *(u32*)(r20+36)` (the table's end pointer),
+// with r31 advancing by 40 each iteration.  Two ways it can never terminate:
+//   A) the end pointer holds a value the walk can never land on
+//   B) the end pointer is not a multiple of 40 away from the start, so the
+//      +40 steps jump over it
+//
+// So record (current offset, end pointer) and classify:
+//   (end - cur) % 40 == 0  but  end != cur   -> A
+//   (end - cur) % 40 != 0                     -> B
+// ---------------------------------------------------------------------------
+namespace {
+constexpr int kTblWalkRing = 8;
+std::uint32_t g_tblwalk_cur[kTblWalkRing];
+std::uint32_t g_tblwalk_end[kTblWalkRing];
+std::atomic<std::uint32_t> g_tblwalk_pos{0};
+std::atomic<std::uint32_t> g_tblwalk_calls{0};
+std::atomic<std::uint32_t> g_tblwalk_never{0};
+std::atomic<std::uint32_t> g_tblwalk_unaligned{0};
+// cutDG: the walk's START offset and the struct it lives in.
+std::atomic<std::uint32_t> g_tblwalk_enters{0};
+std::atomic<std::uint32_t> g_tblwalk_start{0};
+std::atomic<std::uint32_t> g_tblwalk_r20{0};
+// cutDG: (end - start) % 40 == 0  -> the end pointer is ON the lattice => A
+std::atomic<std::uint32_t> g_tblwalk_delta_aligned{0};
+// cutDG: consecutive probes must be exactly 40 apart.
+std::atomic<std::uint32_t> g_tblwalk_prev{0};
+std::atomic<std::uint32_t> g_tblwalk_stride_ok{0};
+std::atomic<std::uint32_t> g_tblwalk_stride_bad{0};
+}  // namespace
+
+// ---------------------------------------------------------------------------
+// cutDQ: the global-critical-region / CAS-retry probe.
+//
+// sub_825109E8 (recomp.175) is entered once and never returns, and it never
+// reaches +0xE0 (the table-walk test point).  Its head has exactly two
+// blocking candidates: the process-wide `global_critical_region` mutex, and
+// the lwarx/stwcx. CAS retry loop.  These two stages tell them apart.
+//
+// The counters live here, in the title module, so the heartbeat can print
+// them; the guest-side call sites live in the recomp TU.
+// ---------------------------------------------------------------------------
+namespace {
+std::atomic<std::uint32_t> g_lockp_s1{0};
+std::atomic<std::uint32_t> g_lockp_s2{0};
+std::atomic<std::uint32_t> g_lockp_casok{0};
+std::atomic<std::uint32_t> g_lockp_casfail{0};
+std::atomic<std::uint32_t> g_lockp_word{0};
+std::atomic<std::uint32_t> g_lockp_r11{0};
+// How often the heartbeat could take the global critical region.
+// free_n == 0 across every beat => somebody holds it forever.
+std::atomic<std::uint32_t> g_lockp_region_free{0};
+std::atomic<std::uint32_t> g_lockp_region_held{0};
+}  // namespace
+
+void fh1_lockprobe(std::uint8_t* base, std::uint32_t stage, std::uint32_t r11,
+                   std::uint32_t word, std::uint32_t cas_ok) {
+  (void)base;
+  g_lockp_r11.store(r11, std::memory_order_relaxed);
+  if (stage == 1u) {
+    g_lockp_s1.fetch_add(1u, std::memory_order_relaxed);
+    return;
+  }
+  g_lockp_s2.fetch_add(1u, std::memory_order_relaxed);
+  g_lockp_word.store(word, std::memory_order_relaxed);
+  if (cas_ok == 1u) {
+    g_lockp_casok.fetch_add(1u, std::memory_order_relaxed);
+  } else {
+    g_lockp_casfail.fetch_add(1u, std::memory_order_relaxed);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// cutDV: the job-queue producer (sub_82A74820) branch probe.
+//
+// MEASURED: in a whole run the guest called the KeSetEvent import exactly
+// THREE times, all from sub_82A7A280.  The producer's own KeSetEvent (whose
+// guest LR would be 0x82A748E4) NEVER appeared, so the producer either gave
+// up with STATUS_BUSY or took the branch that does not signal.
+//
+//   stage 1  entry                    a = [r31+32] (busy flag)  b = r31
+//   stage 2  busy != 0 -> STATUS_BUSY a = busy flag             b = r31
+//   stage 3  r10 vs [r31+0]           a = r10                  b = [r31+0]
+//   stage 4  about to KeSetEvent      a = event guest pointer  b = r31
+//
+// stage 4's `a` is the guest pointer the guest wanted to signal; the host's
+// handle table maps guest addresses to handles, so the two can be compared.
+// ---------------------------------------------------------------------------
+namespace {
+std::atomic<std::uint32_t> g_jobq_s1{0};
+std::atomic<std::uint32_t> g_jobq_s2{0};
+std::atomic<std::uint32_t> g_jobq_s3{0};
+std::atomic<std::uint32_t> g_jobq_s4{0};
+std::atomic<std::uint32_t> g_jobq_a1{0};
+std::atomic<std::uint32_t> g_jobq_a2{0};
+std::atomic<std::uint32_t> g_jobq_a3{0};
+std::atomic<std::uint32_t> g_jobq_b3{0};
+std::atomic<std::uint32_t> g_jobq_evptr{0};
+}  // namespace
+
+void fh1_jobq_probe(std::uint8_t* base, std::uint32_t stage, std::uint32_t a,
+                    std::uint32_t b) {
+  (void)base;
+  switch (stage) {
+    case 1u:
+      g_jobq_s1.fetch_add(1u, std::memory_order_relaxed);
+      g_jobq_a1.store(a, std::memory_order_relaxed);
+      break;
+    case 2u:
+      g_jobq_s2.fetch_add(1u, std::memory_order_relaxed);
+      g_jobq_a2.store(a, std::memory_order_relaxed);
+      break;
+    case 3u:
+      g_jobq_s3.fetch_add(1u, std::memory_order_relaxed);
+      g_jobq_a3.store(a, std::memory_order_relaxed);
+      g_jobq_b3.store(b, std::memory_order_relaxed);
+      break;
+    case 4u:
+      g_jobq_s4.fetch_add(1u, std::memory_order_relaxed);
+      g_jobq_evptr.store(a, std::memory_order_relaxed);
+      break;
+    default:
+      break;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// cutEI: the worker's blocking point, and the HOST THREAD of every stage.
+//
+// The creation chain (cutEG) runs to completion, and the thread census shows
+// the worker thread (tid=2A039D00) enters sub_8240AC00 TWICE while the main
+// thread (tid=2488CFC0) enters it 6102 times.  The worker reaches it through
+//   sub_8255AE10 -> sub_824843E8 -> sub_825109E8 -> sub_824EB7A8 ->
+//   sub_82C0F6C0 -> sub_8240AC00
+// and that entry takes the "already initialised" branch of sub_8240AC00
+// (recomp.227:249-310), which makes an indirect call, maybe calls
+// sub_82CBE598, and makes a second indirect call.
+//
+// Stages 6..10 mark those statements.  The tid is recorded with every stage,
+// because the counts alone cannot tell the worker's frames from the main
+// thread's.
+// ---------------------------------------------------------------------------
+namespace {
+std::atomic<std::uint32_t> g_chainp[16];
+std::atomic<std::uint32_t> g_chainp_a[16];
+std::atomic<std::uint32_t> g_chainp_b[16];
+std::atomic<std::uint32_t> g_chainp_tid[16];
+}  // namespace
+
+void fh1_chain_probe(std::uint8_t* base, std::uint32_t stage, std::uint32_t a,
+                     std::uint32_t b) {
+  (void)base;
+  if (stage == 0u || stage > 15u) {
+    return;
+  }
+  g_chainp[stage].fetch_add(1u, std::memory_order_relaxed);
+  g_chainp_a[stage].store(a, std::memory_order_relaxed);
+  g_chainp_b[stage].store(b, std::memory_order_relaxed);
+  const std::uint32_t tid =
+      static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(pthread_self()) & 0xFFFFFFFFu);
+  g_chainp_tid[stage].store(tid, std::memory_order_relaxed);
+}
+
+
+// ---------------------------------------------------------------------------
+// cutEJ: the atomic fetch-and-add retry loop in sub_82510880.
+//
+// The PC-sample ring caught the worker inside that function six times out of
+// eight samples.  It is a lwarx/addi/stwcx. loop that retries on CAS failure,
+// and it takes the process-wide global critical region on EVERY retry.  If
+// another thread keeps changing the word at object+24, the CAS never
+// succeeds and the worker spins forever.
+//
+//   stage 1  entry           a = the object,  b = the word's guest address
+//   stage 2  CAS failed      a = the word's address, b = the value read
+//   stage 3  CAS succeeded   a = the word's address, b = the value stored
+//
+// A huge stage-2 count with a constant address means the word is contended;
+// the recorded values show whether it actually changes.
+// ---------------------------------------------------------------------------
+namespace {
+std::atomic<std::uint32_t> g_spinp_calls{0};
+std::atomic<std::uint32_t> g_spinp_retry{0};
+std::atomic<std::uint32_t> g_spinp_ok{0};
+std::atomic<std::uint32_t> g_spinp_addr{0};
+std::atomic<std::uint32_t> g_spinp_val{0};
+std::atomic<std::uint32_t> g_spinp_prev{0};
+std::atomic<std::uint32_t> g_spinp_obj{0};
+}  // namespace
+
+// cutEK: the guest's `mfmsr` result and the global lock count behind it.
+namespace {
+std::atomic<std::uint32_t> g_spinp_msr[4];
+std::atomic<std::uint32_t> g_spinp_gcount[4];
+std::atomic<std::uint32_t> g_spinp_slot{0};
+std::atomic<std::uint32_t> g_spinp_n{0};
+}  // namespace
+
+void fh1_spin_probe(std::uint8_t* base, std::uint32_t stage, std::uint32_t a,
+                    std::uint32_t b) {
+  (void)base;
+  switch (stage) {
+    case 1u:
+      g_spinp_calls.fetch_add(1u, std::memory_order_relaxed);
+      g_spinp_obj.store(a, std::memory_order_relaxed);
+      g_spinp_addr.store(b, std::memory_order_relaxed);
+      break;
+    case 2u:
+      g_spinp_retry.fetch_add(1u, std::memory_order_relaxed);
+      g_spinp_prev.exchange(g_spinp_val.load(std::memory_order_relaxed), std::memory_order_relaxed);
+      g_spinp_val.store(b, std::memory_order_relaxed);
+      g_spinp_addr.store(a, std::memory_order_relaxed);
+      break;
+    case 3u:
+      g_spinp_ok.fetch_add(1u, std::memory_order_relaxed);
+      g_spinp_addr.store(a, std::memory_order_relaxed);
+      g_spinp_val.store(b, std::memory_order_relaxed);
+      break;
+    case 4u: {
+      // The guest's `mfmsr` result and the global lock count behind it.
+      // cutEL: the slot comes from its OWN counter and the (msr, gcount) pair
+      // stays together -- cutEK derived the slot from the sample count, so
+      // the reported msr and the reported gcount came from different slots.
+      const std::uint32_t slot = g_spinp_slot.fetch_add(1u, std::memory_order_relaxed) & 3u;
+      g_spinp_msr[slot] = a;
+      g_spinp_gcount[slot] = b;
+      g_spinp_n.fetch_add(1u, std::memory_order_relaxed);
+      break;
+    }
+    default:
+      break;
+  }
+}
+
+void fh1_tblwalk_enter(std::uint8_t* base, std::uint32_t start, std::uint32_t r20) {
+  (void)base;
+  g_tblwalk_enters.fetch_add(1u, std::memory_order_relaxed);
+  g_tblwalk_start.store(start, std::memory_order_relaxed);
+  g_tblwalk_r20.store(r20, std::memory_order_relaxed);
+}
+
+void fh1_tblwalk_probe(std::uint8_t* base, std::uint32_t cur, std::uint32_t end) {
+  (void)base;
+  const std::uint32_t pos = g_tblwalk_pos.fetch_add(1u, std::memory_order_relaxed) % kTblWalkRing;
+  g_tblwalk_cur[pos] = cur;
+  g_tblwalk_end[pos] = end;
+  g_tblwalk_calls.fetch_add(1u, std::memory_order_relaxed);
+  if (cur != end) {
+    g_tblwalk_never.fetch_add(1u, std::memory_order_relaxed);
+  }
+  // mod 40, NOT mod 32: the walk's stride is `addi r31,r31,40`.
+  if (((end - cur) % 40u) != 0u) {
+    g_tblwalk_unaligned.fetch_add(1u, std::memory_order_relaxed);
+  }
+  // The decisive number: is the END POINTER on the stride lattice at all?
+  // (end - start) % 40 is invariant across the walk, so one sample decides it.
+  const std::uint32_t start = g_tblwalk_start.load(std::memory_order_relaxed);
+  if (((end - start) % 40u) == 0u) {
+    g_tblwalk_delta_aligned.fetch_add(1u, std::memory_order_relaxed);
+  }
+  // Stride check: consecutive probes should be exactly 40 apart.
+  const std::uint32_t prev = g_tblwalk_prev.exchange(cur, std::memory_order_relaxed);
+  if (prev != 0u) {
+    if ((cur - prev) == 40u) {
+      g_tblwalk_stride_ok.fetch_add(1u, std::memory_order_relaxed);
+    } else {
+      g_tblwalk_stride_bad.fetch_add(1u, std::memory_order_relaxed);
+    }
+  }
+}
+
+// CUTDH-REPAIR APPLIED: cutDG's edit landed on the census-off stub and
+// used the first column-0 '}' as the function end; both fixed here.
+
 [[gnu::noinline]] void fh1_pc_sample(const char* fn, std::uint8_t* base) {
   g_cur_guest_fn = fn;
+  int hit = -1;
   for (int i = 0; i < kFnWatchCount; ++i) {
     if (std::strcmp(fn, kFnWatch[i].name) == 0) {
       g_fn_watch_hits[i].fetch_add(1u, std::memory_order_relaxed);
+      hit = i;
+      // NO BREAK -- and this is a fix, not a style change.
+      //
+      // The hook receives the FUNCTION NAME, not the instruction site, so two
+      // rows carrying the same name measure exactly the same thing.  The old
+      // first-match-wins left the second row at a PERMANENT ZERO, and a
+      // permanent zero prints identically to a measurement that found nothing.
+      // Six names were in that state (sub_8255AE10, sub_82449608, sub_82410630,
+      // sub_8240AC00, sub_8240ACB0, sub_82CC5F48) and every "that function
+      // never ran" conclusion drawn from those rows was FALSE -- e.g.
+      // sub_82CBCC58 was reported as "the spinner never ran" when the live row
+      // says 4067.  Counting every match makes each row state exactly what the
+      // instrument is able to see.
+    }
+  }
+  // cutAI: the thread attribution must run for EVERY name in kThreadWatchNames,
+  // not only for the ones that also happen to be in kFnWatch.  The first version
+  // nested this loop inside `if (hit >= 0)`, where `hit` is the kFnWatch index --
+  // so a name that is NOT in kFnWatch (sub_823F3430, sub_823F2FE8) was silently
+  // never measured, and its absence read as "it never ran".
+  {
+    for (int w = 0; w < kThreadWatchCount; ++w) {
+      if (std::strcmp(fn, kThreadWatchNames[w]) != 0) {
+        continue;
+      }
+      const std::uint32_t tid = static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(pthread_self()) & 0xFFFFFFFFu);
+      for (int b = 0; b < kThreadBuckets; ++b) {
+        const std::uint32_t cur = g_thread_watch_tid[w][b].load(std::memory_order_relaxed);
+        if (cur == tid) {
+          g_thread_watch_count[w][b].fetch_add(1u, std::memory_order_relaxed);
+          break;
+        }
+        if (cur == 0u) {
+          std::uint32_t expected = 0u;
+          if (g_thread_watch_tid[w][b].compare_exchange_strong(
+                  expected, tid, std::memory_order_relaxed, std::memory_order_relaxed)) {
+            g_thread_watch_count[w][b].fetch_add(1u, std::memory_order_relaxed);
+            break;
+          }
+        }
+      }
       break;
     }
   }
@@ -872,6 +1876,8 @@ static std::atomic<std::uint32_t> g_fn_watch_hits[kFnWatchCount];
   g_pc_samples.fetch_add(1u, std::memory_order_relaxed);
   g_ring_fn[w % kPcRing] = fn;
   g_ring_base[w % kPcRing] = static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(base));
+  g_ring_tid[w % kPcRing] =
+      static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(pthread_self()) & 0xFFFFFFFFu);
 }
 
 namespace {
@@ -989,28 +1995,1910 @@ void fh1_sweep_probe(std::uint32_t guest_addr) {
 // The total counter still answers "is the loop terminating at all": if it is still
 // climbing at the end, the loop is infinite.
 namespace fh1_cbcc {
-constexpr std::uint32_t kRing = 32;
+// cutW: the ring was 32 records and the window was 3 probe points per guest
+// call, i.e. about ten calls.  The store watch adds two more probe points per
+// call (10 and 11), so the same 32 records now hold about SIX calls, and the
+// worker thread -- which calls far less often than the main thread -- is
+// evicted from the window before it can be read.  64 records restores a
+// twelve-call window.  The ring is 64 * 105 * 4 bytes = 27 KB of .bss.
+constexpr std::uint32_t kRing = 64;
+// NEW 2026-10-21: the guest now also dumps the memory the scan walks.  The word
+// count is fixed on both sides; the guest fills the buffer and hands the pointer
+// to fh1_cbcc58_probe, which copies it into the ring.
+constexpr std::uint32_t kScratch = 104;
 struct Rec {
   std::uint32_t stage, r1, r3, r4, r6, r7, r8, r11, lr;
+  std::uint32_t x[kScratch];
 };
 Rec g_ring[kRing]{};
 std::atomic<std::uint32_t> g_n{0};
+// The probe fires TWICE per guest call (stage 0 and stage 1), so g_n counts
+// PROBE calls.  g_calls counts guest CALLS, which is the number the parent
+// question asks for.
+std::atomic<std::uint32_t> g_calls{0};
+
+// THE STORE WATCH (cutW, 2026-10-21).  Two extra probe points bracket the one
+// store in sub_82CBCC58 whose address comes from the caller: stage 10 is
+// immediately BEFORE `sth r11,0(r4)`, stage 11 immediately AFTER it with the
+// halfword read back.
+//
+// These four counters CANNOT be lost the way a ring record can: the ring holds
+// only the last 32 records, and a late heartbeat overwrites them.  The
+// difference g_store_pre - g_store_post is the number of calls whose AFTER
+// marker never appeared, i.e. the number of stores that did not complete.
+std::atomic<std::uint32_t> g_store_pre{0};
+std::atomic<std::uint32_t> g_store_post{0};
+std::atomic<std::uint32_t> g_store_ok{0};    // readback == the value stored
+std::atomic<std::uint32_t> g_store_miss{0};  // readback != the value stored
 }  // namespace fh1_cbcc
+
+// The Memory object, so the store watch can ask the host's own page tables
+// about the address the store targets.  Set once per heartbeat; the report
+// runs on the same beat, one line later.
+rex::memory::Memory* g_cbcc_mem = nullptr;
+
+// ---------------------------------------------------------------------------
+// cutEE: JOBSNAP -- the three structures the job-queue deadlock turns on.
+//
+//   0x832968B0  the vtable the drainer indexes with a per-job type byte.
+//               In the ORIGINAL IMAGE ten slots there all point at the
+//               producer 0x82A74820, so the runtime value is the question:
+//               still-the-producer means the guest never installed the real
+//               per-type handlers (its registration is by name, e.g.
+//               "ReplayXVelBuffer"); real handlers mean the registration
+//               worked and the fault is elsewhere.
+//   0x83316590  the job-queue struct: +4 spinlock, +8 list head, +12 tail,
+//               +16 the event 0x833165A0, +32 the busy flag 0x833165B0.
+//   0x8239D940  the guest's thread-entry table (entry, flags) pairs.
+//               Entry [5] = the DRAINER 0x82A746F8, entry [6] = the PRODUCER
+//               0x82A74820.
+//
+// WHY THE HOST SIDE.  The guest's own reads of these are invisible to the
+// census (they are plain loads, not calls), and the census's entry counters
+// cannot see them at all.  The host can read them directly.
+// ---------------------------------------------------------------------------
+namespace {
+constexpr std::uint32_t kJobVtableGva = 0x832968B0u;
+constexpr std::uint32_t kJobQueueGva = 0x83316590u;
+constexpr std::uint32_t kJobThreadTblGva = 0x8239D940u;
+std::atomic<std::uint32_t> g_jobsnap_beats{0};
+}  // namespace
+
+static bool fh1_jobsnap_word(std::uint32_t gva, std::uint32_t* out) {
+  if (g_cbcc_mem == nullptr) {
+    return false;
+  }
+  const std::uint8_t* p = g_cbcc_mem->TranslateVirtual<std::uint8_t*>(gva);
+  if (p == nullptr) {
+    return false;
+  }
+  *out = rex::memory::load_and_swap<std::uint32_t>(p);
+  return true;
+}
+
+// The size of the guest arena the host reserves (xmemory.cpp:
+// round_up(0x120000000 + system_allocation_granularity, granularity)), so the
+// report can say whether the store's host address falls inside that mapping
+// instead of leaving the reader to assume it.
+constexpr std::uint64_t kCbccArenaSize = 0x120000000ull;
+
+// The buffer the guest fills.  thread_local: two guest threads on two host
+// threads must not tear each other's dump.
+extern "C" std::uint32_t* fh1_cbcc58_scratch() {
+  static thread_local std::uint32_t buf[fh1_cbcc::kScratch] = {};
+  return buf;
+}
+
+// ---------------------------------------------------------------------------
+// cutAH (2026-10-21): THE DECISIVE PAIR -- THE GUEST VIEW vs THE HOST VIEW.
+//
+// THE QUESTION.  The chain walk in sub_82CBCC58 (recomp.64) reads the next
+// link with `lhz r11,2(r10)`, i.e. pool[cur].f2.  REX_LOAD_U16 is
+// bswap16(*(volatile u16*)(base + addr)), so the value the guest sees IS the
+// host's memory at base+addr: there is no translation step that could
+// disagree about the bytes.  What has to be MEASURED rather than assumed is
+//
+//   (a) do the guest and the host agree about those bytes AT THE INSTANT of
+//       the read, and
+//   (b) does the HOST's own translation of the guest address
+//       (Memory::TranslateVirtual) land on the same host address the recomp
+//       used (base + gva)?  (b) is the MEMBASE question.  If the two differ,
+//       the guest's view and the host's view are DIFFERENT MEMORY and the
+//       corruption is a remap; if they agree, there is one memory and the
+//       writer has to be found in it.
+//
+// THE CHANNEL.  The guest TU reads the bytes itself, in the same instruction
+// sequence as the load, and hands the raw halfword plus the host address to
+// this function.  The host then reads the SAME address again, in the SAME
+// call, and the report (on the heartbeat, where g_cbcc_mem is set) does the
+// TranslateVirtual comparison.  Reading it twice in the same call is what
+// turns "the guest and the host disagree" into a measurement.
+//
+// NO BEHAVIOUR CHANGE: the probe reads registers and guest memory and writes
+// one ring slot.  No lock, no control-flow change, no return-value change, no
+// guest memory write, no I/O on the guest thread.
+// ---------------------------------------------------------------------------
+namespace fh1_chain {
+constexpr std::uint32_t kRing = 64;
+struct Rec {
+  std::atomic<std::uint32_t> gval, gva, hraw, cur, page, lr;
+  std::atomic<std::uint32_t> ha_lo, ha_hi;
+  std::atomic<std::uint32_t> ge0, ge1, ge2;  // the entry, GUEST view
+  std::atomic<std::uint32_t> raw0, raw1, raw2;  // the entry's 12 RAW host bytes
+  std::atomic<std::uint32_t> same;           // TranslateVirtual == base+gva
+  std::atomic<std::uint32_t> sdkval;         // the HOST's view of the value
+};
+Rec g_ring[kRing]{};
+std::atomic<std::uint32_t> g_n{0};
+std::atomic<std::uint32_t> g_zero{0};      // a read that returned 0
+std::atomic<std::uint32_t> g_mismatch{0};  // guest value != host bytes
+std::atomic<std::uint32_t> g_notsame{0};   // TranslateVirtual != base+gva
+std::atomic<std::uint32_t> g_ffff{0};      // a read that returned the tail sentinel
+std::atomic<std::uint32_t> g_nomem{0};      // the Memory object was not up yet
+}  // namespace fh1_chain
+
+// cutAH: THE SIDE-BY-SIDE MEASUREMENT, TAKEN HOST-SIDE.
+//
+// WHY HOST-SIDE.  The first version put a call in the recompiled function, at
+// the `lhz r11,2(r6)` that reads the chain head.  That works, but it adds
+// ~4,000 host calls to the hot path and it changed the compiled layout of the
+// function, and MEASURED over 12 rounds (fnwC1, fnwC2) the corruption stopped
+// appearing at all -- the probe changes the race it is measuring.  The same
+// measurement can be taken with NO new guest instruction at all:
+//
+//   * the recompiled dump already read the pool entry through the guest's own
+//     REX_LOAD path and handed it over in the scratch (sc[7..9] = the entry,
+//     sc[91] = pool[page].f2 -- the chain head);
+//   * the recomp's `base` IS the host's virtual_membase() -- MEASURED, not
+//     assumed: the existing CBCC58-S rows print `same_as_recomp=1` for every
+//     record, which is exactly `base + guest_VA == TranslateVirtual(guest_VA)`.
+//
+// So the host can read the SAME address, in the SAME call, and compare:
+//
+//   gval   the value the guest read (sc[91])
+//   hraw   the host's raw halfword at virtual_membase() + guest_VA
+//   sdkval the host's own view of that address through TranslateVirtual
+//   same   (TranslateVirtual(gva) == virtual_membase() + gva) -- THE MEMBASE
+//          CHECK, per record
+//
+// and the 12-byte entry from both views side by side.
+//
+// The call happens in the probe that ALREADY runs at the spinner's entry, so
+// it adds one 2-byte read and a handful of arithmetic ops per spinner call
+// and no new call, no new control flow, no guest write.
+static void fh1_chain_measure(const std::uint32_t* sc, std::uint32_t lr) {
+  using namespace fh1_chain;
+  if (sc == nullptr || g_cbcc_mem == nullptr) {
+    g_nomem.fetch_add(1u, std::memory_order_relaxed);
+    return;
+  }
+  // sc[4] = r6 = &pool[page];  the chain head is the u16 at +2.
+  const std::uint32_t cur = sc[4];
+  const std::uint32_t gva = cur + 2u;
+  // sc[96..97] = the recomp's OWN base: the host pointer the guest's
+  // `base + guest_address` resolves to.  The host's own view of the same
+  // guest address is TranslateVirtual(guest_address).  Comparing the two
+  // ADDRESSES is the MEMBASE check, and comparing the bytes at them is the
+  // guest-view / host-view check.
+  const std::uint64_t gbase =
+      static_cast<std::uint64_t>(sc[96]) | (static_cast<std::uint64_t>(sc[97]) << 32);
+  const std::uint8_t* const gaddr =
+      reinterpret_cast<const std::uint8_t*>(reinterpret_cast<std::uintptr_t>(gbase + gva));
+  const std::uint8_t* const tptr = g_cbcc_mem->TranslateVirtual<std::uint8_t*>(gva);
+  // THE BYTE ORDER.  REX_LOAD_U16 is bswap16 of the raw halfword, so the host
+  // has to byte-swap its raw read the same way.  0xFFFF is symmetric, which
+  // is why comparing the raw read against the guest's value agreed on every
+  // healthy record and hid the error -- the value was 0xFFFF every time.
+  const std::uint32_t hraw = __builtin_bswap16(*reinterpret_cast<const volatile std::uint16_t*>(gaddr));
+  const std::uint32_t sdkval =
+      rex::memory::load_and_swap<std::uint16_t>(tptr);
+  const std::uint32_t gval = sc[91] & 0xFFFFu;
+  const std::uint32_t n = g_n.fetch_add(1u, std::memory_order_relaxed);
+  auto& r = g_ring[n % kRing];
+  r.gval.store(gval, std::memory_order_relaxed);
+  r.gva.store(gva, std::memory_order_relaxed);
+  r.hraw.store(hraw, std::memory_order_relaxed);
+  r.ha_lo.store(static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(gaddr) & 0xFFFFFFFFu),
+                std::memory_order_relaxed);
+  r.ha_hi.store(static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(gaddr) >> 32),
+                std::memory_order_relaxed);
+  r.cur.store(cur, std::memory_order_relaxed);
+  r.page.store(sc[1], std::memory_order_relaxed);
+  r.lr.store(lr, std::memory_order_relaxed);
+  r.ge0.store(sc[7], std::memory_order_relaxed);
+  r.ge1.store(sc[8], std::memory_order_relaxed);
+  r.ge2.store(sc[9], std::memory_order_relaxed);
+  // sc[98..100] = the 12 raw bytes of the entry, as the HOST sees them at the
+  // guest's own address.  These are the bytes the guest's six u16 fields
+  // have to be consistent with.
+  r.ge2.store(sc[9], std::memory_order_relaxed);
+  r.raw0.store(sc[98], std::memory_order_relaxed);
+  r.raw1.store(sc[99], std::memory_order_relaxed);
+  r.raw2.store(sc[100], std::memory_order_relaxed);
+  r.same.store((tptr == gaddr) ? 1u : 0u, std::memory_order_relaxed);
+  r.sdkval.store(sdkval, std::memory_order_relaxed);
+  if (gval == 0u) {
+    g_zero.fetch_add(1u, std::memory_order_relaxed);
+  } else if (gval == 0xFFFFu) {
+    g_ffff.fetch_add(1u, std::memory_order_relaxed);
+  }
+  if (hraw != gval) {
+    g_mismatch.fetch_add(1u, std::memory_order_relaxed);
+  }
+  if (tptr != gaddr) {
+    g_notsame.fetch_add(1u, std::memory_order_relaxed);
+  }
+}
+
+// The "who wrote it" scan.  It lives after the fh1_pw namespace (the guest
+// store ring is in there) and is declared here so the report can call it.
+struct ChainStoreHit {
+  std::uint32_t count, value, width, lr;
+  const char* fn;
+};
+static void fh1_chain_store_scan(std::uint32_t cur, ChainStoreHit* out);
+
+// The report.  It runs on the heartbeat, where g_cbcc_mem is set, so the
+// TranslateVirtual comparison -- the MEMBASE check -- is done here rather than
+// in the probe.
+static void fh1_chain_report() {
+  char line[512];
+  using namespace fh1_chain;
+  const std::uint32_t n = g_n.load(std::memory_order_relaxed);
+  int m = std::snprintf(line, sizeof(line),
+                        "CHAINPROBE-SUM probes=%u zero=%u ffff=%u mismatch=%u notsame=%u "
+                        "nomem=%u\n",
+                        n, g_zero.load(std::memory_order_relaxed),
+                        g_ffff.load(std::memory_order_relaxed),
+                        g_mismatch.load(std::memory_order_relaxed),
+                        g_notsame.load(std::memory_order_relaxed),
+                        g_nomem.load(std::memory_order_relaxed));
+  if (m > 0) { WatchEmit("%s", line); }
+  const std::uint32_t shown = n < kRing ? n : kRing;
+  const std::uint32_t start = n < kRing ? 0u : (n - kRing);
+  // THE "WHO WROTE IT" SCAN IS ONE PASS, NOT ONE PER ROW.  The first version
+  // scanned the whole 16,384-entry guest store ring for EVERY row, i.e. a
+  // million atomic loads on the heartbeat thread, every beat -- and the
+  // corruption stopped appearing at all (12 rounds, zero).  A probe that
+  // changes the race it measures is worse than no probe, so the scan is now a
+  // single pass over the ring, and it answers the question for the LAST
+  // record -- the most recent spinner call, which is the one that read the
+  // corrupted field.
+  ChainStoreHit hit{};
+  hit.fn = "(none)";
+  if (shown > 0u) {
+    const std::uint32_t lastcur =
+        g_ring[(start + shown - 1u) % kRing].cur.load(std::memory_order_relaxed);
+    fh1_chain_store_scan(lastcur, &hit);
+  }
+  for (std::uint32_t i = 0; i < shown; ++i) {
+    const auto& r = g_ring[(start + i) % kRing];
+    const std::uint64_t ha = (static_cast<std::uint64_t>(r.ha_hi.load(std::memory_order_relaxed)) << 32) |
+                             static_cast<std::uint64_t>(r.ha_lo.load(std::memory_order_relaxed));
+    const std::uint32_t gva = r.gva.load(std::memory_order_relaxed);
+    const std::uint32_t cur = r.cur.load(std::memory_order_relaxed);
+    // The host's own translation of the guest address -- THE MEMBASE CHECK.
+    std::uint64_t tptr = 0;
+    std::uint32_t sdkval = r.sdkval.load(std::memory_order_relaxed);
+    std::uint32_t state = 0, protect = 0, region = 0, rsize = 0;
+    if (g_cbcc_mem) {
+      tptr = static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(
+          g_cbcc_mem->TranslateVirtual<std::uint8_t*>(gva)));
+      sdkval = rex::memory::load_and_swap<std::uint16_t>(
+          reinterpret_cast<const void*>(tptr));
+      if (auto* heap = g_cbcc_mem->LookupHeap(gva)) {
+        rex::memory::HeapAllocationInfo info = {};
+        if (heap->QueryRegionInfo(gva, &info)) {
+          state = info.state;
+          protect = info.protect;
+          region = info.base_address;
+          rsize = info.region_size;
+        }
+      }
+    }
+    const std::uint32_t same = r.same.load(std::memory_order_relaxed);
+    // The host reads the SAME address again, here, at report time.  It must
+    // still equal the halfword the host read at the instant of the guest's
+    // read: if it does not, the field changed between the two.
+    const std::uint32_t hraw2 =
+        __builtin_bswap16(*reinterpret_cast<const volatile std::uint16_t*>(
+            reinterpret_cast<std::uintptr_t>(ha)));
+    // The 12 raw bytes of the entry at the guest's own address, and the
+    // host's own view of the same entry -- side by side.
+    const std::uint32_t r0 = r.raw0.load(std::memory_order_relaxed);
+    const std::uint32_t r1 = r.raw1.load(std::memory_order_relaxed);
+    const std::uint32_t r2 = r.raw2.load(std::memory_order_relaxed);
+    const std::uint8_t* const ep = g_cbcc_mem
+                                       ? g_cbcc_mem->TranslateVirtual<std::uint8_t*>(cur)
+                                       : nullptr;
+    std::uint32_t h0 = 0, h1 = 0, h2 = 0;
+    if (ep) {
+      h0 = rex::memory::load_and_swap<std::uint32_t>(ep + 0);
+      h1 = rex::memory::load_and_swap<std::uint32_t>(ep + 4);
+      h2 = rex::memory::load_and_swap<std::uint32_t>(ep + 8);
+    }
+    const bool is_last = (i + 1u == shown);
+    m = std::snprintf(line, sizeof(line),
+                      "CHAINPROBE seq=%u gval=%04X hraw=%04X hraw2=%04X sdkval=%04X "
+                      "gva=%08X host=%016llX translate=%016llX same=%u "
+                      "cur=%08X page=%04X lr=%08X "
+                      "gentry=%04X/%04X/%04X/%04X/%04X/%04X "
+                      "raw=%02X%02X%02X%02X/%02X%02X%02X%02X/%02X%02X%02X%02X "
+                      "hentry=%04X/%04X/%04X/%04X/%04X/%04X "
+                      "state=%08X prot=%08X region=%08X+%08X "
+                      "sthit=%u sfn=%s sval=%u sw=%u slr=%08X\n",
+                      start + i + 1u, r.gval.load(std::memory_order_relaxed),
+                      r.hraw.load(std::memory_order_relaxed), hraw2, sdkval, gva,
+                      static_cast<unsigned long long>(ha), static_cast<unsigned long long>(tptr),
+                      same, cur, r.page.load(std::memory_order_relaxed) & 0xFFFFu,
+                      r.lr.load(std::memory_order_relaxed),
+                      r.ge0.load(std::memory_order_relaxed) & 0xFFFFu,
+                      (r.ge0.load(std::memory_order_relaxed) >> 16) & 0xFFFFu,
+                      r.ge1.load(std::memory_order_relaxed) & 0xFFFFu,
+                      (r.ge1.load(std::memory_order_relaxed) >> 16) & 0xFFFFu,
+                      r.ge2.load(std::memory_order_relaxed) & 0xFFFFu,
+                      (r.ge2.load(std::memory_order_relaxed) >> 16) & 0xFFFFu,
+                      r0 & 0xFFu, (r0 >> 8) & 0xFFu, (r0 >> 16) & 0xFFu, (r0 >> 24) & 0xFFu,
+                      r1 & 0xFFu, (r1 >> 8) & 0xFFu, (r1 >> 16) & 0xFFu, (r1 >> 24) & 0xFFu,
+                      r2 & 0xFFu, (r2 >> 8) & 0xFFu, (r2 >> 16) & 0xFFu, (r2 >> 24) & 0xFFu,
+                      h0 & 0xFFFFu, (h0 >> 16) & 0xFFFFu, h1 & 0xFFFFu, (h1 >> 16) & 0xFFFFu,
+                      h2 & 0xFFFFu, (h2 >> 16) & 0xFFFFu, state, protect, region, rsize,
+                      is_last ? hit.count : 0u, is_last && hit.fn ? hit.fn : "(n/a)",
+                      is_last ? hit.value : 0u, is_last ? hit.width : 0u,
+                      is_last ? hit.lr : 0u);
+    if (m > 0) { WatchEmit("%s", line); }
+  }
+}
+
+// Forward declaration for the write watch's in-spin flag.  The spinner's own
+// probe calls raise it at the entry (stage 0) and lower it at the exit
+// (stage 2), so the flag costs no extra call and changes no control flow.
+// The spin window flag.  NOT thread_local: the first version used a
+// thread_local bool and the run produced garbage (240/32/160/96 instead of
+// 0/1) that was stable per guest thread -- the guest's SDK threads do not
+// give this module a sane thread_local slot for a namespace-scope variable.
+// A plain global atomic is correct here anyway: there is exactly ONE spinner
+// in the process, and the question is "is the worker's spin window open
+// right now", which is a property of the spinner, not of the writer.
+namespace fh1_pw {
+extern std::atomic<std::uint32_t> g_in_spin;
+extern std::atomic<std::uint32_t> g_spin_id;
+}
 
 extern "C" void fh1_cbcc58_probe(std::uint32_t stage, std::uint32_t r1, std::uint32_t r3,
                                  std::uint32_t r4, std::uint32_t r6, std::uint32_t r7,
-                                 std::uint32_t r8, std::uint32_t r11, std::uint32_t lr) {
+                                 std::uint32_t r8, std::uint32_t r11, std::uint32_t lr,
+                                 const std::uint32_t* scratch) {
+  // WRITE WATCH: "are we inside the spinner's window?"  stage 0 fires at the
+  // function entry, stage 2 at its single exit point, so the window is the
+  // whole body.
+  if (stage == 0u) {
+    fh1_pw::g_spin_id.fetch_add(1u, std::memory_order_acq_rel);
+    fh1_pw::g_in_spin.store(1u, std::memory_order_release);
+  } else if (stage == 2u) {
+    fh1_pw::g_in_spin.store(0u, std::memory_order_release);
+  }
+  // cutAH: THE SIDE-BY-SIDE MEASUREMENT, taken here because this call already
+  // happens at the spinner's entry with the guest's own view of the pool
+  // entry in the scratch.  Stage 0 only: that is the pre-body state, and it
+  // is the state the guest's own `lhz r11,2(r6)` head load saw.  It adds one
+  // 2-byte read and a few arithmetic ops -- no new call, no new control flow,
+  // no guest write, no lock.
+  if (stage == 0u) {
+    fh1_chain_measure(scratch, lr);
+  }
   const std::uint32_t n = fh1_cbcc::g_n.fetch_add(1u, std::memory_order_relaxed);
-  fh1_cbcc::g_ring[n % fh1_cbcc::kRing] = {stage, r1, r3, r4, r6, r7, r8, r11, lr};
+  auto& rec = fh1_cbcc::g_ring[n % fh1_cbcc::kRing];
+  rec.stage = stage;
+  rec.r1 = r1;
+  rec.r3 = r3;
+  rec.r4 = r4;
+  rec.r6 = r6;
+  rec.r7 = r7;
+  rec.r8 = r8;
+  rec.r11 = r11;
+  rec.lr = lr;
+  if (scratch != nullptr) {
+    for (std::uint32_t i = 0; i < fh1_cbcc::kScratch; ++i) {
+      rec.x[i] = scratch[i];
+    }
+  }
+  if (stage == 0u) {
+    fh1_cbcc::g_calls.fetch_add(1u, std::memory_order_relaxed);
+  }
+  // THE STORE WATCH (cutW).  Stages 10 and 11 bracket `sth r11,0(r4)`.  The
+  // scratch carries the host address of the store (words 1..2), the guest VA
+  // (word 3), the stored value (word 4) and the readback (word 5).
+  if (stage == 10u) {
+    fh1_cbcc::g_store_pre.fetch_add(1u, std::memory_order_relaxed);
+  } else if (stage == 11u) {
+    fh1_cbcc::g_store_post.fetch_add(1u, std::memory_order_relaxed);
+    if (scratch != nullptr && (scratch[5] & 0xFFFFu) == (scratch[4] & 0xFFFFu)) {
+      fh1_cbcc::g_store_ok.fetch_add(1u, std::memory_order_relaxed);
+    } else {
+      fh1_cbcc::g_store_miss.fetch_add(1u, std::memory_order_relaxed);
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// WRITE WATCH, fnw89 (2026-10-21).
+//
+// THE QUESTION.  The guest worker (sub_8255AE10) spins inside sub_82CBCC58.  The
+// spinner's success test is an exact equality on pool[page].f6, the u16 at
+// entry+6 of the 12-byte pool entry at 0x83487978.  The question this channel
+// answers is: WHO writes that field, and WHEN.
+//
+// WHY IT IS NEEDED.  The static enumeration (eden-test/_scratch/cutR-writers3.py)
+// resolves every store whose effective address lands in the pool and finds
+// exactly three functions that write entry+6:
+//     sub_82CBCC58 (recomp.64)  f6 = f6 + 1      -- the spinner's own increment
+//     sub_82410630 (recomp.137) f6 = f6 - 1      -- the free path
+//     sub_82CC5F48 (recomp.74)  f6 = 4096 / r27 -- a FULL 12-byte entry re-init
+// All three are instrumented at their store sites; each write is reported with
+// the enclosing guest function name, the guest address, the page index, the
+// byte offset inside the entry, the value written, and the link register (so
+// the CALLER is identifiable).
+//
+// THE "in spin" FLAG.  The interesting window is "while the worker is inside
+// the spinner".  The spinner already calls fh1_cbcc58_probe at its entry
+// (stage 0) and at its exit (stage 2), so the flag is raised and lowered there
+// -- no extra call, no extra lock, no change of control flow.  It is
+// thread_local, so a write from the OTHER guest thread correctly reports 0.
+//
+// NO LOCKS, NO BEHAVIOUR CHANGE.  The ring is written with relaxed atomics and
+// read on the heartbeat.  The guest-side call reads registers and writes a ring
+// slot; it does not touch guest memory, guest registers, or control flow.
+namespace fh1_pw {
+
+// fnw90: the ring was 2048 entries.  The fnw90 probes add ~16000 more records
+// to the ~21000 the fnw89 store probes produce, and the guest delivers them
+// in BURSTS: measured 25327 / 25477 records between two heartbeats.  A ring
+// smaller than the burst loses the records before the heartbeat can flush
+// them, and a lost record silently corrupts the per-page ledger.  65536
+// entries costs 3.1 MB of .bss (bss is 2.83 MB today); there is no bss
+// budget check in link-trace.sh.
+constexpr std::uint32_t kRing = 65536;
+constexpr std::uint32_t kPoolBase = 0x83487978u;
+constexpr std::uint32_t kPoolStride = 12u;
+constexpr std::uint32_t kPoolEntries = 4096u;
+constexpr std::uint32_t kPoolEnd = kPoolBase + kPoolStride * kPoolEntries;
+// cutAF: the window the GUEST-SIDE store probe watches -- the sixteen pool
+// entries that hold page 5 and its neighbours.  It must agree with
+// FH1_POOL_LO / FH1_POOL_SPAN in pinyon_shift_pch.h.
+constexpr std::uint32_t kStoreLo = kPoolBase;
+constexpr std::uint32_t kStoreSpan = 0xC0u;
+
+struct Rec {
+  std::atomic<std::uint32_t> addr;
+  std::atomic<std::uint32_t> value;
+  std::atomic<std::uint32_t> width;
+  std::atomic<std::uint32_t> lr;
+  std::atomic<std::uint32_t> r12;
+  std::atomic<std::uint32_t> in_spin;
+  std::atomic<std::uint32_t> spin_id;
+  std::atomic<std::uint32_t> writer;
+  // fnw90: four extra payload words.  The store probes (wid 1..3) do not use
+  // them; the new NON-store probes (wid 4..10) carry the measured quantities
+  // here -- the value of a field before and after the host's critical
+  // section, the branch a function took, an element size, a capacity.  Same
+  // publish rule as the rest of the record: the WRITER id is stored LAST with
+  // release ordering, so a reader that sees the writer id sees every other
+  // field of the record, these included.
+  std::atomic<std::uint32_t> x0;
+  std::atomic<std::uint32_t> x1;
+  std::atomic<std::uint32_t> x2;
+  std::atomic<std::uint32_t> x3;
+};
+Rec g_ring[kRing]{};
+std::atomic<std::uint32_t> g_n{0};
+std::atomic<std::uint32_t> g_reported{0};
+
+// fnw90: per-writer event counters.  The ring can lose the oldest records
+// when a beat is late, but these counters cannot: they are the authoritative
+// "how many times did this probe point fire" numbers the report quotes.
+constexpr std::uint32_t kWriterCount = 16u;
+std::atomic<std::uint32_t> g_wcount[kWriterCount]{};
+
+// fnw90: the EXACT host-side aggregates.  Everything the report counts is
+// aggregated HERE, at the moment the event happens, so it cannot be lost by
+// a late heartbeat the way a ring record can.
+//
+//  * the critical-section comparison: the value of the guest's own [r31+32]
+//    field before and after the host's RtlEnterCriticalSection;
+//  * the per-page f6 ledger: how many times each of the three writers
+//    touched the counter of each page;
+//  * the per-page spin-test statistics: the f6 the spinner saw, the
+//    capacity, and whether the success test could ever fire.
+std::atomic<std::uint32_t> g_cs_match{0};
+std::atomic<std::uint32_t> g_cs_mismatch{0};
+std::atomic<std::uint32_t> g_cs_unpaired{0};
+
+// fnw90: the branch split of the release path, counted here so the report
+// does not have to trust the ring:
+//   path A = the chain already has a page ([r31+32] != 0xFFFF),
+//   path B = the chain is empty and the allocator has to supply a page,
+//   and of those path-B calls, how many allocations succeeded (B) and how
+//   many failed (C, the branch that never reaches the f6-1 store).
+std::atomic<std::uint32_t> g_pathA{0};
+std::atomic<std::uint32_t> g_pathB{0};
+std::atomic<std::uint32_t> g_allocOK{0};
+std::atomic<std::uint32_t> g_allocFail{0};
+
+std::atomic<std::uint32_t> g_dec[kPoolEntries]{};   // f6 = f6 - 1  (wid 3)
+std::atomic<std::uint32_t> g_inc[kPoolEntries]{};   // f6 = f6 + 1  (wid 1)
+std::atomic<std::uint32_t> g_rst[kPoolEntries]{};   // f6 = capacity (wid 2)
+
+struct SpinStat {
+  std::atomic<std::uint32_t> n;       // spin tests on this page
+  std::atomic<std::uint32_t> f6min;   // the smallest f6 the spinner saw
+  std::atomic<std::uint32_t> f6max;   // the largest f6 the spinner saw
+  std::atomic<std::uint32_t> cap;     // 4096 / elem[+40]
+  std::atomic<std::uint32_t> maxp1;   // the largest (f6 + 1) tested
+  std::atomic<std::uint32_t> hits;    // tests where f6 + 1 == cap
+};
+SpinStat g_spin[kPoolEntries]{};
+
+inline void pw_atomic_min(std::atomic<std::uint32_t>& a, std::uint32_t v) {
+  std::uint32_t cur = a.load(std::memory_order_relaxed);
+  while (v < cur &&
+         !a.compare_exchange_weak(cur, v, std::memory_order_relaxed)) {}
+}
+inline void pw_atomic_max(std::atomic<std::uint32_t>& a, std::uint32_t v) {
+  std::uint32_t cur = a.load(std::memory_order_relaxed);
+  while (v > cur &&
+         !a.compare_exchange_weak(cur, v, std::memory_order_relaxed)) {}
+}
+
+// 1 while the spinner's window is open.  Global, not thread_local -- see the
+// note at the forward declaration.
+std::atomic<std::uint32_t> g_in_spin{0};
+// The spinner's entry counter: a write that lands inside spin window N is
+// recorded with the value N, so two writes can be told apart.
+std::atomic<std::uint32_t> g_spin_id{0};
+
+// ---------------------------------------------------------------------------
+// THE PER-PAGE LEDGER (cutX, 2026-10-21).
+//
+// THE QUESTION.  The guest pushes a slot back into a page's free list.  The
+// push target page is computed from the SLOT ADDRESS; the allocator that
+// created the page computes its page index from a different source.  The
+// ledger answers, for EVERY push, "was the 12-byte entry this push landed on
+// ever written by the allocator?"
+//
+// WHY IT IS A LEDGER AND NOT A RING.  A ring can lose its oldest records to
+// a late heartbeat (the guest delivers the records in bursts of ~25000).
+// The counters below are bumped at the moment the event happens, so
+// "was the page initialised WHEN this push happened" is a measurement and not
+// a reconstruction.
+//
+// `alloc_w` is bumped by the allocator's OWN store probes (writer id 2), so
+// it answers exactly "has sub_82CC5F48 written this entry".
+// `any_w`   is bumped by every instrumented writer, so it also catches the
+//           spinner (id 1) and the free path (id 3).
+// `zero`    counts the pushes that found an entry whose f0..f6 are all zero.
+//           A VALID allocator entry always has f0 == 0xFFFF and f2 == 0xFFFF
+//           (loc_82CC6128), so an all-zero entry is one that is not in a
+//           state the allocator ever wrote.
+struct PageLedger {
+  std::atomic<std::uint32_t> pushes;      // sub_82CBCC58 entries on this page
+  std::atomic<std::uint32_t> alloc_w;     // allocator (wid 2) writes
+  std::atomic<std::uint32_t> any_w;       // writes by any instrumented writer
+  std::atomic<std::uint32_t> uninit;      // pushes that found alloc_w == 0
+  std::atomic<std::uint32_t> zero;        // pushes that found an all-zero entry
+  std::atomic<std::uint32_t> first_slot;  // the first slot address pushed here
+  std::atomic<std::uint32_t> last_slot;
+  std::atomic<std::uint32_t> last_off;    // (slot - G) & 0xFFF of the last push
+  std::atomic<std::uint32_t> first_p0, first_p1, first_p2;
+  std::atomic<std::uint32_t> last_p0, last_p1, last_p2;
+  std::atomic<std::uint32_t> printed;     // the push count at the last print
+};
+// The ARENA is 32 MiB (sub_82CC5E58 asks the guest for a 0x02000000-byte
+// region), so it holds 8192 four-KiB pages and the page index can reach
+// 8191.  The nominal pool is 4096 entries, but the one-time initialiser
+// writes 8191 of them, so the ledger has to be as wide as the ARENA, not as
+// wide as the nominal pool.
+constexpr std::uint32_t kArenaPages = 8192u;
+PageLedger g_led[kArenaPages]{};
+
+// THE ALLOCATOR'S PAGE ADDRESSES (cutX).  The allocator creates page N at
+// the address G + (N << 12); the push derives the page from the address.
+// This table records what the allocator ACTUALLY used, so the two rules can
+// be compared against measured data.
+std::atomic<std::uint32_t> g_alloc_page_addr[kArenaPages];   // G + (N<<12)
+std::atomic<std::uint32_t> g_alloc_page_gbase[kArenaPages];  // G at that moment
+std::atomic<std::uint32_t> g_alloc_page_n{0};
+std::atomic<std::uint32_t> g_alloc_rule_bad{0};
+
+}  // namespace fh1_pw
+
+// The writer ids.  Keep in step with the guest-side constants.
+struct PwName {
+  std::uint32_t id;
+  const char* name;
+};
+static constexpr PwName kPwNames[] = {
+    {1u, "sub_82CBCC58(recomp.64)"},
+    {2u, "sub_82CC5F48(recomp.74)"},
+    {3u, "sub_82410630(recomp.137)"},
+    // fnw90: the non-store probes.  One id per probe POINT, so the id alone
+    // says which measurement the record is, and the four payload words carry
+    // the measurement.
+    {4u, "sub_82410630-entry(recomp.137)"},
+    {5u, "sub_82410630-branch(recomp.137)"},
+    {6u, "sub_82410630-allocres(recomp.137)"},
+    {7u, "sub_82CC5F48-call(recomp.74)"},
+    {8u, "sub_82CC5F48-ownerhit(recomp.74)"},
+    {9u, "sub_82CC5F48-freshpage(recomp.74)"},
+    {10u, "sub_82CBCC58-test(recomp.64)"},
+    {11u, "CS-CLOBBER(recomp.137)"},
+    // cutX: the allocator's PAGE ADDRESS -- the page index it chose and
+    // the address it put that page at.  This is the measurement the
+    // "allocator rule vs push rule" comparison is made against.
+    {13u, "sub_82CC5F48-pageaddr(recomp.74)"},
+};
+static constexpr int kPwNameCount = int(sizeof(kPwNames) / sizeof(kPwNames[0]));
+
+static const char* PwNameOf(std::uint32_t id) {
+  for (int i = 0; i < kPwNameCount; ++i) {
+    if (kPwNames[i].id == id) return kPwNames[i].name;
+  }
+  return "(unknown)";
+}
+
+namespace fh1_pw {
+// fnw90: the critical-section pairing state.
+//
+// NOT thread_local: the first version of this used thread_local and paired
+// 0 of 6114 calls (cs_unpaired=6114) even though the two records carry the
+// same r31 -- so the thread-local storage of this module is not shared the
+// way the probe assumes.  The slot is now a plain global, indexed by the
+// critical-section object, and the pairing is made race-safe with a global
+// ticket:
+//
+//   entry probe : take ticket T, store (value, T) into the slot
+//   branch probe: read the slot; if the slot's ticket is not the most
+//                 recent ticket, another thread entered a critical section
+//                 in between -- that is a RACE, counted separately and NOT
+//                 reported as a mismatch.
+//
+// A mismatch is therefore only reported when the slot provably belongs to
+// the call being examined: no false positives.
+struct CsSlot {
+  std::atomic<std::uint32_t> val;
+  std::atomic<std::uint32_t> ticket;
+};
+constexpr std::uint32_t kCsSlots = 256u;
+CsSlot g_cs[kCsSlots]{};
+std::atomic<std::uint32_t> g_cs_ticket{0};
+std::atomic<std::uint32_t> g_cs_raced{0};
+
+inline CsSlot& pw_cs_slot(std::uint32_t r31) {
+  return g_cs[(r31 >> 4) & (kCsSlots - 1u)];
+}
+
+// Writes one ring slot.  The WRITER id goes in LAST, with release ordering:
+// a reader that sees the writer id sees every other field of the record.
+inline void pw_fill(std::uint32_t n, std::uint32_t writer, std::uint32_t addr,
+                    std::uint32_t value, std::uint32_t width, std::uint32_t lr,
+                    std::uint32_t r12, std::uint32_t x0, std::uint32_t x1,
+                    std::uint32_t x2, std::uint32_t x3) {
+  auto& r = g_ring[n % kRing];
+  r.addr.store(addr, std::memory_order_relaxed);
+  r.value.store(value, std::memory_order_relaxed);
+  r.width.store(width, std::memory_order_relaxed);
+  r.lr.store(lr, std::memory_order_relaxed);
+  r.r12.store(r12, std::memory_order_relaxed);
+  r.in_spin.store(g_in_spin.load(std::memory_order_acquire) ? 1u : 0u,
+                  std::memory_order_relaxed);
+  r.spin_id.store(g_spin_id.load(std::memory_order_acquire),
+                  std::memory_order_relaxed);
+  r.x0.store(x0, std::memory_order_relaxed);
+  r.x1.store(x1, std::memory_order_relaxed);
+  r.x2.store(x2, std::memory_order_relaxed);
+  r.x3.store(x3, std::memory_order_relaxed);
+  r.writer.store(writer, std::memory_order_release);
+}
+}  // namespace fh1_pw
+
+// The guest-side entry point.  Called immediately BEFORE the instrumented
+// store, so the address and the value are the ones the store is about to use.
+//
+// fnw90: this one function serves both the store probes (wid 1..3) and the
+// non-store probes (wid 4..10), and it also does the EXACT host-side
+// aggregation.  The aggregation is what the report quotes; the ring is only
+// the verbatim evidence, and the ring can lose records to a late heartbeat
+// while the aggregation cannot.
+extern "C" void fh1_pool_watch_x(std::uint32_t writer, std::uint32_t addr,
+                                 std::uint32_t value, std::uint32_t width,
+                                 std::uint32_t lr, std::uint32_t r12,
+                                 std::uint32_t x0, std::uint32_t x1,
+                                 std::uint32_t x2, std::uint32_t x3) {
+  using namespace fh1_pw;
+  const std::uint32_t n = g_n.fetch_add(1u, std::memory_order_relaxed);
+  if (writer < kWriterCount) {
+    g_wcount[writer].fetch_add(1u, std::memory_order_relaxed);
+  }
+  pw_fill(n, writer, addr, value, width, lr, r12, x0, x1, x2, x3);
+
+  switch (writer) {
+    case 1u:
+    case 2u:
+    case 3u: {
+      // The three writers of the u16 counter at entry+6:
+      //   wid 1 = sub_82CBCC58  (f6 = f6 + 1)
+      //   wid 2 = sub_82CC5F48  (f6 = capacity)
+      //   wid 3 = sub_82410630  (f6 = f6 - 1)
+      if (addr >= kPoolBase && addr < kPoolEnd) {
+        const std::uint32_t d = addr - kPoolBase;
+        const std::uint32_t page = d / kPoolStride;
+        // cutX: THE LEDGER.  Every pool write by an instrumented writer
+        // bumps `any_w`; the allocator's writes (wid 2) additionally bump
+        // `alloc_w`, which is what "this page was initialised" means for
+        // the push ledger.
+        if (page < kArenaPages) {
+          PageLedger& L = g_led[page];
+          L.any_w.fetch_add(1u, std::memory_order_relaxed);
+          if (writer == 2u) {
+            L.alloc_w.fetch_add(1u, std::memory_order_relaxed);
+          }
+        }
+        if ((d % kPoolStride) == 6u) {
+          std::atomic<std::uint32_t>* c = (writer == 1u)   ? &g_inc[page]
+                                          : (writer == 2u) ? &g_rst[page]
+                                                           : &g_dec[page];
+          c->fetch_add(1u, std::memory_order_relaxed);
+        }
+      }
+      break;
+    }
+    case 4u: {
+      // The entry probe: the value of the guest's own [r31+32] field BEFORE
+      // the host's RtlEnterCriticalSection runs.  Remember it, with a ticket,
+      // for the branch probe that follows the call.
+      CsSlot& s = pw_cs_slot(x0);
+      const std::uint32_t t = g_cs_ticket.fetch_add(1u, std::memory_order_acq_rel) + 1u;
+      s.val.store(value, std::memory_order_relaxed);
+      s.ticket.store(t, std::memory_order_release);
+      break;
+    }
+    case 5u: {
+      // The branch probe: the same field AFTER the host critical section.
+      if (x0 == 0u) {
+        g_pathA.fetch_add(1u, std::memory_order_relaxed);
+      } else {
+        g_pathB.fetch_add(1u, std::memory_order_relaxed);
+      }
+      CsSlot& s = pw_cs_slot(x1);
+      const std::uint32_t st = s.ticket.load(std::memory_order_acquire);
+      const std::uint32_t cur = g_cs_ticket.load(std::memory_order_acquire);
+      if (st == 0u) {
+        g_cs_unpaired.fetch_add(1u, std::memory_order_relaxed);
+      } else if (st != cur) {
+        // Another thread entered a critical section in between: the slot no
+        // longer belongs to this call, so it says nothing either way.
+        g_cs_raced.fetch_add(1u, std::memory_order_relaxed);
+      } else if (s.val.load(std::memory_order_relaxed) != value) {
+        // The host's critical section CHANGED the guest's field.  Publish
+        // the clobber itself: value = before, x0 = after, x1 = the field
+        // address.
+        g_cs_mismatch.fetch_add(1u, std::memory_order_relaxed);
+        const std::uint32_t n2 = g_n.fetch_add(1u, std::memory_order_relaxed);
+        g_wcount[11].fetch_add(1u, std::memory_order_relaxed);
+        pw_fill(n2, 11u, 0u, s.val.load(std::memory_order_relaxed), 4u, lr, r12,
+                value, x1, 0u, 0u);
+      } else {
+        g_cs_match.fetch_add(1u, std::memory_order_relaxed);
+      }
+      break;
+    }
+    case 6u: {
+      // The allocator's answer: x0 = 2 (allocated) or 3 (failed).
+      if (x0 == 2u) {
+        g_allocOK.fetch_add(1u, std::memory_order_relaxed);
+      } else {
+        g_allocFail.fetch_add(1u, std::memory_order_relaxed);
+      }
+      break;
+    }
+    case 10u: {
+      // The spinner's success test: value = f6 BEFORE the +1, x1 = f6 + 1,
+      // x2 = capacity = 4096/elem[+40], x0 = the page index.
+      if (x0 < kPoolEntries) {
+        SpinStat& s = g_spin[x0];
+        if (s.n.fetch_add(1u, std::memory_order_relaxed) == 0u) {
+          // First sample on this page: the counters start here, not at zero.
+          s.f6min.store(value, std::memory_order_relaxed);
+          s.f6max.store(value, std::memory_order_relaxed);
+          s.maxp1.store(x1, std::memory_order_relaxed);
+        } else {
+          pw_atomic_min(s.f6min, value);
+          pw_atomic_max(s.f6max, value);
+          pw_atomic_max(s.maxp1, x1);
+        }
+        s.cap.store(x2, std::memory_order_relaxed);
+        if (x1 == x2) { s.hits.fetch_add(1u, std::memory_order_relaxed); }
+      }
+      break;
+    }
+    case 13u: {
+      // THE ALLOCATOR'S PAGE ADDRESS (cutX).  value = the page index the
+      // allocator chose, x0 = the address it put that page at, x1 = the arena
+      // base at that moment.  The allocator's rule is "page N lives at
+      // G + (N << 12)"; the push's rule is "page = (slot - G) >> 12".  Those
+      // are the same statement read in opposite directions, and this is where
+      // that is checked against the MEASURED numbers instead of argued.
+      const std::uint32_t pidx = value;
+      const std::uint32_t addr = x0;
+      const std::uint32_t gb = x1;
+      if (pidx < kArenaPages) {
+        g_alloc_page_addr[pidx].store(addr, std::memory_order_relaxed);
+        g_alloc_page_gbase[pidx].store(gb, std::memory_order_relaxed);
+        g_alloc_page_n.fetch_add(1u, std::memory_order_relaxed);
+        const std::uint32_t derived = ((addr - gb) >> 12) & 0xFFFFFu;
+        if (derived != pidx) {
+          g_alloc_rule_bad.fetch_add(1u, std::memory_order_relaxed);
+        }
+      }
+      break;
+    }
+    default:
+      break;
+  }
+}
+
+extern "C" void fh1_pool_watch(std::uint32_t writer, std::uint32_t addr,
+                                std::uint32_t value, std::uint32_t width,
+                                std::uint32_t lr, std::uint32_t r12) {
+  fh1_pool_watch_x(writer, addr, value, width, lr, r12, 0u, 0u, 0u, 0u);
+}
+
+// The write watch also needs to catch writes from TUs that were NOT
+// instrumented.  The spinner's stage-0 probe sees the whole 12-byte entry, so
+// the host can diff consecutive pre-body samples of the SAME page and report
+// any field that moved by more than the spinner's own increment.  That is the
+// safety net: it detects an unexplained write even when the writer is not
+// instrumented, and the static table says which functions could have done it.
+namespace fh1_pw {
+constexpr std::uint32_t kShadow = 256;
+struct Shadow {
+  std::atomic<std::uint32_t> page;
+  std::atomic<std::uint32_t> f0;   // packed: f0 | f2<<16
+  std::atomic<std::uint32_t> f1;   // packed: f4 | f6<<16
+  std::atomic<std::uint32_t> f2;   // packed: f8 | f10<<16
+  std::atomic<std::uint32_t> seen;
+};
+Shadow g_shadow[kShadow]{};
+std::atomic<std::uint32_t> g_anom{0};
+
+// The anomalies are RINGED, not written out.  The heartbeat comment above
+// this file records why: the first version of the sweep probe wrote to the
+// SD card inline from the guest and the guest died at t=32.7 s.  This call
+// runs on the guest thread, so it must not touch the card.
+constexpr std::uint32_t kAnomRing = 512;
+struct Anom {
+  std::atomic<std::uint32_t> page;
+  std::atomic<std::uint32_t> now[6];
+  std::atomic<std::uint32_t> prev[6];
+  std::atomic<std::uint32_t> d6;
+  std::atomic<std::uint32_t> flags;
+  // cutAF (2026-10-21): THE WRITER ATTRIBUTION.  "Who overwrote this entry's
+  // f0/f2?" is the question the shadow diff cannot answer on its own: it can
+  // say THAT the sentinel moved, not WHO moved it.  These six words are the
+  // answer, copied out of the last-writer table at the moment the anomaly is
+  // detected -- which is the only moment at which "the last writer" is still
+  // the writer.
+  //
+  //   w_fn   the guest function that executed the store (a compile-time
+  //          string literal from the recomp, never null)
+  //   w_addr the guest address it stored to
+  //   w_val  the value it stored (the RAW guest register value)
+  //   w_w    the width of the store in bytes (0 = a raw access: a
+  //          compare-and-swap or a SIMD store, whose value is not observable)
+  //   w_lr   the guest lr at the store
+  //   w_r12  the guest r12 at the store
+  std::atomic<const char*> w_fn;
+  std::atomic<std::uint32_t> w_addr;
+  std::atomic<std::uint32_t> w_val;
+  std::atomic<std::uint32_t> w_w;
+  std::atomic<std::uint32_t> w_lr;
+  std::atomic<std::uint32_t> w_r12;
+};
+Anom g_anom_ring[kAnomRing]{};
+std::atomic<std::uint32_t> g_anom_written{0};
+std::atomic<std::uint32_t> g_anom_reported{0};
+
+// ---------------------------------------------------------------------------
+// THE POOL STORE RING (cutAF, 2026-10-21).
+//
+// The guest-side probe (pinyon_shift_pch.h, FH1_PSTORE / FH1_PRAW) fires on
+// EVERY guest store that lands inside the pool window, whatever the width and
+// whatever the path -- including the compare-and-swap and the 16-byte SIMD
+// stores, which go through REX_RAW_ADDR and were invisible to the
+// hand-placed probes.
+//
+// Two things are recorded: a ring of the recent stores (the verbatim
+// evidence, flushed by the heartbeat) and a per-entry "last writer" table
+// (the answer the anomaly line quotes).
+// ---------------------------------------------------------------------------
+// The ring has to survive one heartbeat's worth of stores: the instrumented
+// writes alone were 37,316 over a 50-beat run, and the guest delivers them in
+// bursts, so a small ring would lose the records that matter (the ones just
+// before the corruption) before the heartbeat ever flushed them.
+constexpr std::uint32_t kStoreRing = 16384;
+struct StoreRec {
+  std::atomic<std::uint32_t> addr;
+  std::atomic<std::uint32_t> value;
+  std::atomic<std::uint32_t> width;
+  std::atomic<std::uint32_t> lr;
+  std::atomic<std::uint32_t> r12;
+  std::atomic<const char*> fn;
+};
+StoreRec g_store[kStoreRing]{};
+std::atomic<std::uint32_t> g_store_n{0};
+std::atomic<std::uint32_t> g_store_reported{0};
+
+// THE LAST WRITER of each pool entry's f0/f2.  Indexed by the POOL ENTRY
+// index (the pool has 4096 entries of 12 bytes).
+struct LastW {
+  std::atomic<std::uint32_t> addr;
+  std::atomic<std::uint32_t> value;
+  std::atomic<std::uint32_t> width;
+  std::atomic<std::uint32_t> lr;
+  std::atomic<std::uint32_t> r12;
+  std::atomic<const char*> fn;
+};
+LastW g_lastw[kPoolEntries]{};
+
+// THE ALLOCATOR'S PAGE ADDRESSES (cutX) and the RULE CHECK live in the
+// fh1_pw namespace block above, so that fh1_pool_watch_x can use them.
+//
+// ---------------------------------------------------------------------------
+// THE PUSH RING: the verbatim evidence, one record per push.  Same policy as
+// the pool-watch ring (overwrite, flush on the heartbeat, carry over).
+constexpr std::uint32_t kPushRing = 8192;
+struct PushRec {
+  std::atomic<std::uint32_t> page;
+  std::atomic<std::uint32_t> slot;
+  std::atomic<std::uint32_t> gbase;
+  std::atomic<std::uint32_t> p0, p1, p2;
+  std::atomic<std::uint32_t> lr;
+};
+PushRec g_push[kPushRing]{};
+std::atomic<std::uint32_t> g_push_n{0};
+std::atomic<std::uint32_t> g_push_reported{0};
+
+// THE SENTINEL SELF-TEST (cutX).  The guest writes four known constants into
+// a LOCAL array immediately before it calls fh1_pool_shadow, and the host
+// reads them back.  If they do not match, THIS CHANNEL IS BROKEN for that
+// thread -- the exact failure the old `static thread_local` scratch buffer
+// had (fnw93-03: the worker's scratch read back all zeros).  The counter is
+// printed on every beat so a broken channel cannot be mistaken for a
+// measurement.
+std::atomic<std::uint32_t> g_sent_ok{0};
+std::atomic<std::uint32_t> g_sent_bad{0};
+
+// THE PAGE-SELECTION RULE CHECK (cutX).  The push's page index is the one
+// the CALLER computed (it arrives as r5); the address-derived page index is
+// ((slot - G) >> 12) & 0xFFFFF, which is the guest's own `rlwinm r,x,20,12,31`
+// on (slot - G).  If the two ever differ, the push is landing on a page the
+// address does not name.  Counted, not argued.
+std::atomic<std::uint32_t> g_rule_ok{0};
+std::atomic<std::uint32_t> g_rule_bad{0};
+}  // namespace fh1_pw
+
+// cutAH: THE "WHO WROTE IT" SCAN.
+//
+// The guest store ring (fh1_pw::g_store) records EVERY guest store whose
+// effective address lands inside the pool window, whatever its width and
+// whatever path it took (REX_STORE_*, or the raw form used by the
+// compare-and-swap and the SIMD stores).  So for one pool entry's f0/f2
+// bytes there are only two possibilities:
+//
+//   * the ring holds a record for them  -> a GUEST store wrote the field and
+//     the ring names the function, the lr and the value; or
+//   * the ring holds NO record for them -> NO guest store wrote the field,
+//     and the writer is a HOST write into guest memory.
+//
+// This scans the ring for the bytes of ONE entry and reports the count plus
+// the most recent matching record.  It is a measurement of the ring, not an
+// argument about it.
+static void fh1_chain_store_scan(std::uint32_t cur, ChainStoreHit* out) {
+  out->count = 0u;
+  out->value = 0u;
+  out->width = 0u;
+  out->lr = 0u;
+  out->fn = "(none)";
+  using namespace fh1_pw;
+  const std::uint32_t sn = g_store_n.load(std::memory_order_relaxed);
+  const std::uint32_t shown = sn < kStoreRing ? sn : kStoreRing;
+  const std::uint32_t start = sn < kStoreRing ? 0u : (sn - kStoreRing);
+  for (std::uint32_t i = 0; i < shown; ++i) {
+    const auto& s = g_store[(start + i) % kStoreRing];
+    const std::uint32_t a = s.addr.load(std::memory_order_relaxed);
+    if (a >= cur && a < cur + 4u) {
+      out->count += 1u;
+      out->value = s.value.load(std::memory_order_relaxed);
+      out->width = s.width.load(std::memory_order_relaxed);
+      out->lr = s.lr.load(std::memory_order_relaxed);
+      out->fn = s.fn.load(std::memory_order_relaxed);
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// THE GUEST-SIDE POOL STORE PROBE (cutAF, 2026-10-21).
+//
+// Called from pinyon_shift_pch.h by EVERY guest store that lands inside the
+// pool window (FH1_PSTORE) and by every raw access to it (FH1_PRAW, which is
+// the address form of the compare-and-swap and of the 16-byte SIMD stores).
+//
+// WHAT IT RECORDS.  The address, the value (the RAW guest register value), the
+// width, the guest lr and r12 at the store, and the NAME of the guest
+// function that executed it -- g_cur_guest_fn is the compile-time name of the
+// innermost guest function on THIS host thread, which is set on every guest
+// function entry, so a store made by another thread is attributed to that
+// thread's function and not to whichever thread ran last.
+//
+// It also updates the per-entry LAST WRITER table, because the anomaly line
+// has to be able to say who wrote the sentinel that moved -- and the only
+// moment at which "the last writer" is still the writer is the moment the
+// shadow notices.
+//
+// NO BEHAVIOUR CHANGE: it reads registers and writes one ring slot.  No lock,
+// no control-flow change, no return-value change, no guest memory write, no
+// I/O on the guest thread.
+// ---------------------------------------------------------------------------
+extern "C" void fh1_pool_store_probe(std::uint32_t addr, std::uint32_t value,
+                                     std::uint32_t width, std::uint32_t lr,
+                                     std::uint32_t r12) {
+  using namespace fh1_pw;
+  const std::uint32_t n = g_store_n.fetch_add(1u, std::memory_order_relaxed);
+  auto& r = g_store[n % kStoreRing];
+  r.addr.store(addr, std::memory_order_relaxed);
+  r.value.store(value, std::memory_order_relaxed);
+  r.width.store(width, std::memory_order_relaxed);
+  r.lr.store(lr, std::memory_order_relaxed);
+  r.r12.store(r12, std::memory_order_relaxed);
+  r.fn.store(g_cur_guest_fn, std::memory_order_relaxed);
+  // THE LAST WRITER of this entry's f0/f2.  The attribution is BY THE STORE'S
+  // ADDRESS RANGE, not by one field: a store that covers f0 and f2 together
+  // (a 12-byte or wider store) is recorded for the entry it lands in, and the
+  // width says how much of the entry it covered.
+  //
+  // A raw access (width 0) is the compare-and-swap / SIMD path, whose width is
+  // not observable at the macro; it is treated as a 4-byte access, which is
+  // what stwcx. is.
+  const std::uint32_t d = addr - kStoreLo;
+  const std::uint32_t entry = d / kPoolStride;
+  const std::uint32_t off = d % kPoolStride;
+  const std::uint32_t w = (width == 0u) ? 4u : width;
+  // f0 is bytes [0,2) and f2 is bytes [2,4): the store touches one of them
+  // when its byte range [off, off+w) intersects [0,4).
+  if (entry < kPoolEntries && off < 4u && (off + w) > 0u) {
+    LastW& lw = g_lastw[entry];
+    lw.addr.store(addr, std::memory_order_relaxed);
+    lw.value.store(value, std::memory_order_relaxed);
+    lw.width.store(width, std::memory_order_relaxed);
+    lw.lr.store(lr, std::memory_order_relaxed);
+    lw.r12.store(r12, std::memory_order_relaxed);
+    lw.fn.store(g_cur_guest_fn, std::memory_order_relaxed);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// THE FREE PATH (cutAG, 2026-10-21).
+//
+// WHAT.  One record per pop: the pool entry the cell came from, that entry's
+// f4/f6 BEFORE the pop and its f0/f2/f4/f6 AFTER it, the chain head after the
+// pop, and the address of the cell that was handed back.
+//
+// WHY.  The push (sub_82CBCC58) writes pool[page].f4 = the offset of the cell
+// it pushed, and the pop (sub_82410630) reads pool[page].f4, hands back the
+// cell at that offset, and writes pool[page].f4 = the cell's own "next" field.
+// That is a PAIR, and the pair only round-trips if both halves agree on what
+// f4 means.  This channel measures the pair directly instead of arguing it.
+//
+// The head BEFORE the pop is not carried: it is always the entry the pop took
+// its cell from (the pop only ever pops the head page), so head_pre == page
+// by construction and only head_post has to be measured.
+//
+// NO BEHAVIOUR CHANGE: the probe reads registers and guest memory and writes
+// one ring slot.  No lock, no control-flow change, no return-value change, no
+// guest memory write, and no I/O on the guest thread (the heartbeat flushes).
+// ---------------------------------------------------------------------------
+namespace fh1_fp {
+constexpr std::uint32_t kRing = 4096;
+struct Rec {
+  std::atomic<std::uint32_t> page;
+  std::atomic<std::uint32_t> cell;
+  std::atomic<std::uint32_t> pre_f4, pre_f6;
+  std::atomic<std::uint32_t> post_f0, post_f2, post_f4, post_f6;
+  std::atomic<std::uint32_t> head_post;
+  std::atomic<std::uint32_t> idx;
+  std::atomic<std::uint32_t> lr, r12;
+};
+Rec g_rec[kRing]{};
+std::atomic<std::uint32_t> g_n{0};
+std::atomic<std::uint32_t> g_reported{0};
+// The counters.
+std::atomic<std::uint32_t> g_calls{0};
+std::atomic<std::uint32_t> g_head_same{0};   // the head did NOT move: the page still has cells
+std::atomic<std::uint32_t> g_head_moved{0};  // the head moved: the page ran out
+std::atomic<std::uint32_t> g_f6_one{0};      // f6 was 1 before the pop: the page is now empty
+std::atomic<std::uint32_t> g_f4_same{0};     // post f4 == pre f4: the cell list did NOT advance
+std::atomic<std::uint32_t> g_f6_nochange{0}; // post f6 == pre f6: the counter did NOT move
+// The per-page pop counters: "which page is it looping on".
+std::atomic<std::uint32_t> g_page_pop[4096];
+}  // namespace fh1_fp
+
+extern "C" void fh1_free_probe(std::uint32_t page, std::uint32_t entry,
+                               std::uint32_t pre_f4, std::uint32_t pre_f6,
+                               std::uint32_t post_f0, std::uint32_t post_f2,
+                               std::uint32_t post_f4, std::uint32_t post_f6,
+                               std::uint32_t head_post, std::uint32_t cell,
+                               std::uint32_t idx, std::uint32_t lr, std::uint32_t r12) {
+  using namespace fh1_fp;
+  g_calls.fetch_add(1u, std::memory_order_relaxed);
+  if (head_post == page) {
+    g_head_same.fetch_add(1u, std::memory_order_relaxed);
+  } else {
+    g_head_moved.fetch_add(1u, std::memory_order_relaxed);
+  }
+  if (pre_f6 == 1u) { g_f6_one.fetch_add(1u, std::memory_order_relaxed); }
+  if (post_f4 == pre_f4) { g_f4_same.fetch_add(1u, std::memory_order_relaxed); }
+  if (post_f6 == pre_f6) { g_f6_nochange.fetch_add(1u, std::memory_order_relaxed); }
+  if (page < 4096u) {
+    g_page_pop[page].fetch_add(1u, std::memory_order_relaxed);
+  }
+  const std::uint32_t n = g_n.fetch_add(1u, std::memory_order_relaxed);
+  auto& r = g_rec[n % kRing];
+  r.page.store(page, std::memory_order_relaxed);
+  r.cell.store(cell, std::memory_order_relaxed);
+  r.pre_f4.store(pre_f4, std::memory_order_relaxed);
+  r.pre_f6.store(pre_f6, std::memory_order_relaxed);
+  r.post_f0.store(post_f0, std::memory_order_relaxed);
+  r.post_f2.store(post_f2, std::memory_order_relaxed);
+  r.post_f4.store(post_f4, std::memory_order_relaxed);
+  r.post_f6.store(post_f6, std::memory_order_relaxed);
+  r.head_post.store(head_post, std::memory_order_relaxed);
+  r.idx.store(idx, std::memory_order_relaxed);
+  r.lr.store(lr, std::memory_order_relaxed);
+  r.r12.store(r12, std::memory_order_relaxed);
+}
+
+// Called from the spinner's stage-0 probe with the pool entry it just read.
+//
+// cutX: the call now also carries the SLOT ADDRESS (r4), the ARENA BASE
+// (the guest's own word at 0x8349FDA4), the CALLER's return address, and a
+// SENTINEL array.  The slot address is what the push targets; the arena base
+// is what turns that address into a page index.  Both are read-only.
+extern "C" void fh1_pool_shadow(std::uint32_t page, std::uint32_t p0,
+                                 std::uint32_t p1, std::uint32_t p2,
+                                 std::uint32_t slot, std::uint32_t gbase,
+                                 std::uint32_t lr, const std::uint32_t* sent) {
+  using namespace fh1_pw;
+  // THE SENTINEL SELF-TEST comes first: if the channel is broken, nothing
+  // else this function reports can be trusted.
+  if (sent != nullptr) {
+    const bool ok = (sent[0] == 0xC0FFEE01u) && (sent[1] == 0xC0FFEE02u) &&
+                    (sent[2] == 0xC0FFEE03u) && (sent[3] == 0xC0FFEE04u);
+    if (ok) {
+      g_sent_ok.fetch_add(1u, std::memory_order_relaxed);
+    } else {
+      g_sent_bad.fetch_add(1u, std::memory_order_relaxed);
+    }
+  }
+  // THE LEDGER.
+  if (page < kArenaPages) {
+    PageLedger& L = g_led[page];
+    const std::uint32_t n = L.pushes.fetch_add(1u, std::memory_order_relaxed);
+    if (n == 0u) {
+      L.first_p0.store(p0, std::memory_order_relaxed);
+      L.first_p1.store(p1, std::memory_order_relaxed);
+      L.first_p2.store(p2, std::memory_order_relaxed);
+      L.first_slot.store(slot, std::memory_order_relaxed);
+    }
+    L.last_p0.store(p0, std::memory_order_relaxed);
+    L.last_p1.store(p1, std::memory_order_relaxed);
+    L.last_p2.store(p2, std::memory_order_relaxed);
+    L.last_slot.store(slot, std::memory_order_relaxed);
+    L.last_off.store((slot - gbase) & 0xFFFu, std::memory_order_relaxed);
+    // THE PAGE-SELECTION RULE CHECK: the caller's page index (the `page`
+    // argument) against the index the address implies.
+    {
+      const std::uint32_t derived = ((slot - gbase) >> 12) & 0xFFFFFu;
+      if (derived == page) {
+        g_rule_ok.fetch_add(1u, std::memory_order_relaxed);
+      } else {
+        g_rule_bad.fetch_add(1u, std::memory_order_relaxed);
+      }
+    }
+    // Was the entry EVER written by the allocator?  alloc_w is bumped by the
+    // allocator's own store probe, so this is the state of the world at
+    // this instant, not a reconstruction.
+    if (L.alloc_w.load(std::memory_order_relaxed) == 0u) {
+      L.uninit.fetch_add(1u, std::memory_order_relaxed);
+    }
+    // An all-zero f0..f6 is not a state the allocator ever writes.
+    if ((p0 & 0xFFFFu) == 0u && ((p0 >> 16) & 0xFFFFu) == 0u &&
+        (p1 & 0xFFFFu) == 0u && ((p1 >> 16) & 0xFFFFu) == 0u) {
+      L.zero.fetch_add(1u, std::memory_order_relaxed);
+    }
+  }
+  // THE PUSH RING.
+  {
+    const std::uint32_t pn = g_push_n.fetch_add(1u, std::memory_order_relaxed);
+    auto& pr = g_push[pn % kPushRing];
+    pr.page.store(page, std::memory_order_relaxed);
+    pr.slot.store(slot, std::memory_order_relaxed);
+    pr.gbase.store(gbase, std::memory_order_relaxed);
+    pr.p0.store(p0, std::memory_order_relaxed);
+    pr.p1.store(p1, std::memory_order_relaxed);
+    pr.p2.store(p2, std::memory_order_relaxed);
+    pr.lr.store(lr, std::memory_order_relaxed);
+  }
+  auto& s = g_shadow[page % kShadow];
+  const std::uint32_t seen = s.seen.load(std::memory_order_relaxed);
+  if (seen != 0u && s.page.load(std::memory_order_relaxed) == page) {
+    const std::uint32_t o0 = s.f0.load(std::memory_order_relaxed);
+    const std::uint32_t o1 = s.f1.load(std::memory_order_relaxed);
+    const std::uint32_t o2 = s.f2.load(std::memory_order_relaxed);
+    // f6 is the counter: the spinner itself bumps it by +1 per call, so a
+    // delta of anything other than +1 (mod 2^16) is an EXTERNAL write.
+    const int d6 = static_cast<int>(((p1 >> 16) & 0xFFFFu) - ((o1 >> 16) & 0xFFFFu));
+    const bool f6_ok = (d6 == 1);
+    const bool f0f2_ok = ((p0 & 0xFFFFu) == (o0 & 0xFFFFu)) &&
+                          (((p0 >> 16) & 0xFFFFu) == ((o0 >> 16) & 0xFFFFu));
+    const bool f8f10_ok = ((p2 & 0xFFFFu) == (o2 & 0xFFFFu)) &&
+                          (((p2 >> 16) & 0xFFFFu) == ((o2 >> 16) & 0xFFFFu));
+    if (!f6_ok || !f0f2_ok || !f8f10_ok) {
+      const std::uint32_t a = g_anom.fetch_add(1u, std::memory_order_relaxed);
+      auto& ar = g_anom_ring[a % kAnomRing];
+      ar.page.store(page, std::memory_order_relaxed);
+      const std::uint32_t now[6] = {p0 & 0xFFFFu, (p0 >> 16) & 0xFFFFu,
+                                    p1 & 0xFFFFu, (p1 >> 16) & 0xFFFFu,
+                                    p2 & 0xFFFFu, (p2 >> 16) & 0xFFFFu};
+      const std::uint32_t prev[6] = {o0 & 0xFFFFu, (o0 >> 16) & 0xFFFFu,
+                                     o1 & 0xFFFFu, (o1 >> 16) & 0xFFFFu,
+                                     o2 & 0xFFFFu, (o2 >> 16) & 0xFFFFu};
+      for (int i = 0; i < 6; ++i) {
+        ar.now[i].store(now[i], std::memory_order_relaxed);
+        ar.prev[i].store(prev[i], std::memory_order_relaxed);
+      }
+      ar.d6.store(static_cast<std::uint32_t>(d6), std::memory_order_relaxed);
+      ar.flags.store((f6_ok ? 0u : 1u) | (f0f2_ok ? 0u : 2u) | (f8f10_ok ? 0u : 4u),
+                     std::memory_order_relaxed);
+      // cutAF: WHO WROTE IT.  Snapshot the last writer of this entry's f0/f2
+      // NOW, while it is still the writer -- at report time it would be a
+      // later write and would name the wrong function.
+      if (page < kPoolEntries) {
+        const LastW& lw = g_lastw[page];
+        ar.w_fn.store(lw.fn.load(std::memory_order_relaxed), std::memory_order_relaxed);
+        ar.w_addr.store(lw.addr.load(std::memory_order_relaxed), std::memory_order_relaxed);
+        ar.w_val.store(lw.value.load(std::memory_order_relaxed), std::memory_order_relaxed);
+        ar.w_w.store(lw.width.load(std::memory_order_relaxed), std::memory_order_relaxed);
+        ar.w_lr.store(lw.lr.load(std::memory_order_relaxed), std::memory_order_relaxed);
+        ar.w_r12.store(lw.r12.load(std::memory_order_relaxed), std::memory_order_relaxed);
+      } else {
+        ar.w_fn.store("(entry out of range)", std::memory_order_relaxed);
+      }
+      g_anom_written.store(a + 1u, std::memory_order_release);
+    }
+  }
+  s.page.store(page, std::memory_order_relaxed);
+  s.f0.store(p0, std::memory_order_relaxed);
+  s.f1.store(p1, std::memory_order_relaxed);
+  s.f2.store(p2, std::memory_order_relaxed);
+  s.seen.store(1u, std::memory_order_relaxed);
+}
+
+// ---------------------------------------------------------------------------
+// cutZ: the ALIGNMENT / EARLY-RETURN probe at guest 0x8240A8AC.
+//
+// WHAT IS BEING MEASURED.  The disputed instruction is
+//     0x8240A8AC   rlwinm r10,r10,12,0,19     bytes 55 4A 60 26
+// inside sub_8240A848.  Two conventions read its mask differently:
+//   LSB-numbered  (bits MB..ME, bit0 = LSB): 0x000FFFFF
+//   MSB-numbered  (the PowerPC way for rlwinm): 0xFFFFF000
+// The recomp emits the MSB value.  This probe records BOTH, side by side,
+// together with the value the guest's own page arithmetic implies, so the
+// run settles the question instead of the argument.
+//
+// FIELDS
+//   page   the recomp's value after the FIRST rlwinm of this function
+//          (0x8240A898).  That instruction is the page index: the guest
+//          computes (slot - G) >> 12 with it.
+//   lsbpg  what the LSB-numbered reading of the SAME bytes would have
+//          produced there.
+//   post   the recomp's r10 after the SECOND rlwinm (0x8240A8AC) = the
+//          page's byte offset.
+//   alt    what the LSB-numbered reading of the same bytes would have
+//          produced there.
+//   count  r31, the per-page count the guest took as the divisor.
+//   flag   r11 at 0x8240A8D0: 1 = the function proceeds to the push,
+//          0 = it returns early.
+//   lr     the caller's return address.
+//
+// THE SENTINEL.  Same rule as fh1_pool_shadow: the guest writes four known
+// constants into a LOCAL array immediately before the call and the host
+// reads them back in the SAME call.  A mismatch means THIS CHANNEL IS
+// BROKEN for that thread -- it can never be mistaken for a measurement.
+// ---------------------------------------------------------------------------
+namespace fh1_al {
+constexpr std::uint32_t kRing = 8192u;
+constexpr std::uint32_t kPages = 8192u;
+struct Rec {
+  std::atomic<std::uint32_t> page;
+  std::atomic<std::uint32_t> lsbpg;
+  std::atomic<std::uint32_t> post;
+  std::atomic<std::uint32_t> alt;
+  std::atomic<std::uint32_t> count;
+  std::atomic<std::uint32_t> flag;
+  std::atomic<std::uint32_t> lr;
+};
+Rec g_ring[kRing]{};
+std::atomic<std::uint32_t> g_n{0};
+std::atomic<std::uint32_t> g_reported{0};
+std::atomic<std::uint32_t> g_dec{0};
+std::atomic<std::uint32_t> g_early{0};
+std::atomic<std::uint32_t> g_push{0};
+std::atomic<std::uint32_t> g_same{0};
+std::atomic<std::uint32_t> g_diff{0};
+std::atomic<std::uint32_t> g_sent_ok{0};
+std::atomic<std::uint32_t> g_sent_bad{0};
+std::atomic<std::uint32_t> g_page_dec[kPages]{};
+std::atomic<std::uint32_t> g_page_early[kPages]{};
+std::atomic<std::uint32_t> g_page_push[kPages]{};
+std::atomic<std::uint32_t> g_page_shown[kPages]{};
+}  // namespace fh1_al
+
+extern "C" void fh1_align_probe(std::uint32_t page, std::uint32_t lsbpg,
+                                 std::uint32_t post, std::uint32_t alt,
+                                 std::uint32_t count, std::uint32_t flag,
+                                 std::uint32_t lr, const std::uint32_t* sent) {
+  using namespace fh1_al;
+  // THE SENTINEL SELF-TEST comes first: if the channel is broken, nothing else
+  // this function reports can be trusted.
+  if (sent != nullptr) {
+    const bool ok = (sent[0] == 0xC0FFEE01u) && (sent[1] == 0xC0FFEE02u) &&
+                    (sent[2] == 0xC0FFEE03u) && (sent[3] == 0xC0FFEE04u);
+    if (ok) {
+      g_sent_ok.fetch_add(1u, std::memory_order_relaxed);
+    } else {
+      g_sent_bad.fetch_add(1u, std::memory_order_relaxed);
+    }
+  }
+  g_dec.fetch_add(1u, std::memory_order_relaxed);
+  if (flag == 0u) {
+    g_early.fetch_add(1u, std::memory_order_relaxed);
+  } else {
+    g_push.fetch_add(1u, std::memory_order_relaxed);
+  }
+  if (post == alt) {
+    g_same.fetch_add(1u, std::memory_order_relaxed);
+  } else {
+    g_diff.fetch_add(1u, std::memory_order_relaxed);
+  }
+  if (page < kPages) {
+    g_page_dec[page].fetch_add(1u, std::memory_order_relaxed);
+    if (flag == 0u) {
+      g_page_early[page].fetch_add(1u, std::memory_order_relaxed);
+    } else {
+      g_page_push[page].fetch_add(1u, std::memory_order_relaxed);
+    }
+  }
+  const std::uint32_t n = g_n.fetch_add(1u, std::memory_order_relaxed);
+  auto& r = g_ring[n % kRing];
+  r.page.store(page, std::memory_order_relaxed);
+  r.lsbpg.store(lsbpg, std::memory_order_relaxed);
+  r.post.store(post, std::memory_order_relaxed);
+  r.alt.store(alt, std::memory_order_relaxed);
+  r.count.store(count, std::memory_order_relaxed);
+  r.flag.store(flag, std::memory_order_relaxed);
+  r.lr.store(lr, std::memory_order_relaxed);
+}
+
+// The flush.  Same policy as the pool-watch ring: overwrite, flush on the
+// heartbeat, carry the remainder over.  No new file, no new stream.
+static void fh1_align_report() {
+  using namespace fh1_al;
+  char line[320];
+  int m;
+  const std::uint32_t n = g_n.load(std::memory_order_relaxed);
+  const std::uint32_t from = g_reported.load(std::memory_order_relaxed);
+  constexpr std::uint32_t kMax = 2048u;
+  std::uint32_t shown = 0u;
+  for (std::uint32_t i = from; i < n && shown < kMax; ++i, ++shown) {
+    const auto& r = g_ring[i % kRing];
+    const std::uint32_t post = r.post.load(std::memory_order_relaxed);
+    const std::uint32_t alt = r.alt.load(std::memory_order_relaxed);
+    m = std::snprintf(line, sizeof(line),
+                      "ALIGN n=%u page=%u lsbpg=%u post=%08X alt=%08X same=%u "
+                      "count=%u flag=%u lr=%08X\n",
+                      i + 1u, r.page.load(std::memory_order_relaxed),
+                      r.lsbpg.load(std::memory_order_relaxed), post, alt,
+                      (post == alt) ? 1u : 0u,
+                      r.count.load(std::memory_order_relaxed),
+                      r.flag.load(std::memory_order_relaxed),
+                      r.lr.load(std::memory_order_relaxed));
+    if (m > 0) { WatchEmit("%s", line); }
+  }
+  g_reported.store(from + shown, std::memory_order_relaxed);
+  // THE PER-PAGE LEDGER: one line per page whose decision count changed.
+  for (std::uint32_t pg = 0; pg < kPages; ++pg) {
+    const std::uint32_t d = g_page_dec[pg].load(std::memory_order_relaxed);
+    if (d == 0u) { continue; }
+    if (g_page_shown[pg].load(std::memory_order_relaxed) == d) { continue; }
+    g_page_shown[pg].store(d, std::memory_order_relaxed);
+    m = std::snprintf(line, sizeof(line), "ALIGNPAGE page=%u dec=%u early=%u push=%u\n",
+                      pg, d, g_page_early[pg].load(std::memory_order_relaxed),
+                      g_page_push[pg].load(std::memory_order_relaxed));
+    if (m > 0) { WatchEmit("%s", line); }
+  }
+  m = std::snprintf(line, sizeof(line),
+                    "ALIGN-SUM dec=%u early=%u push=%u same=%u diff=%u "
+                    "sent_ok=%u sent_bad=%u\n",
+                    g_dec.load(std::memory_order_relaxed),
+                    g_early.load(std::memory_order_relaxed),
+                    g_push.load(std::memory_order_relaxed),
+                    g_same.load(std::memory_order_relaxed),
+                    g_diff.load(std::memory_order_relaxed),
+                    g_sent_ok.load(std::memory_order_relaxed),
+                    g_sent_bad.load(std::memory_order_relaxed));
+  if (m > 0) { WatchEmit("%s", line); }
+}
+
+static void fh1_pool_watch_report() {
+  char line[512];
+  const std::uint32_t n = fh1_pw::g_n.load(std::memory_order_relaxed);
+  int m = std::snprintf(line, sizeof(line),
+                        "POOLWATCH total=%u ring=%u anomalies=%u\n", n,
+                        fh1_pw::kRing,
+                        fh1_pw::g_anom.load(std::memory_order_relaxed));
+  if (m > 0) { WatchEmit("%s", line); }
+
+  // cutAF (2026-10-21): THE GUEST-SIDE POOL STORE RING.  Every guest store
+  // that landed inside the pool window, whatever its width and whatever the
+  // path (a normal store, a compare-and-swap, a SIMD store).  This is the
+  // verbatim evidence for "who wrote the sentinel"; the POOLWATCH-ANOM line
+  // quotes the last writer of the entry at the moment the anomaly was seen.
+  {
+    using namespace fh1_pw;
+    const std::uint32_t sn = g_store_n.load(std::memory_order_relaxed);
+    const std::uint32_t sfrom = g_store_reported.load(std::memory_order_relaxed);
+    // cutFP: cap the per-beat dump.  This loop was UNBOUNDED -- it printed
+    // every store record ever produced, which is thousands per beat.
+    const std::uint32_t kMaxStorePerBeat = 512u;
+    std::uint32_t sshown = 0u;
+    for (std::uint32_t i = sfrom; i < sn && sshown < kMaxStorePerBeat; ++i, ++sshown) {
+      const auto& r = g_store[i % kStoreRing];
+      const char* fn = r.fn.load(std::memory_order_relaxed);
+      m = std::snprintf(line, sizeof(line),
+                        "POOLSTORE seq=%u addr=%08X val=%u w=%u lr=%08X r12=%08X "
+                        "fn=%s\n",
+                        i + 1u, r.addr.load(std::memory_order_relaxed),
+                        r.value.load(std::memory_order_relaxed),
+                        r.width.load(std::memory_order_relaxed),
+                        r.lr.load(std::memory_order_relaxed),
+                        r.r12.load(std::memory_order_relaxed),
+                        (fn != nullptr) ? fn : "(none)");
+      if (m > 0) { WatchEmit("%s", line); }
+    }
+    g_store_reported.store(sfrom + sshown, std::memory_order_relaxed);
+  }
+
+  // cutAG (2026-10-21): THE FREE-PATH RING.  One record per pop of a cell
+  // out of a pool page, with the page's fields before and after, and the
+  // chain head after.  Same policy as every other ring here: overwrite,
+  // flush on the heartbeat, carry the remainder over.
+  {
+    using namespace fh1_fp;
+    const std::uint32_t pn = g_n.load(std::memory_order_relaxed);
+    const std::uint32_t pfrom = g_reported.load(std::memory_order_relaxed);
+    const std::uint32_t kMaxFree = 256u;
+    std::uint32_t pshown = 0u;
+    for (std::uint32_t i = pfrom; i < pn && pshown < kMaxFree; ++i, ++pshown) {
+      const auto& fr = g_rec[i % kRing];
+      m = std::snprintf(line, sizeof(line),
+                        "FREEPOP seq=%u page=%u cell=%08X pre_f4=%04X pre_f6=%04X "
+                        "post=%04X/%04X/%04X/%04X head_post=%u idx=%u lr=%08X "
+                        "r12=%08X\n",
+                        i + 1u, fr.page.load(std::memory_order_relaxed),
+                        fr.cell.load(std::memory_order_relaxed),
+                        fr.pre_f4.load(std::memory_order_relaxed),
+                        fr.pre_f6.load(std::memory_order_relaxed),
+                        fr.post_f0.load(std::memory_order_relaxed),
+                        fr.post_f2.load(std::memory_order_relaxed),
+                        fr.post_f4.load(std::memory_order_relaxed),
+                        fr.post_f6.load(std::memory_order_relaxed),
+                        fr.head_post.load(std::memory_order_relaxed),
+                        fr.idx.load(std::memory_order_relaxed),
+                        fr.lr.load(std::memory_order_relaxed),
+                        fr.r12.load(std::memory_order_relaxed));
+      if (m > 0) { WatchEmit("%s", line); }
+    }
+    g_reported.store(pfrom + pshown, std::memory_order_relaxed);
+    if (pn > pfrom + kMaxFree) {
+      m = std::snprintf(line, sizeof(line),
+                        "FREEPOP ... %u records carried over to the next beat\n",
+                        pn - pfrom - kMaxFree);
+      if (m > 0) { WatchEmit("%s", line); }
+    }
+    // The counters, on every beat: they are cumulative and cannot lose a
+    // record the way a ring can.
+    m = std::snprintf(line, sizeof(line),
+                      "FREEPOP-COUNT calls=%u head_same=%u head_moved=%u "
+                      "f6one=%u f4same=%u f6nochange=%u\n",
+                      g_calls.load(std::memory_order_relaxed),
+                      g_head_same.load(std::memory_order_relaxed),
+                      g_head_moved.load(std::memory_order_relaxed),
+                      g_f6_one.load(std::memory_order_relaxed),
+                      g_f4_same.load(std::memory_order_relaxed),
+                      g_f6_nochange.load(std::memory_order_relaxed));
+    if (m > 0) { WatchEmit("%s", line); }
+    // THE PER-PAGE POP COUNTS: the top pages, so "which page is it looping
+    // on" is a measurement and not an inference.
+    {
+      std::uint32_t best_cnt[8] = {0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u};
+      std::uint32_t best_page[8] = {0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u};
+      for (std::uint32_t pg = 0; pg < 4096u; ++pg) {
+        const std::uint32_t c = g_page_pop[pg].load(std::memory_order_relaxed);
+        if (c == 0u) { continue; }
+        for (int k = 0; k < 8; ++k) {
+          if (c > best_cnt[k]) {
+            for (int j = 7; j > k; --j) {
+              best_cnt[j] = best_cnt[j - 1];
+              best_page[j] = best_page[j - 1];
+            }
+            best_cnt[k] = c;
+            best_page[k] = pg;
+            break;
+          }
+        }
+      }
+      for (int k = 0; k < 8; ++k) {
+        if (best_cnt[k] == 0u) { break; }
+        m = std::snprintf(line, sizeof(line), "FREEPOP-PAGE rank=%d page=%u pops=%u\n",
+                          k, best_page[k], best_cnt[k]);
+        if (m > 0) { WatchEmit("%s", line); }
+      }
+    }
+  }
+
+  // Only the records that are new since the last beat, so the log is a
+  // sequence rather than a repeated dump.
+  const std::uint32_t from = fh1_pw::g_reported.load(std::memory_order_relaxed);
+  const std::uint32_t to = n;
+  // fnw90: the guest delivers the records in BURSTS -- measured 25327 and
+  // 25477 records between two heartbeats.  The old code DROPPED everything
+  // above 4096 per beat (g_reported was set to `to`, not to the last record
+  // actually printed), and a 4096-slot ring was overwritten by the burst
+  // before the heartbeat ever saw it.  Now the limit is 16384 per beat and
+  // the REST CARRIES OVER to the next beat, so no record is lost; the ring
+  // is 65536 slots, so the carry-over backlog fits.
+  // cutFP: 16384 records per beat is ~2.5 MB of SD writes; the heartbeat
+  // could not keep up and the census stopped after 15 beats.
+  const std::uint32_t kMaxPerBeat = 512u;
+  std::uint32_t shown = 0u;
+  for (std::uint32_t i = from; i < to && shown < kMaxPerBeat; ++i, ++shown) {
+    const auto& r = fh1_pw::g_ring[i % fh1_pw::kRing];
+    // Load the WRITER id FIRST, with acquire: it is published last by the
+    // writer, so this is the load that establishes the happens-before edge
+    // for every other field of the record.  Reading the others first could
+    // pick up a stale value from the previous occupant of the ring slot.
+    const std::uint32_t wid = r.writer.load(std::memory_order_acquire);
+    const std::uint32_t addr = r.addr.load(std::memory_order_relaxed);
+    const std::uint32_t value = r.value.load(std::memory_order_relaxed);
+    const std::uint32_t width = r.width.load(std::memory_order_relaxed);
+    const std::uint32_t lr = r.lr.load(std::memory_order_relaxed);
+    const std::uint32_t r12 = r.r12.load(std::memory_order_relaxed);
+    const std::uint32_t spin = r.in_spin.load(std::memory_order_relaxed);
+    const std::uint32_t sid = r.spin_id.load(std::memory_order_relaxed);
+    if (wid >= 4u) {
+      // fnw90: the NON-store probes get their own line shape.  The old
+      // POOLWATCH line is left byte-for-byte alone, because the fnw89
+      // analysis scripts parse it.
+      const std::uint32_t x0 = r.x0.load(std::memory_order_relaxed);
+      const std::uint32_t x1 = r.x1.load(std::memory_order_relaxed);
+      const std::uint32_t x2 = r.x2.load(std::memory_order_relaxed);
+      const std::uint32_t x3 = r.x3.load(std::memory_order_relaxed);
+      m = std::snprintf(line, sizeof(line),
+                        "POOLWX seq=%u wid=%u fn=%s v=%u x0=%u x1=%u x2=%u x3=%u "
+                        "lr=%08X r12=%08X spin=%u spinid=%u\n",
+                        i + 1u, wid, PwNameOf(wid), value, x0, x1, x2, x3, lr, r12,
+                        spin, sid);
+      if (m > 0) { WatchEmit("%s", line); }
+      continue;
+    }
+    std::uint32_t page = 0xFFFFFFFFu;
+    int off = -1;
+    if (addr >= fh1_pw::kPoolBase && addr < fh1_pw::kPoolEnd) {
+      const std::uint32_t d = addr - fh1_pw::kPoolBase;
+      page = d / fh1_pw::kPoolStride;
+      off = static_cast<int>(d % fh1_pw::kPoolStride);
+    }
+    m = std::snprintf(line, sizeof(line),
+                      "POOLWATCH seq=%u wid=%u fn=%s addr=%08X page=%u off=%d "
+                      "val=%u w=%u lr=%08X r12=%08X spin=%u spinid=%u\n",
+                      i + 1u, wid, PwNameOf(wid), addr, page, off, value, width,
+                      lr, r12, spin, sid);
+    if (m > 0) { WatchEmit("%s", line); }
+  }
+  if (to > from + kMaxPerBeat) {
+    m = std::snprintf(line, sizeof(line),
+                      "POOLWATCH ... %u records carried over to the next beat\n",
+                      to - from - kMaxPerBeat);
+    if (m > 0) { WatchEmit("%s", line); }
+  }
+  // fnw90: CARRY OVER, not drop.  The old code advanced the cursor to `to`,
+  // which silently DISCARDED every record above the per-beat limit.
+  fh1_pw::g_reported.store(from + shown, std::memory_order_relaxed);
+
+  // The shadow anomalies, same policy: only the new ones, flushed HERE on the
+  // heartbeat and never from the guest thread.
+  const std::uint32_t aw = fh1_pw::g_anom_written.load(std::memory_order_acquire);
+  const std::uint32_t af = fh1_pw::g_anom_reported.load(std::memory_order_relaxed);
+  for (std::uint32_t i = af; i < aw && i < af + 512u; ++i) {
+    const auto& a = fh1_pw::g_anom_ring[i % fh1_pw::kAnomRing];
+    const std::uint32_t now[6] = {a.now[0].load(std::memory_order_relaxed),
+                                  a.now[1].load(std::memory_order_relaxed),
+                                  a.now[2].load(std::memory_order_relaxed),
+                                  a.now[3].load(std::memory_order_relaxed),
+                                  a.now[4].load(std::memory_order_relaxed),
+                                  a.now[5].load(std::memory_order_relaxed)};
+    const std::uint32_t prev[6] = {a.prev[0].load(std::memory_order_relaxed),
+                                   a.prev[1].load(std::memory_order_relaxed),
+                                   a.prev[2].load(std::memory_order_relaxed),
+                                   a.prev[3].load(std::memory_order_relaxed),
+                                   a.prev[4].load(std::memory_order_relaxed),
+                                   a.prev[5].load(std::memory_order_relaxed)};
+    const int d6 = static_cast<int>(a.d6.load(std::memory_order_relaxed));
+    const std::uint32_t flags = a.flags.load(std::memory_order_relaxed);
+    const char* wfn = a.w_fn.load(std::memory_order_relaxed);
+    m = std::snprintf(line, sizeof(line),
+                      "POOLWATCH-ANOM n=%u page=%u f0=%04X f2=%04X f4=%04X f6=%04X "
+                      "f8=%04X f10=%04X prev_f0=%04X prev_f2=%04X prev_f4=%04X "
+                      "prev_f6=%04X prev_f8=%04X prev_f10=%04X d6=%+d "
+                      "f6bad=%d f0f2bad=%d f8f10bad=%d "
+                      "wfn=%s waddr=%08X wval=%u ww=%u wlr=%08X wr12=%08X\n",
+                      i + 1u, a.page.load(std::memory_order_relaxed), now[0], now[1],
+                      now[2], now[3], now[4], now[5], prev[0], prev[1], prev[2],
+                      prev[3], prev[4], prev[5], d6, (flags & 1u) ? 1 : 0,
+                      (flags & 2u) ? 1 : 0, (flags & 4u) ? 1 : 0,
+                      (wfn != nullptr) ? wfn : "(none)",
+                      a.w_addr.load(std::memory_order_relaxed),
+                      a.w_val.load(std::memory_order_relaxed),
+                      a.w_w.load(std::memory_order_relaxed),
+                      a.w_lr.load(std::memory_order_relaxed),
+                      a.w_r12.load(std::memory_order_relaxed));
+    if (m > 0) { WatchEmit("%s", line); }
+  }
+  fh1_pw::g_anom_reported.store(aw, std::memory_order_relaxed);
+
+  // fnw90: the per-probe-point event counters.  CUMULATIVE, and the point of
+  // printing them is that they cannot lose records the way the ring can: if
+  // a beat arrives late the oldest ring slots are already overwritten, but
+  // these numbers are still exact.
+  m = std::snprintf(line, sizeof(line),
+                    "POOLWX-COUNT entry=%u branch=%u allocres=%u acall=%u "
+                    "aowner=%u afresh=%u spintest=%u store_spin=%u store_alloc=%u "
+                    "store_free=%u cs_match=%u cs_mismatch=%u cs_unpaired=%u "
+                    "cs_raced=%u clobber_recs=%u pathA=%u pathB=%u allocOK=%u "
+                    "allocFail=%u\n",
+                    fh1_pw::g_wcount[4].load(std::memory_order_relaxed),
+                    fh1_pw::g_wcount[5].load(std::memory_order_relaxed),
+                    fh1_pw::g_wcount[6].load(std::memory_order_relaxed),
+                    fh1_pw::g_wcount[7].load(std::memory_order_relaxed),
+                    fh1_pw::g_wcount[8].load(std::memory_order_relaxed),
+                    fh1_pw::g_wcount[9].load(std::memory_order_relaxed),
+                    fh1_pw::g_wcount[10].load(std::memory_order_relaxed),
+                    fh1_pw::g_wcount[1].load(std::memory_order_relaxed),
+                    fh1_pw::g_wcount[2].load(std::memory_order_relaxed),
+                    fh1_pw::g_wcount[3].load(std::memory_order_relaxed),
+                    fh1_pw::g_cs_match.load(std::memory_order_relaxed),
+                    fh1_pw::g_cs_mismatch.load(std::memory_order_relaxed),
+                    fh1_pw::g_cs_unpaired.load(std::memory_order_relaxed),
+                    fh1_pw::g_cs_raced.load(std::memory_order_relaxed),
+                    fh1_pw::g_wcount[11].load(std::memory_order_relaxed),
+                    fh1_pw::g_pathA.load(std::memory_order_relaxed),
+                    fh1_pw::g_pathB.load(std::memory_order_relaxed),
+                    fh1_pw::g_allocOK.load(std::memory_order_relaxed),
+                    fh1_pw::g_allocFail.load(std::memory_order_relaxed));
+  if (m > 0) { WatchEmit("%s", line); }
+
+  // fnw90: the per-page ledger and the per-page spin-test statistics, from
+  // the HOST-SIDE aggregation (exact, not sampled).  One line per page that
+  // either took a spin test or was decremented most; the columns are
+  //   page  f6-1  f6+1  reset  spinN  cap  f6min  f6max  max(f6+1)  hits
+  // f6-1 is the number of `f6 = f6 - 1` stores, f6+1 the number of
+  // `f6 = f6 + 1` stores, reset the number of `f6 = capacity` stores.
+  {
+    std::uint32_t best[8] = {0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u};
+    for (int k = 0; k < 8; ++k) {
+      std::uint32_t bv = 0u;
+      std::uint32_t bi = 0u;
+      for (std::uint32_t pg = 0; pg < fh1_pw::kPoolEntries; ++pg) {
+        if (pg == best[0] || pg == best[1] || pg == best[2] || pg == best[3] ||
+            pg == best[4] || pg == best[5] || pg == best[6] || pg == best[7]) {
+          continue;
+        }
+        const std::uint32_t v = fh1_pw::g_dec[pg].load(std::memory_order_relaxed);
+        if (v > bv) { bv = v; bi = pg; }
+      }
+      best[k] = bi;
+    }
+    for (std::uint32_t pg = 0; pg < fh1_pw::kPoolEntries; ++pg) {
+      const std::uint32_t dec = fh1_pw::g_dec[pg].load(std::memory_order_relaxed);
+      const std::uint32_t inc = fh1_pw::g_inc[pg].load(std::memory_order_relaxed);
+      const std::uint32_t rst = fh1_pw::g_rst[pg].load(std::memory_order_relaxed);
+      const fh1_pw::SpinStat& s = fh1_pw::g_spin[pg];
+      const std::uint32_t sn = s.n.load(std::memory_order_relaxed);
+      if (sn == 0u && dec == 0u && inc == 0u && rst == 0u) { continue; }
+      const bool top = (pg == best[0] || pg == best[1] || pg == best[2] ||
+                        pg == best[3] || pg == best[4] || pg == best[5] ||
+                        pg == best[6] || pg == best[7]);
+      if (sn == 0u && !top) { continue; }
+      m = std::snprintf(line, sizeof(line),
+                        "POOLWX-PAGE page=%u f6dec=%u f6inc=%u f6reset=%u spin=%u "
+                        "cap=%u f6min=%u f6max=%u maxf6p1=%u hits=%u\n",
+                        pg, dec, inc, rst, sn,
+                        s.cap.load(std::memory_order_relaxed),
+                        s.f6min.load(std::memory_order_relaxed),
+                        s.f6max.load(std::memory_order_relaxed),
+                        s.maxp1.load(std::memory_order_relaxed),
+                        s.hits.load(std::memory_order_relaxed));
+      if (m > 0) { WatchEmit("%s", line); }
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // cutX: THE PUSH RING (the verbatim evidence) and THE PER-PAGE LEDGER.
+  //
+  // The push ring holds one record per sub_82CBCC58 entry: the page the push
+  // landed on, the SLOT ADDRESS the caller supplied, the arena base the guest
+  // used to turn that address into a page index, and the 12-byte pool entry
+  // as it was BEFORE the body ran.  The ledger is the aggregate: per page,
+  // how many pushes, how many allocator writes, and how many pushes found an
+  // entry the allocator had never written.
+  //
+  // Same policy as the pool-watch ring: overwrite, flush on the heartbeat,
+  // carry the remainder over.  No new file, no new stream.
+  {
+    const std::uint32_t pn = fh1_pw::g_push_n.load(std::memory_order_relaxed);
+    const std::uint32_t pfrom = fh1_pw::g_push_reported.load(std::memory_order_relaxed);
+    const std::uint32_t kMaxPush = 16384u;
+    std::uint32_t pshown = 0u;
+    for (std::uint32_t i = pfrom; i < pn && pshown < kMaxPush; ++i, ++pshown) {
+      const auto& pr = fh1_pw::g_push[i % fh1_pw::kPushRing];
+      const std::uint32_t page = pr.page.load(std::memory_order_relaxed);
+      const std::uint32_t slot = pr.slot.load(std::memory_order_relaxed);
+      const std::uint32_t gb = pr.gbase.load(std::memory_order_relaxed);
+      const std::uint32_t p0 = pr.p0.load(std::memory_order_relaxed);
+      const std::uint32_t p1 = pr.p1.load(std::memory_order_relaxed);
+      const std::uint32_t p2 = pr.p2.load(std::memory_order_relaxed);
+      m = std::snprintf(line, sizeof(line),
+                        "POOLPUSH n=%u page=%u slot=%08X gbase=%08X off=%03X "
+                        "f=%04X/%04X/%04X/%04X/%04X/%04X lr=%08X\n",
+                        i + 1u, page, slot, gb, (slot - gb) & 0xFFFu,
+                        p0 & 0xFFFFu, (p0 >> 16) & 0xFFFFu, p1 & 0xFFFFu,
+                        (p1 >> 16) & 0xFFFFu, p2 & 0xFFFFu, (p2 >> 16) & 0xFFFFu,
+                        pr.lr.load(std::memory_order_relaxed));
+      if (m > 0) { WatchEmit("%s", line); }
+    }
+    fh1_pw::g_push_reported.store(pfrom + pshown, std::memory_order_relaxed);
+    if (pn > pfrom + kMaxPush) {
+      m = std::snprintf(line, sizeof(line),
+                        "POOLPUSH ... %u records carried over to the next beat\n",
+                        pn - pfrom - kMaxPush);
+      if (m > 0) { WatchEmit("%s", line); }
+    }
+
+    // THE PER-PAGE LEDGER.  One line per page whose push count changed since
+    // that page was last printed, so the log is a sequence and not a dump.
+    std::uint32_t tot_push = 0u, tot_uninit = 0u, tot_zero = 0u, tot_pages = 0u;
+    for (std::uint32_t pg = 0; pg < fh1_pw::kArenaPages; ++pg) {
+      auto& L = fh1_pw::g_led[pg];
+      const std::uint32_t pushes = L.pushes.load(std::memory_order_relaxed);
+      if (pushes == 0u) { continue; }
+      tot_pages += 1u;
+      tot_push += pushes;
+      tot_uninit += L.uninit.load(std::memory_order_relaxed);
+      tot_zero += L.zero.load(std::memory_order_relaxed);
+      const std::uint32_t printed = L.printed.load(std::memory_order_relaxed);
+      if (printed == pushes) { continue; }
+      L.printed.store(pushes, std::memory_order_relaxed);
+      const std::uint32_t p0 = L.first_p0.load(std::memory_order_relaxed);
+      const std::uint32_t p1 = L.first_p1.load(std::memory_order_relaxed);
+      const std::uint32_t p2 = L.first_p2.load(std::memory_order_relaxed);
+      const std::uint32_t q0 = L.last_p0.load(std::memory_order_relaxed);
+      const std::uint32_t q1 = L.last_p1.load(std::memory_order_relaxed);
+      const std::uint32_t q2 = L.last_p2.load(std::memory_order_relaxed);
+      m = std::snprintf(line, sizeof(line),
+                        "POOLLED page=%u pushes=%u allocw=%u anyw=%u uninit=%u "
+                        "zero=%u first=%04X/%04X/%04X/%04X/%04X/%04X "
+                        "last=%04X/%04X/%04X/%04X/%04X/%04X first_slot=%08X "
+                        "last_slot=%08X last_off=%03X\n",
+                        pg, pushes, L.alloc_w.load(std::memory_order_relaxed),
+                        L.any_w.load(std::memory_order_relaxed),
+                        L.uninit.load(std::memory_order_relaxed),
+                        L.zero.load(std::memory_order_relaxed),
+                        p0 & 0xFFFFu, (p0 >> 16) & 0xFFFFu, p1 & 0xFFFFu,
+                        (p1 >> 16) & 0xFFFFu, p2 & 0xFFFFu, (p2 >> 16) & 0xFFFFu,
+                        q0 & 0xFFFFu, (q0 >> 16) & 0xFFFFu, q1 & 0xFFFFu,
+                        (q1 >> 16) & 0xFFFFu, q2 & 0xFFFFu, (q2 >> 16) & 0xFFFFu,
+                        L.first_slot.load(std::memory_order_relaxed),
+                        L.last_slot.load(std::memory_order_relaxed),
+                        L.last_off.load(std::memory_order_relaxed));
+      if (m > 0) { WatchEmit("%s", line); }
+    }
+    // THE SUMMARY and THE SENTINEL SELF-TEST, on every beat: if the sentinel
+    // ever fails, every number in this channel is void and the log says so.
+    m = std::snprintf(line, sizeof(line),
+                      "POOLLED-SUM pushes=%u pages=%u uninit=%u zero=%u "
+                      "sent_ok=%u sent_bad=%u rule_ok=%u rule_bad=%u "
+                      "alloc_pages=%u alloc_rule_bad=%u ring=%u\n",
+                      tot_push, tot_pages, tot_uninit, tot_zero,
+                      fh1_pw::g_sent_ok.load(std::memory_order_relaxed),
+                      fh1_pw::g_sent_bad.load(std::memory_order_relaxed),
+                      fh1_pw::g_rule_ok.load(std::memory_order_relaxed),
+                      fh1_pw::g_rule_bad.load(std::memory_order_relaxed),
+                      fh1_pw::g_alloc_page_n.load(std::memory_order_relaxed),
+                      fh1_pw::g_alloc_rule_bad.load(std::memory_order_relaxed),
+                      fh1_pw::kPushRing);
+    if (m > 0) { WatchEmit("%s", line); }
+
+    // THE ALLOCATOR'S PAGE TABLE: the page index the allocator chose and the
+    // address it put that page at.  Printed when it grows, so the reader can
+    // compare the allocator's address with the address the PUSH derived the
+    // page from.
+    {
+      const std::uint32_t np = fh1_pw::g_alloc_page_n.load(std::memory_order_relaxed);
+      static std::atomic<std::uint32_t> printed{0};
+      const std::uint32_t was = printed.load(std::memory_order_relaxed);
+      if (np != was) {
+        printed.store(np, std::memory_order_relaxed);
+        for (std::uint32_t pg = 0; pg < fh1_pw::kArenaPages; ++pg) {
+          const std::uint32_t a = fh1_pw::g_alloc_page_addr[pg].load(std::memory_order_relaxed);
+          if (a == 0u) { continue; }
+          const std::uint32_t gb = fh1_pw::g_alloc_page_gbase[pg].load(std::memory_order_relaxed);
+          m = std::snprintf(line, sizeof(line),
+                            "POOLALLOC page=%u addr=%08X gbase=%08X derived=%u\n",
+                            pg, a, gb, ((a - gb) >> 12) & 0xFFFFFu);
+          if (m > 0) { WatchEmit("%s", line); }
+        }
+      }
+    }
+  }
 }
 
 static void fh1_cbcc58_report() {
-  char line[192];
+  char line[512];
   const std::uint32_t n = fh1_cbcc::g_n.load(std::memory_order_relaxed);
   int m = std::snprintf(line, sizeof(line),
                         "CBCC58 total=%u ring=%u window=LAST %u calls\n", n, fh1_cbcc::kRing,
                         n < fh1_cbcc::kRing ? n : fh1_cbcc::kRing);
   if (m > 0) { WatchEmit("%s", line); }
+  m = std::snprintf(line, sizeof(line), "CBCC58-CALLS guest_calls=%u probe_calls=%u\n",
+                    fh1_cbcc::g_calls.load(std::memory_order_relaxed), n);
+  if (m > 0) { WatchEmit("%s", line); }
+  // THE STORE WATCH summary.  These four counters are whole-run and cannot be
+  // lost the way a ring record can.  pre - post is the number of calls whose
+  // AFTER marker never appeared, i.e. the number of `sth r11,0(r4)` stores that
+  // did not complete.  miss is the number of AFTER markers whose readback did
+  // NOT equal the value that was stored -- the access was dropped rather than
+  // faulting.
+  {
+    const std::uint32_t gp = fh1_cbcc::g_store_pre.load(std::memory_order_relaxed);
+    const std::uint32_t gq = fh1_cbcc::g_store_post.load(std::memory_order_relaxed);
+    const std::uint32_t gok = fh1_cbcc::g_store_ok.load(std::memory_order_relaxed);
+    const std::uint32_t gmiss = fh1_cbcc::g_store_miss.load(std::memory_order_relaxed);
+    m = std::snprintf(line, sizeof(line),
+                      "CBCC58-SUMMARY total_pre=%u total_post=%u total_ok=%u total_miss=%u "
+                      "not_completed=%u\n",
+                      gp, gq, gok, gmiss, gp - gq);
+    if (m > 0) { WatchEmit("%s", line); }
+  }
   // Oldest-first inside the window, so the tail reads as a sequence.
   const std::uint32_t shown = n < fh1_cbcc::kRing ? n : fh1_cbcc::kRing;
   const std::uint32_t start = n < fh1_cbcc::kRing ? 0u : (n - fh1_cbcc::kRing);
@@ -1020,6 +3908,133 @@ static void fh1_cbcc58_report() {
                       "CBCC58 seq=%u stage=%u r1=%08X r3=%08X r4=%08X r6=%08X "
                       "r7=%08X r8=%08X r11=%08X lr=%08X\n",
                       start + i + 1u, r.stage, r.r1, r.r3, r.r4, r.r6, r.r7, r.r8, r.r11, r.lr);
+    if (m > 0) { WatchEmit("%s", line); }
+    // THE STORE WATCH rows.  stage 10 is immediately BEFORE `sth r11,0(r4)`,
+    // stage 11 immediately AFTER it, with the halfword read back.
+    //
+    // The HOST ADDRESS is the thing that decides whether the store faults, and
+    // it is computed in the recomp (the only place that knows `base`): it is
+    // exactly (base + r4), which is what REX_STORE_U16 dereferences.  The
+    // report therefore classifies THAT address -- inside the guest arena
+    // mapping or not -- and compares it against the host's own translation of
+    // the same guest VA, so the two can never be confused with each other.
+    //
+    // The guest page-table state (state/protect/region) comes from the host's
+    // own QueryRegionInfo, which is the host's truth about whether the page is
+    // committed and readable -- a different claim from "the address is inside
+    // the arena mapping", and both are printed.
+    if (r.stage == 10u || r.stage == 11u) {
+      const std::uint64_t host =
+          (static_cast<std::uint64_t>(r.x[2]) << 32) | static_cast<std::uint64_t>(r.x[1]);
+      const std::uint32_t gva = r.x[3];
+      const std::uint32_t val = r.x[4] & 0xFFFFu;
+      const std::uint32_t back = r.x[5] & 0xFFFFu;
+      std::uint64_t vmbase = 0;
+      std::uint64_t translate = 0;
+      bool in_arena = false;
+      bool same_as_translate = false;
+      std::uint32_t state = 0, protect = 0, region = 0, region_size = 0;
+      bool in_heap = false, committed = false, readable = false;
+      if (g_cbcc_mem) {
+        vmbase = static_cast<std::uint64_t>(
+            reinterpret_cast<std::uintptr_t>(g_cbcc_mem->virtual_membase()));
+        translate = static_cast<std::uint64_t>(
+            reinterpret_cast<std::uintptr_t>(g_cbcc_mem->TranslateVirtual<std::uint8_t*>(gva)));
+        in_arena = (host >= vmbase) && (host < vmbase + kCbccArenaSize);
+        same_as_translate = (translate == host);
+        if (auto* heap = g_cbcc_mem->LookupHeap(gva)) {
+          in_heap = (gva >= heap->heap_base()) &&
+                    ((gva - heap->heap_base()) < heap->heap_size());
+          if (in_heap) {
+            rex::memory::HeapAllocationInfo info = {};
+            if (heap->QueryRegionInfo(gva, &info)) {
+              state = info.state;
+              protect = info.protect;
+              region = info.base_address;
+              region_size = info.region_size;
+              committed = (info.state & rex::memory::kMemoryAllocationCommit) != 0;
+              readable = (info.protect & rex::memory::kMemoryProtectRead) != 0;
+            }
+          }
+        }
+      }
+      m = std::snprintf(
+          line, sizeof(line),
+          "CBCC58-S seq=%u %s r1=%08X gva=%08X host=%016llX val=%04X back=%04X "
+          "arena_base=%08X off_in_page=%03X %s vmbase=%016llX translate=%016llX "
+          "same_as_recomp=%d %s state=%08X prot=%08X region=%08X+%08X committed=%d "
+          "readable=%d\n",
+          start + i + 1u, (r.stage == 10u) ? "PRE-STORE " : "POST-STORE", r.r1, gva,
+          static_cast<unsigned long long>(host), val, back, r.x[6], r.x[7] & 0xFFFu,
+          in_arena ? "IN-ARENA " : "OUT-OF-ARENA", static_cast<unsigned long long>(vmbase),
+          static_cast<unsigned long long>(translate), same_as_translate ? 1 : 0,
+          in_heap ? "IN-HEAP" : "NOT-IN-HEAP", state, protect, region, region_size,
+          committed ? 1 : 0, readable ? 1 : 0);
+      if (m > 0) { WatchEmit("%s", line); }
+      continue;
+    }
+    // NEW 2026-10-21: the pool entry the scan walks, the value it compares
+    // against, the chain head and the guest's own verdict on that comparison.
+    // verdict: 1 = the head check gives up, 2 = the walk proceeds,
+    //          3 = no chain at all, 4 = head out of range.
+    // stage 0 = before the call, stage 1 = after the helper returned (both
+    // BEFORE the body), stage 2 = at the function's exit, i.e. AFTER the body
+    // -- so a stage-2 row shows the POST-state of the pool entry and cur1=0.
+    m = std::snprintf(line, sizeof(line),
+                      "CBCC58-X seq=%u stage=%u r5=%08X page=%04X/%04X/%04X/%04X/%04X/%04X "
+                      "cur1=%u head=%04X verdict=%u\n",
+                      start + i + 1u, r.stage, r.x[1], r.x[7] & 0xFFFFu,
+                      (r.x[7] >> 16) & 0xFFFFu, r.x[8] & 0xFFFFu, (r.x[8] >> 16) & 0xFFFFu,
+                      r.x[9] & 0xFFFFu, (r.x[9] >> 16) & 0xFFFFu, r.x[90], r.x[91], r.x[94]);
+    if (m > 0) { WatchEmit("%s", line); }
+  }
+  // The FULL dump -- the chain, the 4-entry table and the two elements -- for the
+  // LAST PRE-BODY record (stage 0 or 1).  The stage-2 record is taken at the
+  // function's exit, after the body has rewritten r3/r4/r7/r8, so its element
+  // and chain words are meaningless; only its pool entry is.
+  std::uint32_t lastpre = shown;
+  while (lastpre > 0u &&
+         fh1_cbcc::g_ring[(start + lastpre - 1u) % fh1_cbcc::kRing].stage > 1u) {
+    --lastpre;
+  }
+  if (lastpre > 0u) {
+    const auto& r = fh1_cbcc::g_ring[(start + lastpre - 1u) % fh1_cbcc::kRing];
+    const std::uint32_t seq = start + lastpre;
+    for (std::uint32_t k = 0; k < 12u; ++k) {
+      const std::uint32_t idx = r.x[18u + k * 4u + 0u];
+      if (idx == 0u && r.x[18u + k * 4u + 1u] == 0u && r.x[18u + k * 4u + 2u] == 0u) break;
+      m = std::snprintf(line, sizeof(line),
+                        "CBCC58-C seq=%u link=%u idx=%04X f0=%04X f2=%04X f4=%04X f6=%04X "
+                        "f8=%04X f10=%04X\n",
+                        seq, k, idx, r.x[18u + k * 4u + 1u] & 0xFFFFu,
+                        (r.x[18u + k * 4u + 1u] >> 16) & 0xFFFFu,
+                        r.x[18u + k * 4u + 2u] & 0xFFFFu, (r.x[18u + k * 4u + 2u] >> 16) & 0xFFFFu,
+                        r.x[18u + k * 4u + 3u] & 0xFFFFu, (r.x[18u + k * 4u + 3u] >> 16) & 0xFFFFu);
+      if (m > 0) { WatchEmit("%s", line); }
+    }
+    m = std::snprintf(line, sizeof(line),
+                      "CBCC58-T seq=%u tbl=%04X/%04X/%08X %04X/%04X/%08X %04X/%04X/%08X "
+                      "%04X/%04X/%08X\n",
+                      seq, r.x[10] & 0xFFFFu, (r.x[10] >> 16) & 0xFFFFu, r.x[11],
+                      r.x[12] & 0xFFFFu, (r.x[12] >> 16) & 0xFFFFu, r.x[13],
+                      r.x[14] & 0xFFFFu, (r.x[14] >> 16) & 0xFFFFu, r.x[15],
+                      r.x[16] & 0xFFFFu, (r.x[16] >> 16) & 0xFFFFu, r.x[17]);
+    if (m > 0) { WatchEmit("%s", line); }
+    m = std::snprintf(line, sizeof(line),
+                      "CBCC58-E seq=%u ebase=%08X w0..5=%08X,%08X,%08X,%08X,%08X,%08X\n",
+                      seq, r.x[95], r.x[66], r.x[67], r.x[68], r.x[69], r.x[70], r.x[71]);
+    if (m > 0) { WatchEmit("%s", line); }
+    m = std::snprintf(line, sizeof(line),
+                      "CBCC58-E seq=%u ebase=%08X w6..11=%08X,%08X,%08X,%08X,%08X,%08X\n",
+                      seq, r.x[95], r.x[72], r.x[73], r.x[74], r.x[75], r.x[76], r.x[77]);
+    if (m > 0) { WatchEmit("%s", line); }
+    m = std::snprintf(line, sizeof(line),
+                      "CBCC58-E seq=%u page_base=%08X w0..5=%08X,%08X,%08X,%08X,%08X,%08X\n",
+                      seq, r.x[2], r.x[78], r.x[79], r.x[80], r.x[81], r.x[82], r.x[83]);
+    if (m > 0) { WatchEmit("%s", line); }
+    m = std::snprintf(line, sizeof(line),
+                      "CBCC58-E seq=%u page_base=%08X w6..11=%08X,%08X,%08X,%08X,%08X,%08X\n",
+                      seq, r.x[2], r.x[84], r.x[85], r.x[86], r.x[87], r.x[88], r.x[89]);
     if (m > 0) { WatchEmit("%s", line); }
   }
 }
@@ -1932,6 +4947,144 @@ void fh1_spinflag_report(rex::memory::Memory* mem) {
   }
 }
 
+// ---------------------------------------------------------------------------
+// cutHM (2026-10-23): the guest's name->location hash table, read from the host.
+//
+// WHY THIS EXISTS.  The deadlock chain is closed now and the last link is NOT
+// a handle problem: the gate slot at 0x832E6404 holds exactly F80003C4, the
+// very handle the main thread waits on.  What never happens is the worker's
+// NtReleaseSemaphore, because sub_824843E8 never returns.  Inside it the guest
+// burns 105,080 isalpha + 96,170 islower + 49,408 toupper per minute across
+// 4,854 _stricmp calls, and Eden reports the guest reading UNMAPPED bytes at
+// 0x1..0x10 -- it is comparing strings whose pointers are not real.
+//
+// sub_82C06A58 builds the table and sub_82C01D80 queries it.  Both are
+// guest-side, but their layout is mechanically decodable, which means the HOST
+// can read the table directly:
+//   base + 0     : 16 buckets x 16 bytes
+//   bucket + 0   : pointer to the FIRST entry of the bucket
+//   bucket + 4   : pointer to the LAST entry of the bucket
+//   bucket + 8   : (not the chain -- see the correction below)
+//   entry stride : 12 bytes
+//   entry + 0    : the entry's HASH  (u32)
+//   entry + 6    : the key's length  (u16)
+//   entry + 8    : the KEY POINTER
+//
+// CORRECTION (2026-10-23, after the first version of this probe shipped).
+// The first version read bucket+8 as the chain head and entry+0 as the key
+// pointer.  BOTH are wrong, and the error produced a plausible-looking but
+// false reading ("the key pointer is NULL").  The truth is in the inserter
+// sub_82C06AD8, mechanically decoded:
+//     lwz r9,4(r29)          r9  = bucket->last
+//     lwzx r11,r11,r28      r11 = bucket->first
+//     subf r9,r11,r9        (last - first)
+//     divw r25,r9,r6        r25 = (last - first) / 12   <- the entry count
+//     lwzx r8,r6,r11        r8  = entry->hash
+//     lhz  r8,6(r9)         r8  = entry->key_length
+//     lwz  r9,8(r9)         r9  = entry->key_pointer
+// so the bucket is a CONTIGUOUS ARRAY of 12-byte entries delimited by two
+// pointers, the hash is at +0, and the key POINTER is at +8.  A probe that
+// guesses a layout instead of decoding it will report confident nonsense,
+// and worse: a nonsense reading that agrees with the symptom gets believed.
+//
+// The question this probe answers is unchanged: is the table EMPTY (every
+// lookup misses, so the guest retries forever) or is it full of entries whose
+// key pointers are GARBAGE (every lookup compares against unmapped memory)?
+// Those are different failures with different fixes, which is the only reason
+// this probe exists.  Now it also prints the first key STRING, because a
+// garbage key is much easier to recognise as text than as an address.
+// ---------------------------------------------------------------------------
+void fh1_hashtable_report(rex::memory::Memory* mem) {
+  static const std::uint32_t kTable = 0x83442B48u;
+  static const std::uint32_t kInitFlag = 0x83442E08u;
+  if (!mem) {
+    return;
+  }
+  const std::uint8_t* t = mem->TranslateVirtual(kTable);
+  if (!t) {
+    WatchEmit("HASHTBL %08X = UNMAPPED\n", kTable);
+    return;
+  }
+  char line[1024];
+  int n = snprintf(line, sizeof(line), "HASHTBL %08X init=%08X b:", kTable,
+                   rex::memory::load_and_swap<std::uint32_t>(
+                       mem->TranslateVirtual(kInitFlag)));
+  std::uint32_t b0_first = 0;
+  std::uint32_t b0_last = 0;
+  std::uint32_t b0_cap = 0;
+  for (unsigned i = 0; i < 16u && n > 0 && n < static_cast<int>(sizeof(line));
+       ++i) {
+    const std::uint8_t* b = t + i * 16u;
+    const std::uint32_t first = rex::memory::load_and_swap<std::uint32_t>(b);
+    const std::uint32_t last = rex::memory::load_and_swap<std::uint32_t>(b + 4);
+    // bucket + 8 is the THIRD pointer of the bucket descriptor.  The grow
+    // routine (sub_8261E660) compares bucket[+4] against bucket[+8], so +4 is
+    // the USED end and +8 is very likely the ALLOCATED end.  Reading only +0
+    // and +4 made every bucket look 9..28 entries long, and the resolver
+    // (sub_82C01D08) indexes with (hash & 0xFFF) -- 0..4095.  Whether that is
+    // out of bounds depends entirely on the capacity, which is what +8 says.
+    const std::uint32_t cap = rex::memory::load_and_swap<std::uint32_t>(b + 8);
+    const std::uint32_t used = (last - first) / 12u;
+    const std::uint32_t capacity = (cap - first) / 12u;
+    n += snprintf(line + n, sizeof(line) - static_cast<std::size_t>(n),
+                  " %u/%u", static_cast<unsigned>(used),
+                  static_cast<unsigned>(capacity));
+    if (i == 0) {
+      b0_first = first;
+      b0_last = last;
+      b0_cap = cap;
+    }
+  }
+  if (n <= 0 || n >= static_cast<int>(sizeof(line))) {
+    WatchEmit("*** HASHTBL LINE TRUNCATED (need %d B, buf %d B) ***\n", n,
+              static_cast<int>(sizeof(line)));
+    return;
+  }
+  const std::uint8_t* e0 = b0_first ? mem->TranslateVirtual(b0_first) : nullptr;
+  if (!e0) {
+    snprintf(line + n, sizeof(line) - static_cast<std::size_t>(n),
+             "  e0=UNMAPPED(first=%08X last=%08X cap=%08X)\n",
+             static_cast<unsigned>(b0_first), static_cast<unsigned>(b0_last),
+             static_cast<unsigned>(b0_cap));
+    WatchEmit("%s", line);
+    return;
+  }
+  const std::uint32_t hash = rex::memory::load_and_swap<std::uint32_t>(e0);
+  const std::uint32_t w4w = rex::memory::load_and_swap<std::uint32_t>(e0 + 4);
+  const std::uint32_t keyptr = rex::memory::load_and_swap<std::uint32_t>(e0 + 8);
+  n += snprintf(line + n, sizeof(line) - static_cast<std::size_t>(n),
+                "  e0@%08X hash=%08X len=%u key=%08X used=%u cap=%u",
+                static_cast<unsigned>(b0_first), static_cast<unsigned>(hash),
+                static_cast<unsigned>((w4w >> 16) & 0xFFFFu),
+                static_cast<unsigned>(keyptr),
+                static_cast<unsigned>((b0_last - b0_first) / 12u),
+                static_cast<unsigned>((b0_cap - b0_first) / 12u));
+  // The key pointer is the whole question: if it is unmapped, the guest's
+  // next string comparison walks off the end of the address space, which is
+  // exactly what Eden reports as Read8 @ 0x1 .. 0x10.
+  const std::uint8_t* kp = keyptr ? mem->TranslateVirtual(keyptr) : nullptr;
+  if (!kp) {
+    n += snprintf(line + n, sizeof(line) - static_cast<std::size_t>(n),
+                  " keymapped=0\n");
+  } else {
+    n += snprintf(line + n, sizeof(line) - static_cast<std::size_t>(n),
+                  " keymapped=1 keytext=\"");
+    for (unsigned i = 0; i < 48u && n > 0 &&
+                        n < static_cast<int>(sizeof(line)) - 4u; ++i) {
+      const unsigned char ch = kp[i];
+      if (ch == 0) {
+        break;
+      }
+      line[n++] = (ch >= 0x20u && ch < 0x7Fu) ? static_cast<char>(ch) : '.';
+    }
+    if (n > 0 && n < static_cast<int>(sizeof(line)) - 2u) {
+      line[n++] = '"';
+      line[n++] = '\n';
+    }
+  }
+  WatchEmit("%s", line);
+}
+
 // beat / elapsed_ms are the parameters of fh1_watch_report(), NOT of this function:
 // the FN-WATCH block lives in fh1_watch_report, and an earlier version of this edit
 // put the parameters here, which compiled into "beat was not declared in this scope"
@@ -1939,6 +5092,189 @@ void fh1_spinflag_report(rex::memory::Memory* mem) {
 // from frames/30: the frame count is a nominal 30 Hz estimate and drifts, so using it
 // as the clock would put a fabricated axis on the one report meant to carry the real
 // one.
+// ---------------------------------------------------------------------------
+// cutAI (2026-10-22): the HOST-SIDE POOL WRITE WATCH report.
+//
+// WHAT IT PRINTS.  Every host-side event the SDK recorded against the armed
+// guest range (the pool at guest 0x83480000-0x83488000):
+//
+//   POOLWATCH kind=bulk addr=83487978 size=12 caller=0x... tid=3
+//             raw=3E3F001C003F800000008000 be16=3E3F/001C/003F/8000/0000/8000
+//
+// BYTE ORDER, STATED EXPLICITLY.  `raw` is the RAW HOST BYTE STRING at the
+// destination, in memory order.  `be16` is the same bytes read as the guest
+// reads them: the guest loads guest memory big-endian (REX_LOAD_U16 is
+// bswap16), so the guest-visible u16 at offset 2k is the byte-swapped pair
+// raw[2k],raw[2k+1].  The previous round compared a raw host read against a
+// swapped guest value, which is blind for symmetric values such as 0xFFFF.
+//
+// The caller is a HOST address (the return address of the SDK function that
+// performed the write), so it has to be symbolised against the linked ELF, not
+// against the guest image.
+// ---------------------------------------------------------------------------
+void fh1_host_pool_watch_report() {
+  rex::memory::GuestWatchHit hits[64];
+  const int n = rex::memory::GuestWatchPeek(hits, 64);
+  // The counters first: they cannot be lost by a late heartbeat the way a ring
+  // record can, and they are what says "the watch is LIVE" independently of
+  // whether the ring happened to hold an interesting record.
+  const auto st = rex::memory::GuestWatchGetStats();
+  std::uint64_t sites[16] = {0};
+  rex::memory::GuestWatchGetSiteCounts(sites, 16);
+  {
+    char line[320];
+    const int ln = snprintf(line, sizeof(line),
+                            "HOSTPOOL-SUM events=%llu writes=%llu bytes=%llu "
+                            "focus=%llu "
+                            "site:zero=%llu fill=%llu copy=%llu allocfix=%llu "
+                            "allocrng=%llu xfileread=%llu other=%llu\n",
+                            static_cast<unsigned long long>(st.events),
+                            static_cast<unsigned long long>(st.writes),
+                            static_cast<unsigned long long>(st.bytes),
+                            static_cast<unsigned long long>(st.focus),
+                            static_cast<unsigned long long>(sites[1]),
+                            static_cast<unsigned long long>(sites[2]),
+                            static_cast<unsigned long long>(sites[3]),
+                            static_cast<unsigned long long>(sites[4]),
+                            static_cast<unsigned long long>(sites[5]),
+                            static_cast<unsigned long long>(sites[6]),
+                            static_cast<unsigned long long>(sites[9]));
+    if (ln > 0 && ln < static_cast<int>(sizeof(line))) {
+      WatchEmit("%s", line);
+    }
+  }
+  {
+    // cutAL (2026-10-22): THE FOCUS RING IS DRAINED UNCONDITIONALLY.
+    //
+    // THE BUG THIS FIXES.  The focus ring was only drained when the GENERAL
+    // ring had nothing new (`if (n <= 0)`).  The general ring has new records
+    // on essentially every beat, so the focus ring was NEVER drained, and
+    // "zero HOSTPOOL-FOCUS rows" was the DEFAULT OUTPUT OF A DRAIN THAT NEVER
+    // RAN -- not evidence that nothing wrote into the pool.  Every earlier
+    // conclusion of the form "no host write landed in the pool" that was drawn
+    // from an empty HOSTPOOL-FOCUS is therefore VOID: the measurement never
+    // happened.  (The counter-based evidence in the same logs -- the write
+    // counters and the per-site counts -- was never affected, because those
+    // are cumulative and cannot be lost.)
+    //
+    // The focus ring is now drained every beat, unconditionally.  It is a
+    // 64-entry ring that nothing else can evict, so it is the authoritative
+    // answer to "did anything write into the pool window?".
+    rex::memory::GuestWatchHit focus[16];
+    const int fn = rex::memory::GuestWatchPeekFocus(focus, 16);
+    for (int i = 0; i < fn; ++i) {
+      const rex::memory::GuestWatchHit& h = focus[i];
+      char raw[64];
+      int ro = 0;
+      for (int b = 0; b < 16; ++b) {
+        ro += snprintf(raw + ro, sizeof(raw) - static_cast<size_t>(ro), "%02X", h.bytes[b]);
+      }
+      const char* site = "?";
+      switch (h.site) {
+        case rex::memory::kGWSite_MemoryZero: site = "memzero"; break;
+        case rex::memory::kGWSite_MemoryFill: site = "memfill"; break;
+        case rex::memory::kGWSite_MemoryCopy: site = "memcopy"; break;
+        case rex::memory::kGWSite_AllocFixedScribble: site = "allocfix"; break;
+        case rex::memory::kGWSite_AllocRangeScribble: site = "allocrng"; break;
+        case rex::memory::kGWSite_XFileRead: site = "xfileread"; break;
+        case rex::memory::kGWSite_XFileWrite: site = "xfilewrite"; break;
+        default: site = (h.site == 0u) ? "unknown" : "other"; break;
+      }
+      const bool src_is_image =
+          h.src_guest_addr >= 0x82000000u && h.src_guest_addr < 0x83620000u;
+      char line[320];
+      const int ln = snprintf(line, sizeof(line),
+                              "HOSTPOOL-FOCUS site=%s dst=%08X size=%u src=%08X "
+                              "srcsize=%u %s caller=%08X tid=%u raw=%s\n",
+                              site, h.guest_addr, h.size, h.src_guest_addr, h.src_size,
+                              src_is_image ? "SRC=IMAGE" : "", h.caller, h.tid, raw);
+      if (ln > 0 && ln < static_cast<int>(sizeof(line))) {
+        WatchEmit("%s", line);
+      }
+    }
+    return;
+  }
+  for (int i = 0; i < n; ++i) {
+    const rex::memory::GuestWatchHit& h = hits[i];
+    char raw[64];
+    char be[64];
+    int ro = 0;
+    int bo = 0;
+    for (int b = 0; b < 16; ++b) {
+      ro += snprintf(raw + ro, sizeof(raw) - static_cast<size_t>(ro), "%02X", h.bytes[b]);
+    }
+    // The guest's view: big-endian u16 at each even offset.
+    for (int b = 0; b < 16; b += 2) {
+      const std::uint16_t v = static_cast<std::uint16_t>(
+          (static_cast<std::uint16_t>(h.bytes[b]) << 8) | h.bytes[b + 1]);
+      bo += snprintf(be + bo, sizeof(be) - static_cast<size_t>(bo), "%s%04X",
+                     b ? "/" : "", v);
+    }
+    const char* kind = h.kind == 0 ? "ptr" : (h.kind == 1 ? "store" : "bulk");
+    const char* site = "?";
+    switch (h.site) {
+      case rex::memory::kGWSite_MemoryZero: site = "memzero"; break;
+      case rex::memory::kGWSite_MemoryFill: site = "memfill"; break;
+      case rex::memory::kGWSite_MemoryCopy: site = "memcopy"; break;
+      case rex::memory::kGWSite_AllocFixedScribble: site = "allocfix"; break;
+      case rex::memory::kGWSite_AllocRangeScribble: site = "allocrng"; break;
+      case rex::memory::kGWSite_XFileRead: site = "xfileread"; break;
+      case rex::memory::kGWSite_XFileWrite: site = "xfilewrite"; break;
+      case rex::memory::kGWSite_PositiveControl: site = "posctl"; break;
+      default: site = (h.site == 0u) ? "unknown" : "other"; break;
+    }
+    // cutAJ: the SOURCE.  A copy out of the guest IMAGE has a non-zero
+    // src_guest_addr inside the image range (0x82000000-0x83620000); a copy
+    // from a file or a host buffer has src_guest_addr == 0.
+    const bool src_is_image =
+        h.src_guest_addr >= 0x82000000u && h.src_guest_addr < 0x83620000u;
+    char line[400];
+    const int ln = snprintf(line, sizeof(line),
+                            "HOSTPOOL kind=%s site=%s dst=%08X size=%u src=%08X "
+                            "srcsize=%u %s caller=%08X tid=%u raw=%s be16=%s\n",
+                            kind, site, h.guest_addr, h.size, h.src_guest_addr,
+                            h.src_size, src_is_image ? "SRC=IMAGE" : "",
+                            h.caller, h.tid, raw, be);
+    if (ln > 0 && ln < static_cast<int>(sizeof(line))) {
+      WatchEmit("%s", line);
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// cutAI (2026-10-22): the THREAD ATTRIBUTION report.
+//
+// One line per (function, thread): the cumulative entry count of that guest
+// function, split by the host thread it ran on.  This is what turns "push
+// 4058, pop 6137" into "push ran on thread A 4058 times, pop ran on thread A
+// 6137 times", which is the question the deadlock turns on.
+// ---------------------------------------------------------------------------
+void fh1_thread_watch_report() {
+  for (int w = 0; w < kThreadWatchCount; ++w) {
+    std::uint32_t total = 0;
+    for (int b = 0; b < kThreadBuckets; ++b) {
+      total += g_thread_watch_count[w][b].load(std::memory_order_relaxed);
+    }
+    if (total == 0u) {
+      continue;
+    }
+    for (int b = 0; b < kThreadBuckets; ++b) {
+      const std::uint32_t c = g_thread_watch_count[w][b].load(std::memory_order_relaxed);
+      if (!c) {
+        continue;
+      }
+      const std::uint32_t tid = g_thread_watch_tid[w][b].load(std::memory_order_relaxed);
+      char line[192];
+      const int ln = snprintf(line, sizeof(line),
+                              "THREAD-WATCH %-14s tid=%08X entries=%-9u of %u\n",
+                              kThreadWatchNames[w], tid, c, total);
+      if (ln > 0 && ln < static_cast<int>(sizeof(line))) {
+        WatchEmit("%s", line);
+      }
+    }
+  }
+}
+
 void fh1_pc_report() {
   const std::uint32_t e = g_pc_entries.load(std::memory_order_relaxed);
   const std::uint32_t s = g_pc_samples.load(std::memory_order_relaxed);
@@ -1952,14 +5288,26 @@ void fh1_pc_report() {
                    e == 0 ? "  <== HOOK NEVER RAN: this is a probe fault, not a guest result"
                           : "");
   WatchEmit("%s", line);
+  // cutFP: only the tail of the ring.  1024 lines per beat is 100 KB of SD
+  // writes every beat, and it was a large part of why the census stopped
+  // after 15 beats.  The counts above are cumulative and unchanged.
+  const std::uint32_t kPcDump = 64u;
   const std::uint32_t lo = w > kPcRing ? w - kPcRing : 0;
-  for (std::uint32_t i = lo; i < w; ++i) {
+  const std::uint32_t start = (w - lo) > kPcDump ? (w - kPcDump) : lo;
+  if (start > lo) {
+    char note[128];
+    const int nn = snprintf(note, sizeof(note),
+                            "  ... %u earlier PC samples not shown (ring=%u)\n",
+                            start - lo, kPcRing);
+    if (nn > 0) { WatchEmit("%s", note); }
+  }
+  for (std::uint32_t i = start; i < w; ++i) {
     const std::uint32_t k = i % kPcRing;
     if (!g_ring_fn[k]) {
       continue;
     }
-    n = snprintf(line, sizeof(line), "  i=%-4u fn=%s base=%08X\n", i - lo,
-                 g_ring_fn[k] ? g_ring_fn[k] : "(null)", g_ring_base[k]);
+    n = snprintf(line, sizeof(line), "  i=%-4u fn=%s base=%08X tid=%08X\n", i - lo,
+                 g_ring_fn[k] ? g_ring_fn[k] : "(null)", g_ring_base[k], g_ring_tid[k]);
     WatchEmit("%s", line);
   }
 }
@@ -2006,6 +5354,59 @@ void fh1_watch_report(std::uint32_t beat, std::uint64_t elapsed_ms) {
     char tot[96];
     snprintf(tot, sizeof(tot), "  watched_total=%u  rows=%d\n", watched, n);
     WatchEmit("%s", tot);
+  }
+
+  // The destinations of every indirect dispatch, plus the dedicated
+  // xstart-window counter.  See the comment on g_all_ring.
+  {
+    const std::uint32_t xs = g_xstart_alias_hits.load(std::memory_order_relaxed);
+    char h[192];
+    snprintf(h, sizeof(h),
+             "INDIRECT-TARGETS n=%u  xstart_window_hits=%u%s\n", all, xs,
+             xs ? "   <<< AN INDIRECT DISPATCH LANDED ON THE GUEST ENTRY POINT" : "");
+    WatchEmit("%s", h);
+  }
+    // The guest-side xstart entry probe.
+    {
+      const std::uint32_t n = g_xstart_probe_n.load(std::memory_order_relaxed);
+      char h[96];
+      snprintf(h, sizeof(h), "XSTART-ENTRY-PROBE n=%u\n", n);
+      WatchEmit("%s", h);
+    }
+    for (std::uint32_t i = 0; i < kXstartProbeMax; ++i) {
+      if (i >= g_xstart_probe_n.load(std::memory_order_relaxed)) break;
+      const std::uint32_t lr = g_xstart_probe_lr[i].load(std::memory_order_relaxed);
+      const std::uint32_t dp = g_xstart_probe_disp[i].load(std::memory_order_relaxed);
+      char row[160];
+      snprintf(row, sizeof(row),
+               "  XSTART-ENTRY[%u] lr=0x%08X dispatch=0x%08X%s%s\n", i, lr, dp,
+               lr == 0xBCBCBCBCu ? "   <<< via FunctionDispatcher::Execute" : "",
+               (dp != 0 && dp != 0x82A6FBC0u) ? "   <<< resume at a label" : "");
+      WatchEmit("%s", row);
+    }
+  // The guest-side ctor-walker entry probe.
+  {
+    const std::uint32_t n = g_ctorwalk_probe_n.load(std::memory_order_relaxed);
+    char h[96];
+    snprintf(h, sizeof(h), "CTORWALK-ENTRY-PROBE n=%u\n", n);
+    WatchEmit("%s", h);
+  }
+  for (std::uint32_t i = 0; i < kCtorWalkProbeMax; ++i) {
+    if (i >= g_ctorwalk_probe_n.load(std::memory_order_relaxed)) break;
+    const std::uint32_t lr = g_ctorwalk_probe_lr[i].load(std::memory_order_relaxed);
+    const std::uint32_t dp = g_ctorwalk_probe_disp[i].load(std::memory_order_relaxed);
+    char row[160];
+    snprintf(row, sizeof(row),
+             "  CTORWALK-ENTRY[%u] lr=0x%08X dispatch=0x%08X\n", i, lr, dp);
+    WatchEmit("%s", row);
+  }
+  for (std::uint32_t i = 0; i < kAllRing && i < all; ++i) {
+    const std::uint32_t t = g_all_ring[i].load(std::memory_order_relaxed);
+    const bool is_xs = (t >= kXstartLo && t <= kXstartHi);
+    char row[128];
+    snprintf(row, sizeof(row), "  INDIRECT[%u] 0x%08X%s\n", i, t,
+             is_xs ? "   <<< xstart" : "");
+    WatchEmit("%s", row);
   }
 
   // Cumulative per-name entry counts. This is the block that can actually answer
@@ -2065,6 +5466,318 @@ void fh1_watch_report(std::uint32_t beat, std::uint64_t elapsed_ms) {
     snprintf(tot, sizeof(tot), "  fn_watch_total=%u  rows=%d\n", any, kFnWatchCount);
     WatchEmit("%s", tot);
   }
+  {
+    // cutBR: the stalling list walk.  `done` counts walks that terminated;
+    // `ticks` counts iterations.  The last eight samples are
+    // r11:r10:r8:r9 = node : tail-sentinel : size-field : size-limit.
+    const std::uint32_t ticks = g_loop_ticks.load(std::memory_order_relaxed);
+    const std::uint32_t dones = g_loop_dones.load(std::memory_order_relaxed);
+    const std::uint32_t pos = g_loop_pos.load(std::memory_order_relaxed);
+    char line[1024];
+    int n = snprintf(line, sizeof(line),
+                     "LOOP-TICK total=%u done=%u last=", ticks, dones);
+    for (int i = 0; i < 8 && n > 0 && n < (int)sizeof(line) - 64; ++i) {
+      const std::uint32_t slot = (pos + kLoopRing - 1 - i) % kLoopRing;
+      const LoopSlot& s = g_loop_ring[slot];
+      const std::uint32_t s1 = s.seq.load(std::memory_order_acquire);
+      const std::uint64_t a = s.a.load(std::memory_order_relaxed);
+      const std::uint64_t b = s.b.load(std::memory_order_relaxed);
+      const std::uint32_t s2 = s.seq.load(std::memory_order_acquire);
+      if ((s1 & 1u) != 0 || s1 != s2) {
+        n += snprintf(line + n, sizeof(line) - n, "?.?.?.? ");
+        continue;
+      }
+      n += snprintf(line + n, sizeof(line) - n, "%08X:%08X:%08X:%08X ",
+                    (std::uint32_t)(a & 0xFFFFFFFFu), (std::uint32_t)(a >> 32),
+                    (std::uint32_t)(b & 0xFFFFFFFFu), (std::uint32_t)(b >> 32));
+    }
+    if (n > 0 && n < (int)sizeof(line) - 2) {
+      n += snprintf(line + n, sizeof(line) - n, "\n");
+      WatchEmit("%s", line);
+    }
+  }
+  {
+    // cutBX: the memcpys in sub_82CC1210.  v0 = source cursor, v1 = END
+    // pointer, v2 = destination cursor.  The copy's only exit is
+    // "source cursor == end pointer", and the cursor steps by 8.
+    const std::uint32_t ticks = g_copy_ticks.load(std::memory_order_relaxed);
+    const std::uint32_t dones = g_copy_dones.load(std::memory_order_relaxed);
+    const std::uint32_t pos = g_copy_pos.load(std::memory_order_relaxed);
+    char line[1024];
+    int n = snprintf(line, sizeof(line), "COPY-TICK total=%u done=%u last=", ticks, dones);
+    for (int i = 0; i < 8 && n > 0 && n < (int)sizeof(line) - 64; ++i) {
+      const std::uint32_t slot = (pos + kCopyRing - 1 - i) % kCopyRing;
+      const CopySlot& s = g_copy_ring[slot];
+      const std::uint32_t s1 = s.seq.load(std::memory_order_acquire);
+      const std::uint64_t a = s.a.load(std::memory_order_relaxed);
+      const std::uint64_t b = s.b.load(std::memory_order_relaxed);
+      const std::uint32_t s2 = s.seq.load(std::memory_order_acquire);
+      if ((s1 & 1u) != 0 || s1 != s2) {
+        n += snprintf(line + n, sizeof(line) - n, "?.?.? ");
+        continue;
+      }
+      const std::uint32_t src = (std::uint32_t)(a & 0xFFFFFFFFu);
+      const std::uint32_t end = (std::uint32_t)(a >> 32);
+      const std::uint32_t dst = (std::uint32_t)(b & 0xFFFFFFFFu);
+      n += snprintf(line + n, sizeof(line) - n, "%08X/%08X/%08X%s ", src, end, dst,
+                    (src == end) ? "*" : "");
+    }
+    if (n > 0 && n < (int)sizeof(line) - 2) {
+      n += snprintf(line + n, sizeof(line) - n, "\n");
+      WatchEmit("%s", line);
+    }
+  }
+  {
+    // cutCD: entry vs exit for the three functions in the worker's cycle.
+    // A tag whose entry count exceeds its exit count is the call that never
+    // returns -- the one thing the census alone cannot tell us.
+    char line[4096];
+    int n = snprintf(line, sizeof(line), "ENTER-EXIT");
+    for (int t = 1; t < kEntExtTags; ++t) {
+      const std::uint32_t e = g_ent_count[t].load(std::memory_order_relaxed);
+      const std::uint32_t x = g_ext_count[t].load(std::memory_order_relaxed);
+      n += snprintf(line + n, sizeof(line) - n, "  %s ent=%u ext=%u%s", kEntExtName[t], e, x,
+                    (e > x) ? " <== NOT RETURNED" : "");
+      if (e > x) {
+        // cutEM: WHICH thread is inside it.  A non-zero depth means that host
+        // thread is still in the function -- the frame the thread is stuck on.
+        for (int b = 0; b < kStuckBuckets; ++b) {
+          const std::uint32_t d = g_stuck_depth[t][b].load(std::memory_order_relaxed);
+          if (d) {
+            n += snprintf(line + n, sizeof(line) - n, "[tid=%08X depth=%u]",
+                          g_stuck_tid[t][b].load(std::memory_order_relaxed), d);
+          }
+        }
+      }
+    }
+    if (n > 0 && n < (int)sizeof(line) - 2) {
+      n += snprintf(line + n, sizeof(line) - n, "\n");
+      WatchEmit("%s", line);
+    }
+  }
+  {
+    // cutCK: straight-line bisection markers.  A tag that never fires is past
+    // the stall; the highest-numbered tag that does fire is the last point the
+    // guest reached.
+    char line[4096];
+    int n = snprintf(line, sizeof(line), "MARK");
+    for (int t = 0; t < kMarkTags; ++t) {
+      const std::uint32_t v = g_mark_count[t].load(std::memory_order_relaxed);
+      if (v) {
+        const std::uint32_t mt = g_mark_tid[t].load(std::memory_order_relaxed);
+        n += snprintf(line + n, sizeof(line) - n, " t%d=%u@%08X", t, v, mt);
+      }
+    }
+    if (n > 0 && n < (int)sizeof(line) - 2) {
+      n += snprintf(line + n, sizeof(line) - n, "\n");
+      WatchEmit("%s", line);
+    }
+  }
+  {
+    // cutCU: the byte-comparison loop.  `same` counts iterations where the byte
+    // matched; `sameptr` counts iterations where the string pointer did not
+    // advance (stuck on one character rather than walking the string).
+    const std::uint32_t calls = g_cutcu_calls.load(std::memory_order_relaxed);
+    const std::uint32_t same = g_cutcu_same.load(std::memory_order_relaxed);
+    const std::uint32_t sameptr = g_cutcu_sameptr.load(std::memory_order_relaxed);
+    const std::uint32_t pos = g_cutcu_pos.load(std::memory_order_relaxed);
+    char line[768];
+    int n = snprintf(line, sizeof(line), "BYTEPROBE calls=%u same=%u sameptr=%u last=",
+                     calls, same, sameptr);
+    for (int i = 0; i < kCutCuRing && n > 0 && n < (int)sizeof(line) - 64; ++i) {
+      const std::uint32_t slot = (pos + kCutCuRing - 1 - i) % kCutCuRing;
+      const CutCuSlot& s = g_cutcu_ring[slot];
+      n += snprintf(line + n, sizeof(line) - n, "%08X/%02X/%02X[", s.ptr, s.want, s.got);
+      for (std::uint32_t k = 0; k < s.txtlen && k < 24; ++k) {
+        n += snprintf(line + n, sizeof(line) - n, "%02X", s.txt[k]);
+      }
+      if (s.txtlen == 0) {
+        n += snprintf(line + n, sizeof(line) - n, "..");
+      }
+      n += snprintf(line + n, sizeof(line) - n, "] ");
+    }
+    if (n > 0 && n < (int)sizeof(line) - 2) {
+      n += snprintf(line + n, sizeof(line) - n, "\n");
+      WatchEmit("%s", line);
+    }
+  }
+  {
+    // cutDD: the search's return value, iteration after iteration.
+    const std::uint32_t calls = g_match_calls.load(std::memory_order_relaxed);
+    const std::uint32_t same = g_match_same.load(std::memory_order_relaxed);
+    const std::uint32_t pos = g_match_pos.load(std::memory_order_relaxed);
+    char line[4096];
+    int n = snprintf(line, sizeof(line), "MATCHPROBE calls=%u same=%u last=", calls, same);
+    for (int i = 0; i < kMatchRing && n > 0 && n < (int)sizeof(line) - 64; ++i) {
+      const std::uint32_t slot = (pos + kMatchRing - 1 - i) % kMatchRing;
+      n += snprintf(line + n, sizeof(line) - n, "%08X(k=%08X) ", g_match_ring[slot],
+                    g_match_key[slot]);
+    }
+    if (n > 0 && n < (int)sizeof(line) - 2) {
+      n += snprintf(line + n, sizeof(line) - n, "\n");
+      WatchEmit("%s", line);
+    }
+  }
+  {
+    // cutDE: the 40-byte-stride table walk's offset vs its end pointer.
+    const std::uint32_t calls = g_tblwalk_calls.load(std::memory_order_relaxed);
+    const std::uint32_t never = g_tblwalk_never.load(std::memory_order_relaxed);
+    const std::uint32_t unaligned = g_tblwalk_unaligned.load(std::memory_order_relaxed);
+    const std::uint32_t enters = g_tblwalk_enters.load(std::memory_order_relaxed);
+    const std::uint32_t aligned = g_tblwalk_delta_aligned.load(std::memory_order_relaxed);
+    const std::uint32_t sok = g_tblwalk_stride_ok.load(std::memory_order_relaxed);
+    const std::uint32_t sbad = g_tblwalk_stride_bad.load(std::memory_order_relaxed);
+    const std::uint32_t start = g_tblwalk_start.load(std::memory_order_relaxed);
+    const std::uint32_t r20 = g_tblwalk_r20.load(std::memory_order_relaxed);
+    const std::uint32_t pos = g_tblwalk_pos.load(std::memory_order_relaxed);
+    char line[4096];
+    int n = snprintf(line, sizeof(line),
+                     "TBLWALK enters=%u calls=%u neverEq=%u unaligned=%u deltaAligned=%u "
+                     "strideOk=%u strideBad=%u start=%08X r20=%08X last=",
+                     enters, calls, never, unaligned, aligned, sok, sbad, start, r20);
+    for (int i = 0; i < kTblWalkRing && n > 0 && n < (int)sizeof(line) - 64; ++i) {
+      const std::uint32_t slot = (pos + kTblWalkRing - 1 - i) % kTblWalkRing;
+      const std::uint32_t cur = g_tblwalk_cur[slot];
+      const std::uint32_t end = g_tblwalk_end[slot];
+      n += snprintf(line + n, sizeof(line) - n, "%08X->%08X(d=%d,m=%d) ", cur, end,
+                    (int)(end - cur), (int)((end - cur) % 40u));
+    }
+    if (n > 0 && n < (int)sizeof(line) - 2) {
+      n += snprintf(line + n, sizeof(line) - n, "\n");
+      WatchEmit("%s", line);
+    }
+  }
+  {
+    // cutDQ: is the process-wide global critical region permanently held?
+    // try_lock on a mutex owned by ANOTHER thread is non-destructive; if it
+    // succeeds we own it and must give it straight back.
+    bool region_free = false;
+    try {
+      std::unique_lock<std::recursive_mutex> lk(rex::thread::global_critical_region::mutex(),
+                                                std::try_to_lock);
+      region_free = lk.owns_lock();
+    } catch (...) {
+      region_free = false;
+    }
+    if (region_free) {
+      g_lockp_region_free.fetch_add(1u, std::memory_order_relaxed);
+    } else {
+      g_lockp_region_held.fetch_add(1u, std::memory_order_relaxed);
+    }
+    const std::uint32_t s1 = g_lockp_s1.load(std::memory_order_relaxed);
+    const std::uint32_t s2 = g_lockp_s2.load(std::memory_order_relaxed);
+    const std::uint32_t ok = g_lockp_casok.load(std::memory_order_relaxed);
+    const std::uint32_t bad = g_lockp_casfail.load(std::memory_order_relaxed);
+    const std::uint32_t word = g_lockp_word.load(std::memory_order_relaxed);
+    const std::uint32_t r11 = g_lockp_r11.load(std::memory_order_relaxed);
+    const std::uint32_t rf = g_lockp_region_free.load(std::memory_order_relaxed);
+    const std::uint32_t rh = g_lockp_region_held.load(std::memory_order_relaxed);
+    char line[256];
+    snprintf(line, sizeof(line),
+             "LOCKPROBE s1=%u s2=%u casok=%u casfail=%u word=%08X r11=%08X "
+             "region_free=%u region_held=%u\n",
+             s1, s2, ok, bad, word, r11, rf, rh);
+    WatchEmit("%s", line);
+  }
+  {
+    // cutDV: the job-queue producer's branch histogram.
+    const std::uint32_t s1 = g_jobq_s1.load(std::memory_order_relaxed);
+    const std::uint32_t s2 = g_jobq_s2.load(std::memory_order_relaxed);
+    const std::uint32_t s3 = g_jobq_s3.load(std::memory_order_relaxed);
+    const std::uint32_t s4 = g_jobq_s4.load(std::memory_order_relaxed);
+    const std::uint32_t a1 = g_jobq_a1.load(std::memory_order_relaxed);
+    const std::uint32_t a2 = g_jobq_a2.load(std::memory_order_relaxed);
+    const std::uint32_t a3 = g_jobq_a3.load(std::memory_order_relaxed);
+    const std::uint32_t b3 = g_jobq_b3.load(std::memory_order_relaxed);
+    const std::uint32_t ev = g_jobq_evptr.load(std::memory_order_relaxed);
+    char line[256];
+    snprintf(line, sizeof(line),
+             "JOBQ entry=%u busyGiveUp=%u decide=%u signal=%u busy=%08X busy2=%08X "
+             "r10=%08X ringbase=%08X evptr=%08X\n",
+             s1, s2, s3, s4, a1, a2, a3, b3, ev);
+    WatchEmit("%s", line);
+  }
+  {
+    // cutEE: the job-queue structures, read from the host.
+    const std::uint32_t beat = g_jobsnap_beats.fetch_add(1u, std::memory_order_relaxed);
+    char line[4096];
+    int n = 0;
+    n += snprintf(line + n, sizeof(line) - n, "JOBSNAP beat=%u vtable[0x%08X]:", beat, kJobVtableGva);
+    for (std::uint32_t i = 0; i < 10u && n < 900; ++i) {
+      std::uint32_t v = 0;
+      if (!fh1_jobsnap_word(kJobVtableGva + 4u * i, &v)) {
+        n += snprintf(line + n, sizeof(line) - n, " ?");
+        continue;
+      }
+      n += snprintf(line + n, sizeof(line) - n, " %08X", v);
+    }
+    n += snprintf(line + n, sizeof(line) - n, " | queue[0x%08X]:", kJobQueueGva);
+    for (std::uint32_t i = 0; i < 10u && n < 990; ++i) {
+      std::uint32_t v = 0;
+      if (!fh1_jobsnap_word(kJobQueueGva + 4u * i, &v)) {
+        n += snprintf(line + n, sizeof(line) - n, " ?");
+        continue;
+      }
+      n += snprintf(line + n, sizeof(line) - n, " %08X", v);
+    }
+    n += snprintf(line + n, sizeof(line) - n, " | thr[0x%08X]:", kJobThreadTblGva);
+    for (std::uint32_t i = 0; i < 8u && n < 1010; ++i) {
+      std::uint32_t v = 0;
+      if (!fh1_jobsnap_word(kJobThreadTblGva + 8u * i, &v)) {
+        n += snprintf(line + n, sizeof(line) - n, " ?");
+        continue;
+      }
+      n += snprintf(line + n, sizeof(line) - n, " %08X", v);
+    }
+    n += snprintf(line + n, sizeof(line) - n, "\n");
+    if (n > 0 && n < (int)sizeof(line) - 2) {
+      WatchEmit("%s", line);
+    }
+  }
+  {
+    // cutEI: where the worker's chain stopped, and on which host thread.
+    char line[4096];
+    int n = snprintf(line, sizeof(line), "CHAINPROBE3");
+    for (std::uint32_t s = 6u; s <= 10u; ++s) {
+      n += snprintf(line + n, sizeof(line) - n,
+                    " s%u=%u(tid%08X,a%08X)", s,
+                    g_chainp[s].load(std::memory_order_relaxed),
+                    g_chainp_tid[s].load(std::memory_order_relaxed),
+                    g_chainp_a[s].load(std::memory_order_relaxed));
+    }
+    n += snprintf(line + n, sizeof(line) - n, "\n");
+    if (n > 0 && n < (int)sizeof(line) - 2) {
+      WatchEmit("%s", line);
+    }
+  }
+  {
+    // cutEJ: the atomic-increment retry loop.
+    char line[256];
+    snprintf(line, sizeof(line),
+             "SPINPROBE calls=%u retries=%u ok=%u obj=%08X addr=%08X val=%08X prev=%08X\n",
+             g_spinp_calls.load(std::memory_order_relaxed),
+             g_spinp_retry.load(std::memory_order_relaxed),
+             g_spinp_ok.load(std::memory_order_relaxed),
+             g_spinp_obj.load(std::memory_order_relaxed),
+             g_spinp_addr.load(std::memory_order_relaxed),
+             g_spinp_val.load(std::memory_order_relaxed),
+             g_spinp_prev.load(std::memory_order_relaxed));
+    WatchEmit("%s", line);
+  }
+  {
+    // cutEK: what the guest's mfmsr returned, and the global lock count.
+    char line[256];
+    const std::uint32_t sl = g_spinp_slot.load(std::memory_order_relaxed) & 3u;
+    const std::uint32_t pv = (sl + 3u) & 3u;
+    snprintf(line, sizeof(line),
+             "MSRPROBE n=%u | msr=%08X gcount=%u | msr=%08X gcount=%u",
+             g_spinp_n.load(std::memory_order_relaxed),
+             g_spinp_msr[sl].load(std::memory_order_relaxed),
+             g_spinp_gcount[sl].load(std::memory_order_relaxed),
+             g_spinp_msr[pv].load(std::memory_order_relaxed),
+             g_spinp_gcount[pv].load(std::memory_order_relaxed));
+    WatchEmit("%s", line);
+  }
   // Out-of-image indirect targets, in their own buffer.  32 ring entries at ~40 bytes
   // each is ~1.3 KB and `line` is 1 KB, so appending to the block above would silently
   // truncate the ring -- exactly the "the report looks complete but is not" failure the
@@ -2106,6 +5819,503 @@ void fh1_watch_report(std::uint32_t beat, std::uint64_t elapsed_ms) {
   }
 }
 #endif  // FH1_CALL_CENSUS
+
+// ===========================================================================
+// cutJD -- the live guest-thread-state probe.  2026-10-23.
+//
+// WHY (measured; full write-up in eden-test/_scratch/cutJD-thread-probe.md)
+// -------------------------------------------------------------------------
+// The call census stops advancing at beat=36 / t=1.819 s while the guest keeps
+// running for another 98 s.  The census's beat number is NOT a counter of its
+// own: the heartbeat calls
+//
+//     fh1_watch_report(frames / 30u, ...)
+//
+// so "the census stopped" and "the applet's frame counter stopped" are the
+// SAME statement.  The census is a VIEW of the heartbeat, and the heartbeat is
+// what died.  Everything the census says about "where the worker thread is"
+// therefore describes t=1.8 s, which is what produced the earlier wrong
+// root-cause conclusion.
+//
+// WHERE IT RUNS
+// -------------
+// On its OWN host thread, not on the applet thread.  That is the entire point:
+// the applet thread is the one that wedges, and a probe that shares its fate
+// cannot report the wedge.
+//
+// WHAT IT COSTS
+// -------------
+// One sample per second: one SnapshotThreads() (a copy of the thread table
+// under the SDK's global critical region) and then, per thread, a dozen field
+// reads plus at most 24 guest-stack word reads.  No allocation in the loop
+// beyond the snapshot vector itself.  NO WRITES TO GUEST MEMORY: the probe
+// only reads.
+//
+// WHAT IT RECORDS, PER GUEST THREAD
+// ---------------------------------
+//   host handle, guest X_KTHREAD pointer, guest thread id, start address,
+//   the guest thread state byte (X_KTHREAD.thread_state, KTHREAD_STATE_*),
+//   the guest wait_result, the context-switch counter, guest LR, guest SP,
+//   r12/r30/r31, the dispatch address, the last indirect target, and the
+//   guest stack words around SP with the guest-code words filtered out of
+//   them as a short backtrace.
+//
+// ON THE GUEST "PC"
+// -----------------
+// The SDK keeps NO host-independent guest PC for recompiled code: the guest
+// runs as AOT host functions, so the host PC is an address inside the
+// recompiled image, not a guest address.  What the SDK does keep is
+// PPCContext::dispatch_address -- the GUEST address the thread will resume at
+// -- and PPCContext::lr.  This probe records dispatch_address in the "pc="
+// column and says so in the header line, so the column cannot be mistaken
+// for a host PC.
+// ===========================================================================
+namespace fh1_thread_state {
+
+// Two clocks, because no single clock works.
+//
+// ProbeNowMs()  -- std::chrono::steady_clock, i.e. libsysbase's
+//   clock_gettime.  On a GUEST thread this does NOT track wall time: Eden's
+//   clock_gettime is serviced from the emulated cpu, and the guest's cores
+//   advance their timers at roughly 1% of wall speed (MEASURED: the probe's
+//   `t=` column advanced 2 seconds over 150 seconds of wall clock).
+// AppletNowMs() -- armGetSystemTick() read on the APPLET thread, where it
+//   DOES track wall time (the census's own `t=` axis is that clock, and it
+//   agrees with the Eden log to the millisecond).
+//
+// The applet publishes its clock through g_hb_tick, so the probe can gate on
+// a real wall clock while the applet is alive, and fall back to its own
+// (slow) clock when the applet is stuck -- which is the case this probe
+// exists to observe.
+inline std::uint64_t ProbeNowMs() {
+  return static_cast<std::uint64_t>(
+      std::chrono::duration_cast<std::chrono::milliseconds>(
+          std::chrono::steady_clock::now().time_since_epoch())
+          .count());
+}
+
+inline std::uint64_t AppletNowMs() {
+  return armGetSystemTick() / 1000000ull;
+}
+
+// --- the log file ---------------------------------------------------------
+//
+// Always open, one flush per line.  The same discipline as fh1_trace.h, and
+// for the same reason: the harness ends a run with taskkill, and Windows
+// TerminateProcess runs neither atexit handlers nor signal handlers, so a
+// line still sitting in stdio's buffer when the process dies is a line that
+// never existed.
+//
+// One writer (the probe thread) plus one bootstrap sample from the applet
+// thread, so there is a lock -- a std::atomic_flag spin, because the critical
+// section is a few hundred bytes of memcpy and never blocks on I/O.
+inline constexpr const char* kPath = "sdmc:/fh1_thread_state.log";
+
+std::FILE* g_log = nullptr;
+std::atomic_flag g_log_lock = ATOMIC_FLAG_INIT;
+
+void OpenLog() {
+  if (g_log) {
+    return;
+  }
+  g_log = std::fopen(kPath, "w");
+}
+
+void Emit(const char* fmt, ...) {
+  char buf[1024];
+  va_list ap;
+  va_start(ap, fmt);
+  const int n = std::vsnprintf(buf, sizeof(buf), fmt, ap);
+  va_end(ap);
+  if (n <= 0) {
+    return;
+  }
+  const std::size_t len = static_cast<std::size_t>(n) < sizeof(buf)
+                              ? static_cast<std::size_t>(n)
+                              : sizeof(buf) - 1;
+  while (g_log_lock.test_and_set(std::memory_order_acquire)) {
+  }
+  if (!g_log) {
+    OpenLog();
+  }
+  if (g_log) {
+    std::fwrite(buf, 1, len, g_log);
+    std::fputc('\n', g_log);
+  }
+  g_log_lock.clear(std::memory_order_release);
+}
+
+// cutJT (2026-10-24): ONE flush per sample, not one per line.
+//
+// WHY.  This probe runs on the SDK's log sink, i.e. on whichever GUEST thread
+// logged, and "sdmc:/" is an EMULATED path: every flush is a command that
+// Eden's filesystem layer has to service (this tree measures ~8 ms for a
+// single fopen on that path, because the emulator services every FS command
+// with a GetFileTimeStampRaw round trip).  One sample writes 1 + 3*N lines
+// (one TS line plus TH/ST/BT per guest thread), so with 14 guest threads a
+// single sample cost up to 43 emulated filesystem round trips -- and they were
+// paid by a GUEST thread, inside the guest's startup, once per second.
+//
+// The per-line flush was there so that a run killed without unwinding would
+// not lose the tail.  Flushing once per sample keeps that property to within
+// one second of probe output while removing up to 43 guest-visible stalls per
+// sample.
+void FlushLog() {
+  while (g_log_lock.test_and_set(std::memory_order_acquire)) {
+  }
+  if (g_log) {
+    std::fflush(g_log);
+  }
+  g_log_lock.clear(std::memory_order_release);
+}
+
+// --- heartbeat liveness ---------------------------------------------------
+//
+// The applet thread is the one that wedges.  These atomics let the probe
+// say WHERE it stopped, which the archived files cannot: the census's last
+// line proves the beat FINISHED, not which call after it hung.
+//
+// The step names the last call that COMPLETED, so a frozen step is the call
+// that never returned.
+enum : std::uint32_t {
+  kHbStepNone = 0,    // the applet loop has not been entered yet
+  kHbStepConsole = 1, // past consoleUpdate (a no-op here -- see the #define)
+  kHbStepSleep = 2,   // past svcSleepThread
+  kHbStepStdout = 3,  // past the stdout fprintf/fflush
+  kHbStepAlive = 4,   // "alive N s" written: the beat completed
+};
+std::atomic<std::uint32_t> g_hb_step{kHbStepNone};
+std::atomic<std::uint32_t> g_hb_beat{0};
+std::atomic<std::uint64_t> g_hb_tick{0};
+
+void MarkHb(std::uint32_t step, std::uint32_t beat) {
+  // The APPLET thread's own clock: armGetSystemTick() on this thread tracks
+  // wall time (the census's `t=` axis is this clock), which the probe's own
+  // clock does not.
+  g_hb_tick.store(AppletNowMs(), std::memory_order_relaxed);
+  g_hb_step.store(step, std::memory_order_relaxed);
+  if (beat != 0) {
+    g_hb_beat.store(beat, std::memory_order_relaxed);
+  }
+}
+
+// --- the guest-side fields ------------------------------------------------
+//
+// Offsets into the guest X_KTHREAD struct, which are the SDK's own
+// annotations (rex/system/xthread.h, struct X_KTHREAD): thread_state 0x6C,
+// stack_base 0x5C, stack_limit 0x60, num_context_switches_to 0x90,
+// wait_result 0xA0, thread_id 0x14C, start_address 0x150.  The thread id and
+// the start address are the two the existing dump_thread_states() already
+// reads, so they are known to land on the right words.
+struct GuestThreadFields {
+  std::uint32_t tid = 0;
+  std::uint32_t start = 0;
+  std::uint32_t stack_base = 0;
+  std::uint32_t stack_limit = 0;
+  std::uint32_t csw = 0;
+  std::uint32_t wait_result = 0;
+  std::uint8_t state = 0;
+  bool has_start = false;
+};
+
+GuestThreadFields ReadGuestThread(rex::memory::Memory* mem, std::uint32_t gobj) {
+  GuestThreadFields g;
+  if (!mem || gobj == 0) {
+    return g;
+  }
+  auto rd = [&](std::uint32_t off) -> std::uint32_t {
+    const std::uint8_t* p = mem->TranslateVirtual(gobj + off);
+    return p ? rex::memory::load_and_swap<std::uint32_t>(p) : 0u;
+  };
+  g.tid = rd(0x14Cu);
+  const std::uint8_t* sp = mem->TranslateVirtual(gobj + 0x150u);
+  if (sp) {
+    g.start = rex::memory::load_and_swap<std::uint32_t>(sp);
+    g.has_start = true;
+  }
+  g.stack_base = rd(0x5Cu);
+  g.stack_limit = rd(0x60u);
+  g.csw = rd(0x90u);
+  g.wait_result = rd(0xA0u);
+  const std::uint8_t* stp = mem->TranslateVirtual(gobj + 0x6Cu);
+  g.state = stp ? *stp : 0u;
+  return g;
+}
+
+// X_KTHREAD_STATE_FLAGS, rex/system/xthread.h.
+const char* StateName(std::uint8_t s) {
+  switch (s) {
+    case 0: return "INIT";
+    case 1: return "READY";
+    case 2: return "RUNNING";
+    case 3: return "STANDBY";
+    case 4: return "TERMINATED";
+    case 5: return "WAITING";
+    default: return "UNKNOWN";
+  }
+}
+
+inline constexpr int kMaxThreads = 32;
+inline constexpr int kStackWords = 64;
+inline constexpr int kMaxRets = 8;
+inline constexpr std::uint32_t kPeriodMs = 1000;
+inline constexpr std::uint64_t kPeriodNs = 1000000000ull;  // 1 s
+
+// The probe does NOT sleep: it is driven by the SDK log sink (see OnSdkLog).
+// The applet's own sleep value is recorded here for reference only: under
+// Eden, svcSleepThread(33 ms) on the MAIN thread returns immediately, and
+// the same call on a non-main thread blocks forever.
+inline constexpr std::uint64_t kAppletSleepNs = 1000000000ull / 30ull;
+
+// A guest return address is a guest CODE address.
+//
+// The main title's image is 0x82000000-0x83620000 and its CODE segment is
+// 0x823E0000-0x831EF59C (fh1_trace.log prints "code=823E0000-831EF59C");
+// the two facades have their own code at 0x88050000-0x8824873C and
+// 0x890A0000-0x89206C40.  Anything in the image's DATA segment (0x8320xxxx
+// and up) is a pointer that happens to be on the stack, not a return
+// address, so the filter stops below it -- otherwise the backtrace is full of
+// guest DATA pointers (832DF040, 83296E3C, ...) that look like code.
+inline constexpr std::uint32_t kGuestCodeLo = 0x823E0000u;
+inline constexpr std::uint32_t kGuestCodeHi = 0x83200000u;
+inline constexpr std::uint32_t kFacadeCodeLo = 0x88000000u;
+inline constexpr std::uint32_t kFacadeCodeHi = 0x89300000u;
+
+inline bool IsGuestCodeAddr(std::uint32_t v) {
+  return (v >= kGuestCodeLo && v < kGuestCodeHi) ||
+         (v >= kFacadeCodeLo && v < kFacadeCodeHi);
+}
+
+std::atomic<rex::system::KernelState*> g_ks{nullptr};
+
+void Sample(rex::system::KernelState* ks, std::uint32_t tick, std::uint64_t rel_ms,
+            std::uint64_t dt_ms) {
+  const std::uint32_t step = g_hb_step.load(std::memory_order_relaxed);
+  const std::uint32_t beat = g_hb_beat.load(std::memory_order_relaxed);
+  const std::uint64_t hb_tick = g_hb_tick.load(std::memory_order_relaxed);
+  const std::uint64_t now = ProbeNowMs();
+  // The applet's own wall clock, published by the applet thread.  It is printed
+  // as an ABSOLUTE reading rather than as an "age": an age would have to be
+  // computed against a clock the probe shares with the applet, and the two
+  // live on different emulated cores whose timers are not comparable.  A
+  // reader compares hb_ms across samples: if it stops advancing, the applet
+  // thread is stuck.
+  const std::uint64_t hb_ms = hb_tick;
+
+  if (!ks) {
+    Emit("TS tick=%u t=%llu.%03llu s dt=%llu ms NO-KERNEL-STATE hb_step=%u hb_beat=%u",
+         tick, static_cast<unsigned long long>(rel_ms / 1000ull),
+         static_cast<unsigned long long>(rel_ms % 1000ull),
+         static_cast<unsigned long long>(dt_ms), step, beat);
+    return;
+  }
+
+  auto threads = ks->SnapshotThreads();
+  Emit("TS tick=%u t=%llu.%03llu s dt=%llu ms threads=%u hb_step=%u hb_beat=%u hb_ms=%llu",
+       tick, static_cast<unsigned long long>(rel_ms / 1000ull),
+       static_cast<unsigned long long>(rel_ms % 1000ull),
+       static_cast<unsigned long long>(dt_ms), static_cast<unsigned>(threads.size()), step,
+       beat, static_cast<unsigned long long>(hb_ms));
+
+  auto* mem = ks->memory();
+  int shown = 0;
+  for (auto& t : threads) {
+    if (!t) {
+      continue;
+    }
+    if (++shown > kMaxThreads) {
+      break;
+    }
+    const std::uint32_t gobj = t->guest_object();
+    const GuestThreadFields g = ReadGuestThread(mem, gobj);
+    const auto* ctx =
+        (t->thread_state() != nullptr) ? t->thread_state()->context() : nullptr;
+    std::uint32_t lr = 0, sp = 0, r12 = 0, r30 = 0, r31 = 0, pc = 0, indir = 0;
+    if (ctx) {
+      lr = static_cast<std::uint32_t>(ctx->lr);
+      sp = ctx->r1.u32;
+      r12 = ctx->r12.u32;
+      r30 = ctx->r30.u32;
+      r31 = ctx->r31.u32;
+      pc = ctx->dispatch_address;
+      indir = ctx->last_indirect_target;
+    }
+    // r31 is where the wait wrapper parks the handle it is waiting on
+    // (the wrapper's first statement is `ctx.r31 = ctx.r3`), so a handle-shaped
+    // r31 names the object this thread is blocked on.
+    const bool r31_is_handle = (r31 >= 0xF8000000u && r31 <= 0xF8FFFFFFu);
+    Emit("TH h=%08X gobj=%08X tid=%08X start=%08X st=%s wr=%08X csw=%u lr=%08X pc=%08X "
+         "sp=%08X r12=%08X r30=%08X r31=%08X%s indir=%08X run=%d sb=%08X sl=%08X name='%s'",
+         t->handle(), gobj, g.tid, g.has_start ? g.start : 0u, StateName(g.state),
+         g.wait_result, g.csw, lr, pc, sp, r12, r30, r31, r31_is_handle ? "*" : " ", indir,
+         t->is_running() ? 1 : 0, g.stack_base, g.stack_limit, t->name().c_str());
+
+    // The guest stack around SP, and the guest-code words inside it.
+    std::uint32_t words[kStackWords];
+    int nw = 0;
+    if (mem && sp != 0) {
+      for (int i = 0; i < kStackWords; ++i) {
+        const std::uint32_t addr = sp + static_cast<std::uint32_t>(i) * 4u;
+        // LookupHeap is the only cheap "is this mapped" question; TranslateVirtual
+        // never fails, it just adds the base, so reading past the stack would
+        // dereference whatever the host has there.
+        if (!mem->LookupHeap(addr)) {
+          break;
+        }
+        const std::uint8_t* p = mem->TranslateVirtual(addr);
+        if (!p) {
+          break;
+        }
+        words[nw++] = rex::memory::load_and_swap<std::uint32_t>(p);
+      }
+    }
+    if (nw > 0) {
+      char st[512];
+      int sn = std::snprintf(st, sizeof(st), "ST h=%08X sp=%08X words=%d:", t->handle(), sp,
+                              nw);
+      for (int i = 0; i < nw; ++i) {
+        if (sn < 0 || sn >= static_cast<int>(sizeof(st)) - 12) {
+          break;
+        }
+        const int w = std::snprintf(st + sn, sizeof(st) - static_cast<std::size_t>(sn),
+                                    " %08X", words[i]);
+        if (w < 0) {
+          break;
+        }
+        sn += w;
+      }
+      if (sn > 0) {
+        Emit("%s", st);
+      }
+      char bt[256];
+      int bn = std::snprintf(bt, sizeof(bt), "BT h=%08X ret:", t->handle());
+      int nr = 0;
+      for (int i = 0; i < nw && nr < kMaxRets; ++i) {
+        const std::uint32_t v = words[i];
+        if (!IsGuestCodeAddr(v)) {
+          continue;
+        }
+        if (bn < 0 || bn >= static_cast<int>(sizeof(bt)) - 12) {
+          break;
+        }
+        const int w = std::snprintf(bt + bn, sizeof(bt) - static_cast<std::size_t>(bn),
+                                    " %08X", v);
+        if (w < 0) {
+          break;
+        }
+        bn += w;
+        ++nr;
+      }
+      if (bn > 0) {
+        Emit("%s", bt);
+      }
+    }
+  }
+}
+
+// The probe's trigger.
+//
+// IT IS NOT A THREAD OF ITS OWN, and that is the whole design.
+//
+// MEASURED, four ways, all of them fatal to a probe thread:
+//   * std::this_thread::sleep_for() -> libsysbase's nanosleep -> ENOSYS under
+//     Eden -> std::system_error -> std::terminate: the whole process died
+//     (run cutJD1-20261023-101125, crash log "TERMINATE exception: Function
+//     not implemented").
+//   * svcSleepThread() from a non-main thread BLOCKS.  The first call
+//     returned, the second never did, and the process died ~30 s later with
+//     "TERMINATE exception: unknown" (run cutJD3-20261023-104851).
+//   * a busy-wait on armGetSystemTick() never finishes on that thread,
+//     because that clock is the emulated cpu's timer and the emulator does
+//     not schedule the thread (run cutJD4-20261023-110222).
+//   * a busy-wait on std::chrono::steady_clock (libsysbase's clock_gettime)
+//     HANGS on that thread for the same reason.
+//
+// So the probe rides on the SDK's own log sink instead.  A sink callback runs
+// on whichever thread logged, and the SDK logs constantly from the GUEST's
+// threads -- which are alive for the whole run, long after the applet thread
+// has stopped making progress.  That is exactly the property this probe
+// needs: a view of the guest's threads that SURVIVES the applet thread.
+//
+// The callback is on the guest's hot path, so it does the minimum: one clock
+// read, one relaxed atomic compare, and once a second the sample itself.
+std::atomic<std::uint64_t> g_last_sample_ms{0};
+std::atomic<std::uint64_t> g_last_hb_ms{0};
+std::atomic<std::uint32_t> g_sample_busy{0};
+std::atomic<std::uint32_t> g_tick{0};
+std::uint64_t g_t0_ms = 0;
+
+void OnSdkLog() {
+  const std::uint64_t now = ProbeNowMs();
+  const std::uint64_t last = g_last_sample_ms.load(std::memory_order_relaxed);
+  // EITHER clock may open the gate.  The applet's clock is a real wall clock
+  // while the applet is alive (1 sample per second); the probe's own clock is
+  // slow, but it keeps the probe sampling after the applet has stopped.
+  const std::uint64_t hb = g_hb_tick.load(std::memory_order_relaxed);
+  const std::uint64_t hb_last = g_last_hb_ms.load(std::memory_order_relaxed);
+  const bool applet_advanced = (hb != 0) && (hb - hb_last >= kPeriodMs);
+  if (!applet_advanced && (now - last < kPeriodMs)) {
+    return;
+  }
+  // One sampler at a time: the sink fires on every guest log line, and two
+  // of them could be inside Sample() at once.
+  if (g_sample_busy.exchange(1u, std::memory_order_acq_rel) != 0u) {
+    return;
+  }
+  g_last_sample_ms.store(now, std::memory_order_relaxed);
+  g_last_hb_ms.store(hb, std::memory_order_relaxed);
+  const std::uint32_t tick = g_tick.fetch_add(1u, std::memory_order_relaxed) + 1u;
+  try {
+    Sample(g_ks.load(std::memory_order_acquire), tick, now - g_t0_ms, now - last);
+  } catch (const std::exception& e) {
+    Emit("PROBE sample failed: %s", e.what());
+  } catch (...) {
+    Emit("PROBE sample failed: unknown exception");
+  }
+  // cutJT: ONE flush for the whole sample (see FlushLog).
+  FlushLog();
+  g_sample_busy.store(0u, std::memory_order_release);
+}
+
+void Start(rex::system::KernelState* ks) {
+  g_ks.store(ks, std::memory_order_release);
+  g_t0_ms = ProbeNowMs();
+  // Everything here is wrapped: a probe must NEVER be able to take the
+  // process down.  The first version of this probe did exactly that -- see
+  // the comment on OnSdkLog() about nanosleep and ENOSYS.
+  try {
+    OpenLog();
+    Emit("fh1 thread-state probe v2: period_ms=%u max_threads=%d stack_words=%d "
+         "t0_ms=%llu  NOTE: pc= is PPCContext::dispatch_address, the guest "
+         "resume address; the SDK keeps no host-independent guest PC for "
+         "recompiled code.  hb_step names the last applet-loop call that "
+         "COMPLETED.  The sample is taken from an SDK log sink, so it runs on "
+         "the GUEST's threads and survives the applet thread.",
+         kPeriodMs, kMaxThreads, kStackWords,
+         static_cast<unsigned long long>(g_t0_ms));
+    FlushLog();  // cutJT: the header must reach the card before the run starts.
+  } catch (const std::exception& e) {
+    Emit("PROBE header failed: %s", e.what());
+  } catch (...) {
+    Emit("PROBE header failed: unknown exception");
+  }
+  try {
+    auto sink = std::make_shared<spdlog::sinks::callback_sink_mt>(
+        [](const spdlog::details::log_msg& m) {
+          (void)m;
+          OnSdkLog();
+        });
+    sink->set_level(spdlog::level::trace);
+    rex::AddSink(sink);
+    Emit("PROBE sink installed");
+  } catch (const std::exception& e) {
+    Emit("PROBE sink installation failed: %s", e.what());
+  } catch (...) {
+    Emit("PROBE sink installation failed: unknown exception");
+  }
+}
+
+}  // namespace fh1_thread_state
 
 namespace {
 
@@ -2386,6 +6596,92 @@ void dump_guest_stack(rex::system::KernelState* kernel_state, const char* tag,
   }
 }
 
+// ===========================================================================
+// cutAE (2026-10-21).  READ-ONLY probe: four guest words that the run logs
+// cannot answer on their own.
+//
+// WHY IT EXISTS.  The worker's guest entry point is sub_8255AE10
+// (recomp.133.cpp:3593).  Its FIRST statement is `li r3,712 ; bl 0x8240ac00`
+// -- sub_8240AC00 is the guest's lazy-init wrapper: it constructs the
+// singleton at 0x832DF040, then calls the object's virtual function through
+// the vtable the constructor installed, and returns whatever that call
+// returns.  The worker then stores that result at 0x832DF01C and, if it is
+// zero, skips sub_824839E8.  Whether the wrapper returns NULL decides
+// whether the worker ever reaches sub_82C00E50(0x832E6404, 1) -- the
+// release the main thread is parked on.
+//
+// The vtable the constructor installs is written at recomp.41.cpp:26865
+// (stw r10,0(r31) with r10 = 0x820015F4), and the wrapper reads the virtual
+// function from vtable+8 (recomp.227.cpp:256).  Nothing in the tree names
+// what lives at 0x820015F4+8, so the only way to name the function that
+// returns NULL is to READ the vtable at run time.
+//
+// WHAT IT READS (all of it read-only, all of it through the SDK's own
+// TranslateVirtual, which the thread dump above already uses):
+//   0x832DF040  the singleton: its word[0] is the vtable pointer
+//   0x832DF01C  the worker's stored result of sub_8240AC00(712)
+//   0x832E9100  the 40-byte pool element the worker was pushing
+//               (+36 and +40 are the two words the spin test reads)
+//   0x832E6404  the guest slot the main thread waits on
+//   0x40100618  the guest-visible dispatch header of the event under
+//               investigation, so the +0x04 status word can be compared
+//               with the SDK's own signalled flag
+//
+// NO LOCK, NO CONTROL-FLOW CHANGE, NO GUEST WRITE, NO SD WRITE.  It runs on
+// the title heartbeat, never on a guest thread.
+// ===========================================================================
+void cutae_probe_targets(rex::system::KernelState* kernel_state) {
+  const int fd = g_crash_fd;
+  if (fd < 0 || !kernel_state) {
+    return;
+  }
+  auto* mem = kernel_state->memory();
+  if (!mem) {
+    return;
+  }
+  // A guest word, or "--------" when the address is not backed.
+  auto word = [mem](std::uint32_t addr) -> std::uint32_t {
+    if (!mem->LookupHeap(addr)) {
+      return 0xFFFFFFFFu;
+    }
+    return rex::memory::load_and_swap<std::uint32_t>(mem->TranslateVirtual(addr));
+  };
+  const std::uint32_t singleton = 0x832DF040u;
+  const std::uint32_t vptr = word(singleton);
+  char line[400];
+  int n = std::snprintf(line, sizeof(line),
+                        "CUTAE vptr=%08X vt0=%08X vt4=%08X vt8=%08X vt12=%08X "
+                        "result=%08X elem36=%08X elem40=%08X sem=%08X evh0=%08X evh4=%08X\n",
+                        vptr, word(vptr + 0u), word(vptr + 4u), word(vptr + 8u),
+                        word(vptr + 12u), word(0x832DF01Cu), word(0x832E9124u),
+                        word(0x832E9128u), word(0x832E6404u), word(0x40100618u),
+                        word(0x4010061Cu));
+  if (n > 0) {
+    ssize_t ignored = write(fd, line, static_cast<std::size_t>(n));
+  }
+  // cutAE 2: the RESULT slot is 0x832DF024, not 0x832DF01C.  sub_8255AE10 does
+  // `lis r31,-31954` (= 0x832E0000) and `stw r3,-4060(r31)`, and -4060 is
+  // 0xFDC, so the word the worker's result of sub_8240AC00(712) lands in is
+  // 0x832E0000 - 0xFDC = 0x832DF024.  The first CUTAE row read 0x832DF01C,
+  // four bytes earlier, which is a different global and read 0 for a
+  // different reason -- a wrong address reads zero and looks like an answer.
+  //
+  // The element the spinner is walking: 0x832E9100, 40 bytes, so
+  // elem[+24] (the XThread pointer), elem[+28] (the XThread's object) and
+  // elem[+40] (THE ELEMENT SIZE -- the divisor of the capacity computation
+  // 4096/elem[+40], which is what the spin's success test compares against).
+  n = std::snprintf(line, sizeof(line),
+                    "CUTAE2 res=%08X initflag=%08X sing_off36=%08X sing_off44=%08X "
+                    "elem24=%08X elem28=%08X elem40=%08X pool5=%08X/%08X/%08X\n",
+                    word(0x832DF024u), word(0x832DF074u), word(0x832DF064u),
+                    word(0x832DF06Cu), word(0x832E9118u), word(0x832E911Cu),
+                    word(0x832E9128u), word(0x834879B4u), word(0x834879B6u),
+                    word(0x834879BAu));
+  if (n > 0) {
+    ssize_t ignored = write(fd, line, static_cast<std::size_t>(n));
+  }
+}
+
 void dump_thread_states(rex::system::KernelState* kernel_state, const char* why) {
   const int fd = g_crash_fd;
   if (fd < 0 || !kernel_state) {
@@ -2611,7 +6907,11 @@ void dump_ctor_hang(rex::system::KernelState* kernel_state, int fd) {
   static std::uint32_t last_handle = 0xFFFFFFFFu;
   static bool table_scanned = false;
 
-  constexpr std::uint32_t kHandleField = 0x832E6404u;  // *(u32*) waited on
+  // cutIB: this was 0x832E6404, which no guest instruction ever touches --
+  // it was guessed as "kObject - 0x4C".  The handle word is really at
+  // 0x8330E6FC: sub_831A1B18 stores it there (lis r11,-31951 => base
+  // 0x83310000, -6404) and sub_8279E9E0 reads it back from there.
+  constexpr std::uint32_t kHandleField = 0x8330E6FCu;  // *(u32*) waited on
   constexpr std::uint32_t kObject = 0x832E6450u;       // the object it initialised
   constexpr std::uint32_t kStep1Arg = 0x8201D564u;     // arg to sub_82C01E88
   constexpr std::uint32_t kStep4Arg = 0x8255AE10u;     // arg to sub_82C01038
@@ -3381,12 +7681,24 @@ int main(int argc, char** argv) {
   // Must be before sd_install_sdk_sink()'s consumers run, and it must be before
   // Runtime::Setup, which is where the guest starts calling kernel imports.
   ::rex::cvar::SetFlagByName("log_noisy", "true");
+  // cutGW: the title's folder is WRITABLE on a real Xbox 360 -- the game
+  // writes memoryStats.csv into it.  The SDK mounts the game data root
+  // read-only unless this is set, and the guest's write then fails with
+  // STATUS_ACCESS_DENIED (0xC0000022), which is one of the status codes
+  // its generic opener does NOT map to a friendly error.
+  ::rex::cvar::SetFlagByName("allow_game_relative_writes", "true");
 
   fh1_install_crash_handler();
 #if FH1_HOSTPTR_SCAN
   // Truncates sdmc:/fh1_hostptr_scan.log and writes the coverage inventory, as early
   // as the other probes so a short run still leaves a file behind.
   fh1_hostptr_scan::init();
+#endif
+#if FH1_CTXLEAK_SCAN
+  // cutJX: truncates sdmc:/fh1_ctxleak.log.  It only RUNS when
+  // sdmc:/fh1_ctxleak.cfg says on=1, so a run without that file leaves a
+  // one-line "disabled" log behind and does no scanning at all.
+  fh1_ctxleak_scan::init();
 #endif
 
   // Truncate any previous run so the files only ever describe this boot.
@@ -3571,7 +7883,19 @@ int main(int argc, char** argv) {
   // path below is the guest-visible "d:\default.xex" and not the SD path.
   sayf(msg, sizeof(msg), "fh1-switch: opening runtime at %s", root);
   tracef("opening runtime at %s", root);
-  rex::Runtime runtime{std::string(root)};
+  // cutGM: mount a REAL cache volume for the guest.  The guest opens
+  // "cache:\" and "\Device\Harddisk0\Cache1"; with no cache device the
+  // first one fails with NO_SUCH_FILE and the boot sequence never finishes
+  // (the gate semaphore F80003C4 is then never released).  The cache lives
+  // OUTSIDE the game root so the guest's own enumeration of game:\ does not
+  // see it.
+  // cutGW: cache: and update: are the TITLE FOLDER's own subfolders.  The
+  // sdmc:/switch/fh1 layout is the Xbox 360 title layout -- default.XEX and
+  // media\ from the disc, cache\ and update\ from the HDD -- and both
+  // subfolders already exist there.
+  const std::string cache_root = std::string(root) + "/cache";
+  const std::string update_root = std::string(root) + "/update";
+  rex::Runtime runtime{std::string(root), {}, update_root, cache_root};
 
   // A fresh PPCImageInfo rather than the codegen-emitted PPCImageConfig: that
   // symbol lives in pinyon_shift_init.o, the very object this build exists to
@@ -3604,6 +7928,117 @@ int main(int argc, char** argv) {
   sayf(msg, sizeof(msg), "fh1-switch: Setup -> 0x%08X", static_cast<unsigned>(setup));
   mark("rex::Runtime::Setup returned");
   fh1_trace::sd_flush();
+
+  // cutAI (2026-10-22): ARM THE HOST-SIDE GUEST-MEMORY WRITE WATCH.
+  //
+  // The range is the guest's free-list pool.  The guest's own stores into it
+  // are already covered from the guest side (REX_STORE_* and REX_RAW_ADDR, and
+  // that probe recorded ZERO stores touching the corrupted entry), so what is
+  // missing is the HOST side: a host path writing twelve bytes of
+  // graphics-looking data over a pool entry leaves no trace in the guest's own
+  // store stream at all.
+  //
+  // The watch is armed HERE, right after Setup, because the heartbeat only
+  // fires once a second and the corruption is a race that can happen long
+  // before that.
+  rex::memory::GuestWatchArmGuest(0x83480000u, 0x83488000u);
+  // cutAL (2026-10-22): THE FOCUS RANGE NOW COVERS THE WHOLE POOL.
+  //
+  // The focus range was 0x83480000-0x83488000, which is only the FIRST 0x688
+  // bytes of the pool -- and the pool is 4096 entries x 12 bytes = 0xC000
+  // bytes, ending at 0x83493978.  So the focus ring covered entries 0..~85 and
+  // NOTHING ELSE: a host write into entry 300 was never even eligible for the
+  // focus ring.  The pool's own base is 0x83487978, so the narrow range was
+  // also mostly the WRITER side of the pool rather than the pool.
+  //
+  // The focus range is now 0x83487978-0x83493978, which is exactly the pool.
+  const std::uint32_t kPoolLo = 0x83487978u;
+  const std::uint32_t kPoolHi = 0x83493978u;   // 0x83487978 + 4096*12
+  // cutAJ (2026-10-22): THE WIDE WATCH.  The narrow range above is the pool
+  // window and it is what the INLINE TranslateVirtual hook checks, so it stays
+  // cheap.  The wide range is checked by the explicit write choke points
+  // (Memory::Zero/Fill/Copy, the two BaseHeap scribble memsets, and the
+  // xfile.cpp guest-buffer read), and it covers the WHOLE guest arena, so a
+  // write that lands anywhere in the arena is recorded -- together with the
+  // SOURCE it copied from, which is the only thing that separates a "copy"
+  // from a "clear".
+  //
+  // The arena's guest base is read from the image at runtime (the guest keeps
+  // it at 0x8349FDA4), but the watch is armed over the whole 4 GiB guest
+  // virtual space, which contains every possible arena base and every heap.
+  rex::memory::GuestWatchArmWideGuest(0x00000000u, 0x100000000ull);
+  // The FOCUS range: the pool window.  Writes that land here also go into a
+  // 64-entry ring that nothing else can evict, so the corruption cannot be
+  // pushed out of the record by the SDK's ordinary bulk traffic.
+  rex::memory::GuestWatchArmFocusGuest(kPoolLo, kPoolHi);
+  tracef("POOLWATCH armed guest 83480000-83488000 (narrow) + 00000000-FFFFFFFF (wide)"
+         " + FOCUS %08X-%08X (the whole pool)", kPoolLo, kPoolHi);
+
+  // ---------------------------------------------------------------------
+  // cutAJ (2026-10-22): THE POSITIVE CONTROL.  MANDATORY.
+  //
+  // A watch that has never fired is not evidence of absence, so the control
+  // writes a KNOWN, HARMLESS amount of data into the arena through a REAL
+  // instrumented path and then reads it back, in the SAME call, to prove both
+  // that the write happened and that the watch reports it.
+  //
+  // The control is a COPY whose SOURCE is the guest IMAGE base, so it also
+  // proves the source-range recording works: a record with
+  // src_guest_addr == 0x82000000 is a copy out of the image, which is the
+  // signature of the corruption being chased.
+  //
+  // The scratch block comes from the SDK's own system heap, so the game never
+  // sees it and never writes to it.
+  // ---------------------------------------------------------------------
+  if (auto* ks = runtime.kernel_state()) {
+    auto* mem = ks->memory();
+    const std::uint32_t scratch = mem->SystemHeapAlloc(64u);
+    if (scratch) {
+      // (a) THE SENTINEL.  Fill a known pattern and read it back in the SAME
+      // call: a non-zero readback proves the write really landed in guest
+      // memory and that the buffer is writable.
+      mem->Fill(scratch, 16u, 0xA5u);
+      const std::uint8_t* back = mem->TranslateVirtual<std::uint8_t*>(scratch);
+      const std::uint32_t b0 = back ? back[0] : 0u;
+      // (b) THE COPY WITH A SOURCE.  Copy sixteen bytes OUT OF THE GUEST IMAGE
+      // into a second scratch block.  The watch must record this with
+      // src_guest_addr == 0x82000000, which is the signature of "the host
+      // copied bytes out of the image" -- the shape of the corruption being
+      // chased.  A write whose source is a file or a host buffer has
+      // src_guest_addr == 0, so the two are told apart.
+      mem->Copy(scratch + 32u, 0x82000000u, 16u);
+      // Drain the watch and look for the control records.
+      rex::memory::GuestWatchHit hits[16];
+      int n = rex::memory::GuestWatchPeek(hits, 16);
+      bool saw_copy = false;
+      bool saw_fill = false;
+      bool saw_dest = false;
+      for (int i = 0; i < n; ++i) {
+        if (hits[i].site == rex::memory::kGWSite_MemoryCopy &&
+            hits[i].src_guest_addr == 0x82000000u &&
+            hits[i].guest_addr == scratch + 32u) {
+          saw_copy = true;
+        }
+        if (hits[i].site == rex::memory::kGWSite_MemoryFill &&
+            hits[i].guest_addr == scratch) {
+          saw_fill = true;
+        }
+        if (hits[i].guest_addr == scratch || hits[i].guest_addr == scratch + 32u) {
+          saw_dest = true;
+        }
+      }
+      const auto st = rex::memory::GuestWatchGetStats();
+      tracef("POSCTL scratch=%08X fill-readback=%02X copy-from-image=82000000 "
+             "events=%llu writes=%llu saw_fill=%d saw_copy=%d saw_dest=%d verdict=%s",
+             scratch, b0,
+             static_cast<unsigned long long>(st.events),
+             static_cast<unsigned long long>(st.writes), saw_fill ? 1 : 0,
+             saw_copy ? 1 : 0, saw_dest ? 1 : 0,
+             (b0 == 0xA5u && saw_copy && saw_fill && saw_dest) ? "PASS" : "FAIL");
+    } else {
+      tracef("POSCTL scratch alloc FAILED");
+    }
+  }
 
   if (XFAILED(setup)) {
     // Stay on screen rather than exiting. The reason is already in the SDK's own
@@ -3681,6 +8116,14 @@ int main(int argc, char** argv) {
       if (thread) {
         mark("GUEST MAIN THREAD LAUNCHED");
         say("fh1-switch: guest main thread launched");
+        // cutJD: start the live guest-thread-state probe.
+        //
+        // It runs on its OWN host thread on purpose: the applet thread is the
+        // one that stops advancing (the census freezes at beat=36 / t=1.819 s
+        // because the census's beat number IS frames/30, i.e. the applet's own
+        // counter).  A probe that shared that thread's fate could not report
+        // the failure.  The probe only READS guest state.
+        fh1_thread_state::Start(runtime.kernel_state());
       } else {
         mark("LaunchModule returned null");
         say("fh1-switch: LaunchModule failed - see the SDK error above");
@@ -3696,7 +8139,13 @@ int main(int argc, char** argv) {
   int first_tick = 1;
   while (appletMainLoop()) {
     consoleUpdate(nullptr);
+    // cutJD: heartbeat liveness markers for the thread-state probe.  The
+    // applet thread is the one that wedges; these name the last call that
+    // COMPLETED, so a frozen step is the call that never returned.  Two
+    // relaxed atomic stores per loop iteration -- nothing the guest can see.
+    fh1_thread_state::MarkHb(fh1_thread_state::kHbStepConsole, 0);
     svcSleepThread(1000000000ull / 30ull);
+    fh1_thread_state::MarkHb(fh1_thread_state::kHbStepSleep, 0);
     if (first_tick) {
       // First frame, not first second: the run is too short for the 30-frame
       // period to be reliable.
@@ -3706,8 +8155,10 @@ int main(int argc, char** argv) {
     if (++frames % 30 == 0) {
       std::fprintf(stdout, "fh1-switch: alive %u s\n", frames / 30);
       std::fflush(stdout);
+      fh1_thread_state::MarkHb(fh1_thread_state::kHbStepStdout, frames / 30);
       consoleUpdate(nullptr);
       tracef("alive %u s", frames / 30);
+      fh1_thread_state::MarkHb(fh1_thread_state::kHbStepAlive, frames / 30);
       // The guest may have stopped between two heartbeats, so the ring is the
       // only record of what it was doing. Dumping it to its own file (not the
       // batched trace) means it survives the same way the crash probes do.
@@ -3725,6 +8176,9 @@ int main(int argc, char** argv) {
       // why neither of them can work.
       EnsureFacadeModuleRanges(runtime.kernel_state());
       dump_thread_states(runtime.kernel_state(), "heartbeat");
+      // cutAE: the four guest words that name the function returning NULL and
+      // the worker's stored result.  Read-only, on the heartbeat.
+      cutae_probe_targets(runtime.kernel_state());
 #if FH1_HOSTPTR_SCAN
       // Where are host pointers stored in guest memory?  The leaked value appears in
       // none of this project's logs, which is the whole reason for an in-tree probe.
@@ -3736,6 +8190,14 @@ int main(int argc, char** argv) {
       // checks it internally, which is why the call above needs none.
       if (auto* ks = runtime.kernel_state()) {
         fh1_hostptr_scan::tick(ks->memory(), "heartbeat");
+      }
+#endif
+#if FH1_CTXLEAK_SCAN
+      // cutJX: where is the leaked host pointer stored in guest memory?  The
+      // sweep itself is disabled unless sdmc:/fh1_ctxleak.cfg says on=1, so
+      // this call is free in a normal run.
+      if (auto* ks = runtime.kernel_state()) {
+        fh1_ctxleak_scan::tick(ks->memory(), ks, "heartbeat");
       }
 #endif
 #if FH1_HANDLE_CENSUS
@@ -3757,6 +8219,23 @@ int main(int argc, char** argv) {
         fh1_guest_gap::tick(ks->memory(), "heartbeat");
       }
 #endif
+#if FH1_ADDR_KIND
+      // cutJV (2026-10-24): THE ADDRESS-KIND MAP.
+      //
+      // Which guest addresses have host memory behind them?  The guest's spin
+      // address is virtual_membase_ + base + 0x7D0, and the question that
+      // decides the case is whether virtual_membase_ + base is backed at all.
+      // This prints the host's own answer -- every allocated region of every
+      // heap, coalesced -- so the answer does not depend on knowing which host
+      // site published `base`.
+      //
+      // The cadence lives in the SDK helper (first three calls, then every
+      // tenth), because enumerating every heap's page table is not free and
+      // the heartbeat runs at 1 Hz.
+      if (auto* ks = runtime.kernel_state()) {
+        ks->memory()->DumpGuestAddressMap();
+      }
+#endif
 #if FH1_CALL_CENSUS
       // Counters are in pinyon_shift_pch.h; this only reports them.  Placed here, on
       // the heartbeat, because the harness kills the emulator with taskkill and
@@ -3764,6 +8243,11 @@ int main(int argc, char** argv) {
       fh1_watch_report(frames / 30u,
                        (fh1_trace::sd_now() - fh1_trace::sd_tick0()) / 1000000ull);
       fh1_pc_report();
+      // cutAI (2026-10-22): the host-side pool write watch and the per-thread
+      // attribution of the push/pop pair.  Both are read-only and both run on
+      // the heartbeat thread, so neither can perturb the guest's timing.
+      fh1_host_pool_watch_report();
+      fh1_thread_watch_report();
       fh1_walk_report();
       // The sweep ring is flushed HERE, once per beat, and never from
       // fh1_sweep_probe. That separation is not a style choice: the first
@@ -3772,8 +8256,39 @@ int main(int argc, char** argv) {
       // that write ran the full 120 s. ~230 records/second, each a synchronous
       // file write plus flush, is enough to change the measurement.
       fh1_sweep_report();
+      // The store watch needs the host's own page tables to classify the
+      // address `sth r11,0(r4)` writes to (is it inside the guest arena
+      // mapping? is the page committed and readable?).  Same Memory object the
+      // other probes use; set here, one line above the report that needs it.
+      if (auto* ks = runtime.kernel_state()) {
+        g_cbcc_mem = ks->memory();
+      }
       fh1_cbcc58_report();
+      // cutAH: the guest-view / host-view pair for the chain head.  It runs on
+      // the same beat, one line after g_cbcc_mem is set, because the
+      // TranslateVirtual comparison it prints is the MEMBASE check.
+      fh1_chain_report();
+      fh1_pool_watch_report();
+      // cutZ: the alignment / early-return decision of guest 0x8240A8AC.
+      fh1_align_report();
 #endif
+      // The RtlLeaveCriticalSection step ring, read out on the same beat and
+      // for the same reason as everything else here: the harness kills the
+      // emulator, and a dump wired to atexit or to a signal handler produces
+      // nothing.  The dump runs on THIS host thread and takes no
+      // critical-section lock -- the thread being measured is holding one.
+      // The weak symbol is null in the builds whose SDK predates the probe.
+      if (fh1_cs_leave_probe_dump) {
+        fh1_cs_leave_probe_dump();
+      }
+      // The wait / event observation table, read out on the same beat and for
+      // the same reason.  This one answers a question the critical-section
+      // ring cannot: which waits are STILL OUTSTANDING, on which object, from
+      // which thread.  It runs on this host thread and takes no lock, like the
+      // dump above.
+      if (fh1_wait_probe_dump) {
+        fh1_wait_probe_dump();
+      }
 #if FH1_WAITER_SEARCH
       // Same reason as the call census: the stall path only fires when a thread is
       // already frozen, so the queue's terminal state has to come from the heartbeat.
@@ -3799,6 +8314,11 @@ int main(int argc, char** argv) {
         // sub_824843E8. Same reason as the reports above: the harness kills the
         // emulator, so nothing downstream of this beat gets a second chance.
         fh1_spinflag_report(ks->memory());
+        // The guest's name->location hash table (16 buckets at 0x83442B48).  The
+        // _stricmp storm and Eden's unmapped Read8 @ 0x1..0x10 both point at it:
+        // if the table is empty, or its entries carry garbage key pointers, the
+        // guest's lookup can never succeed and it retries forever.
+        fh1_hashtable_report(ks->memory());
         // The pointer the guest hands to its string parser (sub_82CFC530). The word
           // 'hashing' in an earlier version of this comment was wrong and is
           // retracted: that function is a parser whose return value selects a

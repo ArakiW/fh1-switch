@@ -131,6 +131,11 @@ bool UploadShadersAndVbo(ScratchBuffers* sb) {
     // VS
     {
         uint32_t off = AllocCodeOffset(static_cast<uint32_t>(vsh_bytes.bytes.size()));
+        if (off == ~0u) {
+            std::printf("[m3-b] codeMemBlock overflow uploading VS (%zu B)\n",
+                        vsh_bytes.bytes.size());
+            return false;
+        }
         CopyIntoCode(off, vsh_bytes.bytes.data(),
                      static_cast<uint32_t>(vsh_bytes.bytes.size()));
         DkShaderMaker sm;
@@ -140,6 +145,11 @@ bool UploadShadersAndVbo(ScratchBuffers* sb) {
     // FS
     {
         uint32_t off = AllocCodeOffset(static_cast<uint32_t>(fsh_bytes.bytes.size()));
+        if (off == ~0u) {
+            std::printf("[m3-b] codeMemBlock overflow uploading FS (%zu B)\n",
+                        fsh_bytes.bytes.size());
+            return false;
+        }
         CopyIntoCode(off, fsh_bytes.bytes.data(),
                      static_cast<uint32_t>(fsh_bytes.bytes.size()));
         DkShaderMaker sm;

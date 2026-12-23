@@ -59,6 +59,9 @@ eden-test/_scratch/*.nrsyms
 /obj-noprobe/
 /verify_tmp/
 /.verify_tmp/
+/projects/switch-platform/out/
+/docs/ORIGIN/
+/--uam
 
 # 嵌套的构建中间产物。
 # 注意：这里刻意没有 stage/ 和 tools/ 的通用规则 —— projects/nro-slimming/stage/
@@ -87,6 +90,13 @@ eden-test/_stale_*/
 *.xvd
 *.vxd
 *.app
+*.nsp
+*.nca
+*.nso
+*.dkpk
+*.dksh
+*.rar
+*.mp4
 
 # 注意：下面这行原本写成 `*.bin   # 注释`。gitignore 不支持行尾注释，
 # 整行会被当作模式而永不匹配 —— 已修正。*.bin 现在会真正排除解密映像等
@@ -111,6 +121,7 @@ eden-test/_stale_*/
 # 但保留工程用到的极小配置/图示
 !docs/**/*.png
 !docs/**/*.jpg
+!projects/switch-platform/assets/splash_arakiw.png
 
 # ---- 日志与临时产物 ----
 *.log

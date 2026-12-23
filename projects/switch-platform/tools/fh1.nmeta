@@ -1,0 +1,40 @@
+<?xml version="1.0"?>
+<NintendoSdkMeta>
+    <Core>
+        <Name>Application</Name>
+        <ApplicationId>0x0100f41000008000</ApplicationId>
+        <ProgramIndex>0</ProgramIndex>
+        <MainThreadStackSize>0x400000</MainThreadStackSize>
+        <Is64BitInstruction>True</Is64BitInstruction>
+        <ProcessAddressSpace>AddressSpace64Bit</ProcessAddressSpace>
+        <FsAccessControlData>
+            <FlagPresets>Debug</FlagPresets>
+        </FsAccessControlData>
+    </Core>
+
+    <Application>
+        <Title>
+            <Language>AmericanEnglish</Language>
+            <Name>Forza Horizon</Name>
+            <Publisher>FH1-Switch</Publisher>
+        </Title>
+        <Icon>
+            <Language>AmericanEnglish</Language>
+            <IconPath>@FH1_ICON_BMP@</IconPath>
+        </Icon>
+        <DisplayVersion>0.9.5-p31</DisplayVersion>
+        <StartupUserAccount>None</StartupUserAccount>
+        <UserAccountSwitchLock>Disable</UserAccountSwitchLock>
+        <Screenshot>Allow</Screenshot>
+        <VideoCapture>Manual</VideoCapture>
+        <SupportedLanguage>AmericanEnglish</SupportedLanguage>
+        <Rating>
+            <Organization>ESRB</Organization>
+            <Age>0</Age>
+        </Rating>
+        <UserAccountSaveDataSize>0x0000000000000000</UserAccountSaveDataSize>
+        <UserAccountSaveDataJournalSize>0x0000000000000000</UserAccountSaveDataJournalSize>
+        <LogoType>LicensedByNintendo</LogoType>
+        <ReleaseVersion>0</ReleaseVersion>
+    </Application>
+</NintendoSdkMeta>

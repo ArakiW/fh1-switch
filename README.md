@@ -1,178 +1,78 @@
-# FH1-Switch
+# FH1-Switch — Forza Horizon (Nintendo Switch Native Port)
 
-> ReXGlue SDK (Xbox 360 → C++ static recompilation) + Pinyon Shift (host + launcher)
-> 适配到 Nintendo Switch (deko3d / libnx) 的研究/移植项目。
+> **《极限竞速：地平线（Forza Horizon 1）》Nintendo Switch 原生静态重编译移植工程**
+> 基于 **ReXGlue SDK** + **Pinyon Shift** + 原生 **deko3d / libnx / ARM64 NEON** 后端构建。
 >
-> **本工作区是隔离项目**：所有源码、构建产物、docker 镜像都在 `E:\AI\FH1_SWITCH` 之内，
-> 不会污染其他开发环境（不装全局软件、不改全局 PATH、不动其他 docker image / wsl 状态）。
+> **免责声明**：本仓库**仅包含原创开源代码、构建脚本与工程文档**，不包含任何受版权保护的游戏资产、Xbox 360 映像、着色器二进制包或主机密钥。
 
-## 项目状态
+---
 
-最近更新：**2026-09-18 13:39**（v0 重置 — M4 menu mock 闭环 + v36-pattern dual path 落地）
+## 当前版本亮点（v0.9.5 · Pass 34）
 
-| 里程碑 | 状态 |
+- **原生 1280×720（720P）高清输出**：掌机与底座模式均保持原生 720P 分辨率，完整支持 Joy-Con / Pro 手柄与系统截屏录屏。
+- **原生 Maxwell GPU（deko3d）渲染管线**：
+  - 支持 21,982 支预编译原生 Maxwell 着色器（AOT `.dkpk`）与 3D 色彩 LUT、动态日夜光影、车内驾驶舱仪表盘与后视镜。
+  - Pass 32–34 全面修复白屏闪烁、车轮旋转折纸/底部尖刺（32-bit `0x00FFFFFF` 图元重启归一化）、小地图导航白块/隔帧闪烁、以及路人/对手车辆远景剔除闪烁。
+- **ARM64 / NEON 原生性能优化**：
+  - 去除客体访存多余 `volatile` 与循环屏障，配合高频函数 ARM64/NEON 原生接管（含 FMOD 音频混音与 128B 未对齐拷贝）。
+  - Horizon 3 核无饥饿线程调度、4 路 ARM64 硬件 CRC32C 缓冲哈希、NEON 着色器缓存与 L1 纹理缓存。
+- **游戏内实时快捷组合键（随时按 `L + R + 方向键`）**：
+  - `L + R + ↑`：一键切换目标帧率模式（60 / 40 / 30 FPS）
+  - `L + R + ↓`：实时开关日光阴影
+  - `L + R + ←`：一键隐藏 / 显示界面 HUD（纯净拍照模式）
+  - `L + R + →`：实时开关抗锯齿
+- **FAT32 原生双 NSP 轻量化打包（`hacBrewPackLZ` LZ4 压缩，总计 6.19 GiB）**：
+  - `1_ForzaHorizon_Base_Main.nsp`（2.62 GiB 主程序 + 着色器包）
+  - `2_ForzaHorizon_Data_DLC.nsp`（3.57 GiB 独立数据 AOC DLC，存档与主程序完全解耦，后续升级仅需更新 1 号包）
+  - 单文件均小于 4 GiB，FAT32 内存卡可直接拷贝并用 DBI / Tinfoil / Awoo 原生安装。
+- **原生启动页**：内嵌 1280×720「由 ArakiW 敬献」启动页，启动 ~20 ms 即亮屏显示，着色器加载期间全程不黑屏。
+
+---
+
+## 核心工程目录
+
+```text
+FH1_SWITCH/
+├── README.md                             # 项目说明
+├── STATUS.md                             # 完整开发日志、Pass 演进记录与验证结果
+├── projects/
+│   ├── switch-platform/                  # Switch 原生平台层、deko3d 后端、构建与打包工具
+│   │   ├── src/                          # deko3d 渲染器、纹理/RT 缓存、音频/输入/线程/内存/启动页
+│   │   ├── tools/                        # AOT 着色器打包、VFS 索引生成、FAT32 双 NSP (LZ4) 打包脚本
+│   │   ├── patches/                      # Pinyon Shift 平台适配补丁
+│   │   ├── assets/splash_arakiw.png      # 原生启动画面
+│   │   ├── build_native.py               # Switch 平台库与自测/渲染回归构建脚本
+│   │   ├── build_fh1_nro.py              # FH1 Switch 主程序重编译与链接脚本
+│   │   └── build_ffmpeg_switch.py        # XMA2 音频解码 FFmpeg 交叉编译脚本
+│   ├── nro-slimming/                     # NRO 精简与符号扫描工具
+│   ├── fh1-fxobj-extract/                # Xbox 360 着色器提取与分析脚本（仅源码）
+│   └── m3-deko3d-backend-skeleton/       # 早期 deko3d 后端原型与自测骨架
+└── docs/                                 # 架构决策（ADR）、上游审计与里程碑文档
+```
+
+> 详细技术进展、实测数据与各 Pass 验证记录见 [`STATUS.md`](STATUS.md)。
+
+---
+
+## 回归与验证（Pass 34）
+
+| 验证项 | 结果 |
 |---|---|
-| M0 静态 + 源码级审计 | ✅ 100%（4 份调用点级审计文档 + 完整输入哈希表） |
-| M1-A docker 内 ReXGlue host build | ✅ 100%（912/912 + `rexglue --help` 跑通） |
-| M1-B codegen 实测 | ⛔ BLOCKED_USER_INPUT（无 FH1 USA 输入，user 确认"没光盘，别问了"） |
-| M1-C Switch deko3d skeleton | ✅ PASS（nro 196 KB 已产出，Eden HBL 跑通） |
-| M1-D Switch 实机/模拟跑 nro | ✅ PASS（Eden 0.2.1 GUI 跑通，user-driven） |
-| M1-E Switch pthread/atomic/memory 探针 | ✅ PASS（nro 192 KB + R05 确认） |
-| M2-A/B membase 测试 | ✅ 56/56 PASS |
-| M2-C SEH fault handler（host demo）| ✅ 8/8 PASS（real Switch SEH BLOCKED on 硬件） |
-| M3-A deko3d backend design | ✅ 9.8 KB design doc |
-| M3-B skeleton plugin (.nso) | ✅ 45 KB NSO0 magic，3 PT_LOAD segments |
-| M3-C Xenos→GLSL translator | ✅ **36/36** check PASS（5 个新 opcode：kCmp/kIf/kElse/kEndIf/kBranch） |
-| M3-D v0 clear-demo | ✅ 256 KB nro |
-| M3-D v1 hello-triangle（with shaders）| ✅ 264 KB nro |
-| M3-C → M3-D 集成 seam | ✅ 真 `TranslateToGlsl()` + adapter + UAM → 512 B DKSH .dksh |
-| M3-C → M3-D full nro demo | ✅ 260 KB nro（M3-C 真翻译的 fragment shader 跑 Switch）|
-| M4 menu mock | ⏳ 256 KB nro（libnx console + deko3d 背景；**真集成** BLOCKED on M1-B）|
-| M5–M9 | NOT_STARTED（依赖 M1-B）|
-| 上游 PR | 🟢 https://github.com/rexglue/rexglue-sdk/pull/444 OPENED |
+| `deko3d-xenos-render-test.nro`（RT.0–RT.12 GPU 像素读回回归） | **39 / 39 PASS** |
+| `switch-platform-selftest.nro`（Eden / Citron 平台自测） | **34 / 34 PASS** |
+| `hacBrewPackLZ --verify`（Base + DLC 双 LZ4 NSP 校验） | **ALL OK** |
+| Ryujinx Vulkan 纯双 LZ4 NSP 实跑驾驶验证 | 双包挂载正常（`romfs2=1 cars=1`），画面无白块/无折纸车轮/无车辆闪烁，公路驾驶可达 58–60 FPS |
 
-**关键工程产物**：
-- 10 ADRs（`docs/decisions/`）
-- 335 entries in `SHA256SUMS.txt` all clean
-- 2 docker images：`fh1-rexglue-host:latest`（2.35 GB）+ `ac-switch-builder:latest`（2.79 GB）
-- 6 个可跑的 .nro（skeleton/probe/clear/triangle/full-demo/menu-mock）
+> 注：`hacBrewPackLZ` 压缩 NSP 需要支持 LZ4 NCA 节的现代运行环境（Atmosphère 实机、Ryujinx、Citron 正常；旧版 Eden v0.2.1 暂不支持 LZ4 压缩节）。
 
-详见 [`STATUS.md`](STATUS.md)。
+---
 
-## 隔离原则（重要）
+## 致谢
 
-本工程**只**动 `E:\AI\FH1_SWITCH` 范围内的东西：
-- ✅ 在 `E:\AI\FH1_SWITCH\.local\` 下 clone 上游仓库（Pinyon Shift + ReXGlue SDK）
-- ✅ 在 `E:\AI\FH1_SWITCH\.local\rexglue-sdk\` 下安装 git submodule
-- ✅ 新 docker image：`fh1-rexglue-host:latest`（独立命名空间）
-- ✅ 新 docker container：`fh1-rexglue-host-tmp`（临时，安装新 lib 后即删除）
-- ❌ 不安装 Visual Studio Build Tools / LLVM / 任何 winget / choco / scoop 包
-- ❌ 不修改全局 PATH
-- ❌ 不修改其他 docker image（`ac-switch-builder:latest`、`silkeh/clang:20`、`devkitpro/devkita64:20260219` 等是 docker hub 公开 image，只读不改）
-- ❌ 不修改 wsl / 任何全局工具
-- ❌ 不写 host git config（user.name / user.email / default branch 等）
+由 **ArakiW** 敬献。
 
-如要"重置" FH1-Switch 项目到原始状态：
-```powershell
-# 仅删 FH1-Switch 自有产物（不影响其他开发）
-Remove-Item 'E:\AI\FH1_SWITCH\.local' -Recurse -Force       # 删 clone 的仓库
-docker rmi fh1-rexglue-host:latest                          # 删派生 image
-# （可选）重启 docker desktop 清掉 fh1-rexglue-host-tmp 临时容器
-```
-
-## 工作区结构
-
-```
-E:\AI\FH1_SWITCH\
-├── README.md                       # 本文件（项目入口）
-├── STATUS.md                       # 当前状态 + 阻塞 + 决策 + 历史
-├── AGENTS_SWITCH.md                # 上游工作流的 Agent 规则（本工程遵守）
-├── FH1_SWITCH_DEVELOPMENT_PLAN.md  # 上游工作流总纲（10 milestones）
-├── START_HERE.md                   # 上游工作流入口指南
-├── STATUS.template.md              # STATUS.md 模板
-├── SHA256SUMS.txt                  # 全部文档 SHA-256 校验
-├── .gitignore                      # 隔离 .local/ + build 产物
-├── docs\
-│   ├── research\
-│   │   ├── UPSTREAM_AUDIT.md         # 上游公开事实核查（调用点级）
-│   │   ├── PLATFORM_DEPENDENCIES.md  # 平台依赖调用点表（Tier 1/2/3/4）
-│   │   ├── INPUT_AND_MODULES.md      # 输入版本 + 模块哈希
-│   │   └── upstream-sources\         # 原始 commit permalink + 文件摘录
-│   ├── testing\
-│   │   └── WINDOWS_BASELINE.md       # Windows baseline 验收模板
-│   ├── decisions\                    # 关键架构决策（M0 + M1-A 已用）
-│   ├── milestones\                   # M0/M1..M9 验收门槛追踪
-│   ├── engine-map\                   # engine 模块 ↔ 游戏子系统的对应表
-│   └── patches\                      # 上游 patch（R07 + R08 修复）
-│       ├── 0001-libcxx-clock-time-conversion.patch
-│       └── 0002-ssse3-compile-flags.patch
-├── tools\docker\                   # Docker 集成脚本
-│   ├── Dockerfile.fh1-rexglue-host   # 基于 silkeh/clang:20 的 ReXGlue host build 镜像
-│   ├── run-rexglue-host.ps1         # Windows 端入口
-│   ├── run-rexglue-host.sh          # 容器内入口
-│   ├── install-extra-deps.sh        # 增量装 X11/XCB deps
-│   ├── check-deps.sh                 # 验证 deps
-│   └── build-step.sh                 # 单线程 build + 日志写回 host
-└── .local\                          # 隔离的 git clone（不入公共提交）
-    ├── pinyon-shift\                # Pinyon Shift 源码 + 37 patches
-    │                                # commit: 50eba1f05b4cf027296effe7ad345af5661249e3
-    └── rexglue-sdk\                 # ReXGlue SDK 源码 + 23 submodules
-                                     # commit: c94f5ebdcb3c9d1a460ca48e04f9758448f8d518
-                                     # 含本地 workaround: chrono.h + rexglue_helpers.cmake
-```
-
-## 如何 build（验证 SDK 整体可编译）
-
-### 一次性：拉 + build docker image
-
-```powershell
-cd E:\AI\FH1_SWITCH
-docker build -f tools\docker\Dockerfile.fh1-rexglue-host -t fh1-rexglue-host:latest .
-```
-
-第一次约 28 分钟（apt install clang/cmake/ninja/Vulkan/SDL3 全 deps）。
-后续 layer cache 命中只需 30-60s。
-
-### 增量：rebuild ReXGlue host
-
-```powershell
-cd E:\AI\FH1_SWITCH
-.\tools\docker\run-rexglue-host.ps1 -BuildImage   # 仅当 Dockerfile 改了
-# 或者增量 build：
-.\tools\docker\run-rexglue-host.ps1              # cmake build 增量续编（已编过的 .a/.so cache 命中）
-```
-
-### 直接跑 docker 命令（脚本之外）
-
-```powershell
-# configure + build 一步到位
-docker run --rm -v 'E:\AI\FH1_SWITCH:/work' -w /work/.local/rexglue-sdk fh1-rexglue-host:latest bash -c '
-  cmake -G Ninja -B out/build/cfg-x -DCMAKE_BUILD_TYPE=Release \
-        -DCMAKE_CXX_FLAGS="-msse4.1 -mssse3" -DCMAKE_C_FLAGS="-msse4.1 -mssse3" \
-        -DREXGLUE_BUILD_TESTS=OFF -DREXGLUE_USE_VULKAN=ON \
-        /work/.local/rexglue-sdk &&
-  cmake --build out/build/cfg-x --parallel $(nproc)
-'
-```
-
-`-DCMAKE_CXX_FLAGS="-msse4.1 -mssse3"` 是 workaround（绕过 host subdir 不调 helper 的 bug），
-见 `docs/patches/0002-ssse3-compile-flags.patch`。
-
-### 跑 `rexglue`
-
-```powershell
-docker run --rm -v 'E:\AI\FH1_SWITCH:/work' fh1-rexglue-host:latest \
-    /work/.local/rexglue-sdk/out/linux-amd64/rexglue --help
-```
-
-## 关键发现（M0 / M1-A）
-
-详见 [`docs/research/UPSTREAM_AUDIT.md`](docs/research/UPSTREAM_AUDIT.md) §4 + [`docs/research/PLATFORM_DEPENDENCIES.md`](docs/research/PLATFORM_DEPENDENCIES.md) Tier 1/2。
-
-**最重要的发现**：
-
-1. **ReXGlue 主线 `c94f5eb` ≠ Pinyon 锁定 base `f5337cdc`**——Pinyon 锁旧 commit 是有意为之（37 patches 兼容性）。Switch 项目**先沿用 f5337cdc**。
-2. **GPU plugin 是 runtime-loadable + 完美可替换**：唯一调用点 `src/ui/rex_app.cpp:317`，ABI 合同在 `include/rex/system/gpu_plugin.h`。Switch 端 host C++ 0 行修改即可新增 `rexgpu-deko3d.nso`。
-3. **4 GB guest membase 在 Switch 上物理不可行**（`REX_MEMORY_SIZE 0x100000000ull` 在 `resources/templates/codegen/pch_h.inja:147`）—— 需要 Xenia 移动端滑窗 membase 策略。
-4. **deko3d 约 80% 硬件特性**：未实现项包括 event sync / conditional render / transform feedback / sparse textures / fragment shader interlock 等 20+ 项。
-
-## 上游 patch（待你决定提交）
-
-两个 patch 文件已准备好：
-
-- [`docs/patches/0001-libcxx-clock-time-conversion.patch`](docs/patches/0001-libcxx-clock-time-conversion.patch)（4 行修改 `include/rex/chrono/chrono.h`，根因 R07）
-- [`docs/patches/0002-ssse3-compile-flags.patch`](docs/patches/0002-ssse3-compile-flags.patch)（1 行修改 `cmake/rexglue_helpers.cmake`，根因 R08）
-
-由你决定何时/是否提交给 ReXGlue 上游。
-
-## 下一步候选
-
-1. **M1-D**：在 Switch 实机（或 yuzu）上跑 `skeleton-nro.nro` + `probe-switch-runtime.nro`——需要装模拟器（**不擅自装**）或拷到 Switch 的 `sdmc:/switch/` 目录
-2. **M2-A**：实现 `host_page_cache` 单元测试（按 `docs/research/MEMBASE_SLIDING_WINDOW.md` §7）
-3. **M2-B**：实现 sliding window 逻辑（Linux host 跑 fake MemoryBlock API）
-4. **M1-B**：你提供 FH1 USA 输入后跑 codegen
-5. **上游 patch 提交**：跑 `tools/upstream/create-pr.sh`（设置 `GH_FORK` 环境变量后一键 fork + push + PR）
-
-## 上次 session 入口
-
-读 `STATUS.md` 末尾"下次 session 入口"段，那里记录了不要重做的事 + 已缓存的 docker image / submodule / build dir。
+感谢开源社区与上游项目的基石工作：
+- [ReXGlue SDK](https://github.com/rexglue/rexglue-sdk)
+- Pinyon Shift 社区与 [KazekiKitten/fh1-nx](https://github.com/KazekiKitten/fh1-nx) 提供的公开优化思路参考（本仓库全部实现均为 100% 净室 BSD-3-Clause 独立编写）
+- [devkitPro / libnx / libdeko3d](https://github.com/devkitPro)
+- [hacBrewPackLZ](https://gitlab.com/ismaellozanoperezserrano/hacbrewpacklz)

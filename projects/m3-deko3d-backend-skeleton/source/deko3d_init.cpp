@@ -143,6 +143,9 @@ BackendResources* Init(bool headless) {
     {
         DkDeviceMaker dm;
         dkDeviceMakerDefaults(&dm);
+        // Explicitly lock D3D9 / Xbox 360 Xenos conventions (origin upper-left,
+        // depth [0, 1]) rather than relying on header defaults.
+        dm.flags = DkDeviceFlags_OriginUpperLeft | DkDeviceFlags_DepthZeroToOne;
         // Take over allocation and diagnostics from deko3d's defaults; see the
         // long comment above deko3dAlloc for why.
         dm.cbAlloc = &deko3dAlloc;
@@ -330,7 +333,7 @@ BackendResources* Init(bool headless) {
     if (!headless) {
         DkQueueMaker qm;
         dkQueueMakerDefaults(&qm, g_storage.device);
-        qm.flags = DkQueueFlags_Graphics;
+        qm.flags = DkQueueFlags_Graphics | DkQueueFlags_EnableZcull;
         deko3d_trace::mark("step7: dkQueueCreate");
         g_storage.renderQueue = dkQueueCreate(&qm);
         deko3d_trace::linef("DEKO3D renderQueue=%p", (const void*)g_storage.renderQueue);
@@ -385,14 +388,32 @@ void Shutdown() {
 }
 
 uint32_t AllocCodeOffset(uint32_t size) {
-    if (!g_storage.initialised) return ~0u;
+    if (!g_storage.initialised || size == 0) return ~0u;
+    // Maxwell shader fetch requires leaving DK_SHADER_CODE_UNUSABLE_SIZE (0x400)
+    // untouched at the tail of a DkMemBlockFlags_Code allocation.
+    constexpr uint32_t kUsableCodeSize =
+        (kCodeSize > DK_SHADER_CODE_UNUSABLE_SIZE)
+            ? (kCodeSize - DK_SHADER_CODE_UNUSABLE_SIZE)
+            : 0u;
+    const uint32_t aligned = (size + kAlignShader - 1u) & ~(kAlignShader - 1u);
+    if (aligned < size || aligned > kUsableCodeSize ||
+        g_storage.codeMemOffset > kUsableCodeSize - aligned) {
+        deko3d_trace::linef("DEKO3D AllocCodeOffset OOM: req=%u aligned=%u off=%u usable=%u",
+                            size, aligned, g_storage.codeMemOffset, kUsableCodeSize);
+        return ~0u;
+    }
     uint32_t off = g_storage.codeMemOffset;
-    g_storage.codeMemOffset += (size + kAlignShader - 1) & ~(kAlignShader - 1);
+    g_storage.codeMemOffset += aligned;
     return off;
 }
 
 void CopyIntoCode(uint32_t offset, const uint8_t* src, uint32_t size) {
-    if (!g_storage.initialised) return;
+    if (!g_storage.initialised || !src || size == 0 || offset == ~0u) return;
+    constexpr uint32_t kUsableCodeSize =
+        (kCodeSize > DK_SHADER_CODE_UNUSABLE_SIZE)
+            ? (kCodeSize - DK_SHADER_CODE_UNUSABLE_SIZE)
+            : 0u;
+    if (size > kUsableCodeSize || offset > kUsableCodeSize - size) return;
     std::memcpy(reinterpret_cast<uint8_t*>(
                     dkMemBlockGetCpuAddr(g_storage.codeMemBlock)) + offset,
                 src, size);

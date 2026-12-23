@@ -92,6 +92,22 @@ void SwitchGraphicsSystem::Shutdown() {
   ShutdownImpl();
 }
 
+void SwitchGraphicsSystem::SetInterruptCallback(uint32_t callback, uint32_t user_data) {
+  // The guest's graphics ISR.  xboxkrnl_video.cpp's
+  // VdSetGraphicsInterruptCallback_entry forwards the guest's registration
+  // here; the base class records it in the program-wide
+  // rex::system::GpuInterruptCallback that the host's vblank dispatcher
+  // fires.  Without this the registration was dropped on the floor and the
+  // guest's ISR - the thing that flips the primary surface and raises the
+  // guest's vblank event - never ran.
+  //
+  // The base implementation is called explicitly (not through a virtual
+  // dispatch) so there is exactly one place that owns the storage.
+  rex::system::IGraphicsSystem::SetInterruptCallback(callback, user_data);
+  deko3d_trace::linef("DEKO3D SetInterruptCallback(%08x, %08x)", callback, user_data);
+  std::printf("[deko3d-gs] SetInterruptCallback(%08x, %08x)\n", callback, user_data);
+}
+
 SwitchGraphicsSystem* CreateGraphicsSystem(bool headless) {
   auto* gs = new SwitchGraphicsSystem();
   if (!gs->Initialize(headless)) {

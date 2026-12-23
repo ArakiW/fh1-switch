@@ -531,6 +531,140 @@ void scan_range(rex::memory::Memory* mem, int index) {
   g_cursor[index] = (base_off + win) % len;
 }
 
+// --- cutJW: the dedicated context-leak sweep --------------------------------
+//
+// WHY THIS EXISTS, 2026-10-24 (cutJW).  The defect under investigation is a
+// HOST pointer (a PPCContext) that the host wrote into GUEST memory and the
+// guest then dereferenced.  The ranked scan above is structurally unable to
+// answer "which guest address holds it":
+//
+//   * its four default ranges miss the guest stacks (0x70000000-0x7F000000),
+//     the 0x14000000-0x30000000 arena band and the high part of the image;
+//   * it prints only the TOP-ranked pages, three example words each, so a
+//     single leaked word on a busy page is invisible even when it is scanned;
+//   * its "host pointer" gate requires is_suspicious() as well, i.e. the low
+//     half must ALSO look like a plausible guest address.
+//
+// This sweep answers the question directly: it walks every committed and
+// readable guest page in a list of ranges and prints EVERY 8-byte word whose
+// value is in the calibrated host-pointer band, with the guest address it was
+// found at.  The calibrated band is the same one the ranked scan uses, and it
+// is printed in the log, so a reader can check it against reality.
+//
+// It is a diagnostic, not a fix.  It only reads pages that the host's own page
+// table says are committed and readable, and it only writes to its own log.
+// Reading an unbacked page would fault the NRO itself, so the commit/read
+// check is not optional.
+//
+// NOT part of the fix build: it walks ~1 GiB of guest address space and takes
+// the heap mutex once per page, which would perturb the guest it is measuring.
+// The A/B artefact must not contain it.
+
+struct CtxLeakRange {
+  const char* name;
+  std::uint32_t lo;
+  std::uint32_t hi;  // exclusive
+};
+
+// The regions the ranked scan does not cover, plus the two it does that matter
+// most.  Every one of them is a slice Memory::LookupHeap recognises.
+const CtxLeakRange kCtxLeakRanges[] = {
+    {"lowheap", 0x02E00000u, 0x04000000u},    // arena low + kernel.objects
+    {"arena.band", 0x14000000u, 0x30000000u},  // the 448 MiB hole + the pool
+    {"v40000000", 0x40000000u, 0x48000000u},
+    {"stacks", 0x70000000u, 0x7F000000u},     // guest thread stacks
+    {"image", 0x80000000u, 0x90000000u},       // the whole XEX image, dispatch table included
+    {"v90000000", 0x90000000u, 0x98000000u},
+};
+constexpr int kCtxLeakRangeCount = int(sizeof(kCtxLeakRanges) / sizeof(kCtxLeakRanges[0]));
+
+// The floor for THIS sweep, and it is deliberately NOT the calibrated
+// `g_host_floor`.  The calibrated floor is ~0x8A000000, which is the host's
+// CODE segment (the calibration anchor is a function address, 0x8A7CEAC0).
+// The dispatch table at guest 0x83620000 holds one host code pointer per
+// imported guest function -- hundreds of thousands of them -- so a sweep that
+// reported everything above the calibrated floor would spend its entire line
+// budget on the dispatch table and never print the thing it is looking for.
+//
+// The value being hunted is a host HEAP pointer: the observed fault address is
+// 0x21xx-0x22xxxxxxxxxx (~136 GiB), and the host's own heap objects are in the
+// same band (`XT Create step=spawned ... host=0x212ad32b80`).  0x200000000
+// (8 GiB) sits above the host's code segment and far below the host's heap, so
+// it separates the two classes cleanly.  The calibrated band is printed
+// alongside, so a reader can check both.
+constexpr std::uint64_t kCtxLeakFloor = 0x200000000ull;
+
+// Bounded: a leak is ONE word.  A page of image data can hold hundreds of
+// host-shaped words, so the line cap has to be generous, but it has to exist.
+constexpr std::uint32_t kCtxLeakMaxLines = 4096;
+
+void ctxleak_sweep(rex::memory::Memory* mem, int sweep_no) {
+  std::uint32_t pages_read = 0, words = 0, hits = 0, lines = 0;
+  emitf(g_fd, "CTXLEAK-SWEEP begin sweep=%d ranges=%d floor=%016llX ceiling=%016llX calib_floor=%016llX\n",
+        sweep_no, kCtxLeakRangeCount, static_cast<unsigned long long>(kCtxLeakFloor),
+        static_cast<unsigned long long>(kHostCeiling),
+        static_cast<unsigned long long>(g_host_floor));
+  for (int r = 0; r < kCtxLeakRangeCount; ++r) {
+    const std::uint32_t lo = kCtxLeakRanges[r].lo;
+    const std::uint32_t hi = kCtxLeakRanges[r].hi;
+    std::uint32_t r_pages = 0, r_hits = 0;
+    rex::memory::HeapAllocationInfo info = {};
+    std::uint32_t info_end = 0;
+    rex::memory::BaseHeap* info_heap = nullptr;
+    for (std::uint32_t addr = lo; addr < hi; addr += 4096u) {
+      auto* heap = mem->LookupHeap(addr);
+      if (!heap) {
+        continue;
+      }
+      // QueryRegionInfo computes its page index with an unchecked subtract and
+      // only rejects indices strictly greater than the table size, so an
+      // address past the end of this heap would read the page table out of
+      // bounds.  This check is what makes the call below safe.
+      if (addr < heap->heap_base() || (addr - heap->heap_base()) >= heap->heap_size()) {
+        continue;
+      }
+      if (heap != info_heap || addr >= info_end) {
+        if (!heap->QueryRegionInfo(addr, &info)) {
+          info_end = 0;
+          info_heap = nullptr;
+          continue;
+        }
+        info_end = info.base_address + info.region_size;
+        info_heap = heap;
+      }
+      const bool committed = (info.state & rex::memory::kMemoryAllocationCommit) != 0;
+      const bool readable = (info.protect & rex::memory::kMemoryProtectRead) != 0;
+      if (!committed || !readable) {
+        continue;
+      }
+      const std::uint8_t* page = mem->TranslateVirtual(addr);
+      if (!page) {
+        continue;
+      }
+      ++r_pages;
+      for (std::uint32_t w = 0; w + 8u <= 4096u; w += 8u) {
+        const std::uint64_t v = rex::memory::load_and_swap<std::uint64_t>(page + w);
+        ++words;
+        if (v < kCtxLeakFloor || v >= kHostCeiling) {
+          continue;
+        }
+        ++r_hits;
+        if (lines < kCtxLeakMaxLines) {
+          emitf(g_fd, "CTXLEAK %s guest=%08X off=%03X value=%016llX\n", kCtxLeakRanges[r].name,
+                addr + w, w, static_cast<unsigned long long>(v));
+          ++lines;
+        }
+      }
+    }
+    pages_read += r_pages;
+    hits += r_hits;
+    emitf(g_fd, "CTXLEAK-RANGE %s lo=%08X hi=%08X pages=%u hits=%u\n", kCtxLeakRanges[r].name, lo, hi,
+          r_pages, r_hits);
+  }
+  emitf(g_fd, "CTXLEAK-SWEEP end sweep=%d pages=%u words=%u hits=%u lines=%u\n", sweep_no, pages_read,
+        words, hits, lines);
+}
+
 // --- ranking ---------------------------------------------------------------
 
 struct PickList {
@@ -881,6 +1015,15 @@ void tick(rex::memory::Memory* mem, const char* why) {
           kExactTargets[i].note);
   }
 
+  // cutJW: the dedicated context-leak sweep.  Runs a bounded number of times,
+  // NOT every heartbeat: it walks ~1 GiB of guest address space and takes the
+  // heap mutex once per page, so running it every second would perturb the
+  // guest it is measuring.  Three passes: one after the guest has created its
+  // threads, and two more in case the leak lands later.
+  if (g_pass == 3 || g_pass == 30 || g_pass == 90) {
+    ctxleak_sweep(mem, g_pass);
+  }
+
   if (!full) {
     return;
   }
@@ -921,3 +1064,520 @@ void tick(rex::memory::Memory* mem, const char* why) {
 }  // namespace fh1_hostptr_scan
 
 #endif  // FH1_HOSTPTR_SCAN
+
+// ============================================================================
+// cutJX (2026-10-24): THE DEDICATED CONTEXT-LEAK SCAN.
+//
+// WHAT IT ANSWERS
+// ---------------
+// "At which GUEST address is the leaked host pointer stored?"
+//
+// WHY IT IS NOT THE ctxleak_sweep() ABOVE.  That sweep uses the band
+// [0x200000000, 0x80000000000) -- 8 GiB .. 2 TiB -- because the calibrated
+// `g_host_floor` is the host's CODE segment (0x89B53AC0, 2.2 GiB) and the
+// dispatch table that lives in guest memory is full of host code pointers.
+// A 2 TiB band also contains 50,626 ordinary 64-bit data words in one sweep
+// (measured, cutJX-ctxscan-20261024-115050), and the 4096-line cap then
+// truncates the list before the interesting word is reached.  The word being
+// hunted is a pointer into the NRO's own HEAP, and that heap lives in a
+// narrow, measurable band:
+//
+//   0x212ad01100  XThread (this=)
+//   0x212ad014c0  ThreadState (ts=)
+//   0x212ad01500  PPCContext (ctx=)
+//   0x212ace05e0  fiber
+//   0x21ce569fe0  the address the SDK itself faults on
+//   0x22144bdfE0  the same class of address in another round
+//
+// so [0x2100000000, 0x2300000000) (138 GiB .. 146 GiB) brackets every one of
+// them and excludes the code segment entirely.
+//
+// HOW IT IS ENABLED
+// -----------------
+// Its own compile-time switch, FH1_CTXLEAK_SCAN, independent of
+// FH1_HOSTPTR_SCAN's runtime config file.  It defaults to whatever
+// FH1_HOSTPTR_SCAN is, so a build that already ships the host-pointer probe
+// also ships this one and NO build-system edit is needed.  At RUN time it is
+// OFF unless sdmc:/fh1_ctxleak.cfg exists and contains `on=1`, because the
+// A/B artefact must not carry a probe that walks the whole arena.
+//
+// WHAT IT PRINTS
+// --------------
+// For every 8-byte word in guest memory whose value is a host HEAP pointer:
+//   CTXLEAK-HIT guest=<va> value=<v> owner=<structure> heap=<heap> ...
+// plus the 0x40 bytes around the hit, and the host's own object addresses
+// (each thread's ThreadState and PPCContext) so a reader can tell in one
+// glance whether the leaked value IS one of them.
+//
+// It only READS pages the heap's own page table says are committed and
+// readable: reading an unbacked page would fault the NRO itself.
+// ============================================================================
+
+#ifndef FH1_CTXLEAK_SCAN
+#define FH1_CTXLEAK_SCAN FH1_HOSTPTR_SCAN
+#endif
+
+#if FH1_CTXLEAK_SCAN
+
+#include <rex/system/kernel_state.h>
+#include <rex/system/xthread.h>
+
+namespace fh1_ctxleak_scan {
+
+namespace {
+
+// --- tunables --------------------------------------------------------------
+
+constexpr char kLogPath[] = "sdmc:/fh1_ctxleak.log";
+constexpr char kCfgPath[] = "sdmc:/fh1_ctxleak.cfg";
+
+// The host-heap band.  See the header comment: every host pointer the NRO
+// itself owns has been measured inside it, and the host CODE segment (where
+// the dispatch table's function pointers live) is below it.
+//
+// cutJY (2026-10-24): THE BAND WAS TOO NARROW.
+//
+// The value the guest actually dereferences is not necessarily the 38-bit
+// absolute address the emulator logs.  The recompiled guest resolves a
+// pointer as `virtual_membase_ + guest_va` (pinyon_shift_pch.h:359, 397-432)
+// and virtual_membase_ is 0x100000000, so a host-side address of the form
+// `base + X` can be produced from a value that is only X.  When X is a
+// 32-bit guest VA the absolute address is 0x1xxxxxxxxx; when the leaked word
+// is itself a 38-bit absolute host pointer the address is 0x21xxxxxxxxx.
+// Both forms were seen, and the old band [0x2100000000, 0x2300000000) only
+// covered the second one.
+//
+// The band is therefore widened to "above 4 GiB and below 16 TiB", which
+// covers every form a 32-bit guest value can produce once it has been added
+// to a host base, and still excludes the dispatch table's host CODE pointers
+// (measured at 0x8A7CEAC0, i.e. below 4 GiB).
+constexpr std::uint64_t kBandLo = 0x100000000ull;
+constexpr std::uint64_t kBandHi = 0x40000000000ull;
+
+// A leak is ONE word.  The cap exists so a mis-set band cannot flood the log.
+constexpr std::uint32_t kMaxHitLines = 1024;
+
+// The XEX image carries tables of (u32 ordinal, u32 guest_VA) pairs.  Read as
+// ONE 64-bit little-endian word those pairs land in the band above with a
+// high half of 0x21 or 0x22, and the scan round they came from
+// (cutJX-scan-20261024-120651) reported 240 of them in a single sweep.  They
+// are NOT leaks: the high half is an ordinal, not a pointer.
+//
+// The filter below removes exactly that shape and nothing else.  It is
+// deliberately narrow: the two numbers that have to line up (a high half of
+// 0x21/0x22 AND a low half that is a real image VA or a small ordinal) are
+// what make the pair, and a real leaked pointer has a low half that is
+// neither.
+bool IsImageOrdinalPair(std::uint64_t v) {
+  const std::uint64_t hi = v >> 32;
+  const std::uint32_t lo = static_cast<std::uint32_t>(v & 0xFFFFFFFFull);
+  if (hi != 0x21ull && hi != 0x22ull) {
+    return false;
+  }
+  // (ordinal, image VA) pairs.
+  if (lo >= 0x80000000u && lo < 0x90000000u) {
+    return true;
+  }
+  // (ordinal, small constant) pairs.
+  if (lo < 0x02000000u) {
+    return true;
+  }
+  return false;
+}
+
+// The sweeps run on a few passes only, not on every heartbeat: this walks the
+// whole guest address space and takes the heap mutex once per region.
+//
+// cutJY (2026-10-24): the first sweep happens at pass 2, but the fault
+// stream in the archived rounds does not start until t ~ 4 s, and the
+// leaked word can be published at any point after that.  The later passes are
+// therefore spread further out (2, 8, 20, 40, 70) so a word published late
+// is still caught.
+constexpr int kSweepPasses[] = {2, 8, 20, 40, 70};
+
+// --- known guest structures ------------------------------------------------
+//
+// guest VA ranges, with the name the SDK's own annotations give them.
+struct KnownRange {
+  const char* name;
+  std::uint32_t lo;
+  std::uint32_t hi;
+};
+constexpr KnownRange kKnown[] = {
+    {"kernel.objects", 0xF8000000u, 0xF8100000u},
+    {"guest-image.code", 0x823E0000u, 0x831EF59Cu},
+    {"guest-image.data", 0x83200000u, 0x83620000u},
+    {"dispatch-table.main", 0x83620000u, 0x83620000u + 0x410E78u},
+    {"facade1.code", 0x88050000u, 0x8824873Cu},
+    {"dispatch-table.facade1", 0x882B0000u, 0x882B0000u + 0x410E78u},
+    {"facade2.code", 0x890A0000u, 0x89206C40u},
+    {"thread-stacks", 0x70000000u, 0x7F000000u},
+    {"arena.band", 0x14000000u, 0x30000000u},
+    {"v00000000", 0x00000000u, 0x40000000u},
+    {"v40000000", 0x40000000u, 0x7F000000u},
+    {"v80000000", 0x80000000u, 0x90000000u},
+    {"v90000000", 0x90000000u, 0xA0000000u},
+    {"vA0000000", 0xA0000000u, 0xC0000000u},
+    {"vC0000000", 0xC0000000u, 0xE0000000u},
+    {"vE0000000", 0xE0000000u, 0xFFD00000u},
+};
+
+const char* OwnerName(std::uint32_t va) {
+  for (const auto& k : kKnown) {
+    if (va >= k.lo && va < k.hi) {
+      return k.name;
+    }
+  }
+  return "?";
+}
+
+// cutJY (2026-10-24): THE SWEEP LIST IS NOT THE "KNOWN STRUCTURE" LIST.
+//
+// The old sweep walked kKnown and skipped every entry whose base was at or
+// above 0xF0000000 -- that skip was written for "kernel.objects", which is
+// ABOVE every heap and therefore cannot be read through TranslateVirtual.
+//
+// But the kernel-object region is NOT above every heap: the XObject headers
+// live at guest 0xF8000000 and they ARE guest memory (the object heap is a
+// real guest-visible region).  So the skip threw away the one region that
+// holds the XObject headers -- i.e. the X_DISPATCH_HEADER of every event,
+// semaphore, mutant and thread object the guest has ever created.
+//
+// The sweep list below is therefore explicit, and it is the whole guest
+// address space, ordered so the cheap and most informative regions come
+// first: if a round's budget runs out, the valuable part is already done.
+struct ScanRange {
+  const char* name;
+  std::uint32_t lo;
+  std::uint32_t hi;  // exclusive
+};
+const ScanRange kScanRanges[] = {
+    {"kernel.objects", 0xF8000000u, 0xF8100000u},
+    {"objects.pcr-thread", 0x30000000u, 0x31000000u},
+    {"arena.band", 0x14000000u, 0x30000000u},
+    {"lowheap", 0x02E00000u, 0x04000000u},
+    {"v00000000", 0x00000000u, 0x02E00000u},
+    {"v40000000", 0x40000000u, 0x48000000u},
+    {"stacks", 0x70000000u, 0x7F000000u},
+    {"image", 0x80000000u, 0x90000000u},
+    {"v90000000", 0x90000000u, 0x98000000u},
+    {"vA0000000", 0xA0000000u, 0xC0000000u},
+    {"vC0000000", 0xC0000000u, 0xE0000000u},
+    {"vE0000000", 0xE0000000u, 0xFFD00000u},
+};
+constexpr int kScanRangeCount = int(sizeof(kScanRanges) / sizeof(kScanRanges[0]));
+
+const char* HeapName(std::uint32_t va) {
+  if (va < 0x40000000u) return "v00000000";
+  if (va < 0x7F000000u) return "v40000000";
+  if (va < 0x80000000u) return "(none)";
+  if (va < 0x90000000u) return "v80000000";
+  if (va < 0xA0000000u) return "v90000000";
+  if (va < 0xC0000000u) return "vA0000000";
+  if (va < 0xE0000000u) return "vC0000000";
+  if (va < 0xFFD00000u) return "vE0000000";
+  return "(none)";
+}
+
+// --- state -----------------------------------------------------------------
+
+int g_fd = -1;
+bool g_ready = false;
+bool g_enabled = false;
+const char* g_reason = "";
+int g_pass = 0;
+int g_sweep_no = 0;
+std::uint32_t g_hit_lines = 0;
+
+// --- output ----------------------------------------------------------------
+
+void emitf(int fd, const char* fmt, ...) __attribute__((format(printf, 2, 3)));
+
+void emitf(int fd, const char* fmt, ...) {
+  char line[512];
+  va_list ap;
+  va_start(ap, fmt);
+  const int n = std::vsnprintf(line, sizeof(line), fmt, ap);
+  va_end(ap);
+  if (n <= 0) {
+    return;
+  }
+  ssize_t ignored = write(fd, line, static_cast<size_t>(n));
+  (void)ignored;
+}
+
+// --- the sweep -------------------------------------------------------------
+
+// Prints the bytes around a hit so a reader can see the structure it sits in
+// without opening a second tool.
+void dump_around(rex::memory::Memory* mem, std::uint32_t guest) {
+  const std::uint32_t base = (guest & ~0x1Fu) - 0x20;
+  std::uint8_t buf[0x40];
+  std::uint32_t got = 0;
+  for (std::uint32_t off = 0; off < 0x40; off += 4) {
+    const std::uint32_t a = base + off;
+    auto* heap = mem->LookupHeap(a);
+    if (!heap || a < heap->heap_base() || (a - heap->heap_base()) >= heap->heap_size()) {
+      break;
+    }
+    rex::memory::HeapAllocationInfo info = {};
+    if (!heap->QueryRegionInfo(a, &info)) {
+      break;
+    }
+    if (!(info.state & rex::memory::kMemoryAllocationCommit) ||
+        !(info.protect & rex::memory::kMemoryProtectRead)) {
+      break;
+    }
+    const std::uint8_t* p = mem->TranslateVirtual(a);
+    if (!p) {
+      break;
+    }
+    const std::uint32_t v = rex::memory::load_and_swap<std::uint32_t>(p);
+    buf[off + 0] = static_cast<std::uint8_t>(v >> 24);
+    buf[off + 1] = static_cast<std::uint8_t>(v >> 16);
+    buf[off + 2] = static_cast<std::uint8_t>(v >> 8);
+    buf[off + 3] = static_cast<std::uint8_t>(v);
+    got += 4;
+  }
+  if (got == 0) {
+    return;
+  }
+  char hex[0x40 * 3 + 1];
+  std::uint32_t n = 0;
+  for (std::uint32_t i = 0; i < got; ++i) {
+    n += static_cast<std::uint32_t>(
+        std::snprintf(hex + n, sizeof(hex) - n, "%02X", buf[i]));
+  }
+  emitf(g_fd, "CTXLEAK-AROUND guest=%08X len=%u bytes=%s\n", base, got, hex);
+}
+
+// --- distinct-value ledger --------------------------------------------------
+//
+// The per-hit CTXLEAK-HIT lines are capped, so the FIRST 1024 hits win and the
+// interesting one can be pushed out by the image noise.  The ledger below
+// keeps a separate, small table of DISTINCT values with their counts and the
+// first guest address each was seen at, and prints it at the end of every
+// sweep.  Distinct values are far fewer than hits (the scan round that
+// produced the 240 image ordinal pairs had 240 hits but far fewer distinct
+// values), so the table stays small and the report is complete regardless of
+// the line cap.
+//
+// A value whose low 12 bits are 0xFE0 is flagged: that is the shape the
+// emulator's unmapped-access stream has been clustering on for 46 archived
+// rounds (the "ctx+0xFE0" shape), so a single occurrence of it is worth more
+// than a thousand of anything else.
+constexpr int kLedgerMax = 256;
+struct LedgerEntry {
+  std::uint64_t value;
+  std::uint32_t count;
+  std::uint32_t first_guest;
+};
+LedgerEntry g_ledger[kLedgerMax];
+int g_ledger_n = 0;
+
+void ledger_note(std::uint64_t value, std::uint32_t guest) {
+  for (int i = 0; i < g_ledger_n; ++i) {
+    if (g_ledger[i].value == value) {
+      ++g_ledger[i].count;
+      return;
+    }
+  }
+  if (g_ledger_n >= kLedgerMax) {
+    return;
+  }
+  g_ledger[g_ledger_n].value = value;
+  g_ledger[g_ledger_n].count = 1;
+  g_ledger[g_ledger_n].first_guest = guest;
+  ++g_ledger_n;
+}
+
+void ledger_print() {
+  // Insertion sort by count, descending; the table is tiny.
+  for (int i = 1; i < g_ledger_n; ++i) {
+    LedgerEntry key = g_ledger[i];
+    int j = i - 1;
+    while (j >= 0 && g_ledger[j].count < key.count) {
+      g_ledger[j + 1] = g_ledger[j];
+      --j;
+    }
+    g_ledger[j + 1] = key;
+  }
+  for (int i = 0; i < g_ledger_n; ++i) {
+    const LedgerEntry& e = g_ledger[i];
+    const bool fe0 = (e.value & 0xFFFull) == 0xFE0ull;
+    emitf(g_fd,
+          "CTXLEAK-VALUE value=%016llX count=%u first_guest=%08X low12=%03X owner=%s%s\n",
+          static_cast<unsigned long long>(e.value), e.count, e.first_guest,
+          static_cast<unsigned>(e.value & 0xFFFull), OwnerName(e.first_guest),
+          fe0 ? "  <== ctx+0xFE0 SHAPE" : "");
+  }
+  emitf(g_fd, "CTXLEAK-LEDGER end distinct=%d\n", g_ledger_n);
+  g_ledger_n = 0;
+}
+
+// Scans one guest range for host-heap pointers.
+void scan_range(rex::memory::Memory* mem, std::uint32_t lo, std::uint32_t hi, const char* name,
+                std::uint32_t* pages_out, std::uint32_t* words_out, std::uint32_t* hits_out) {
+  std::uint32_t pages = 0, words = 0, hits = 0;
+  rex::memory::HeapAllocationInfo info = {};
+  std::uint32_t info_end = 0;
+  rex::memory::BaseHeap* info_heap = nullptr;
+
+  for (std::uint32_t addr = lo; addr < hi; addr += 4096u) {
+    auto* heap = mem->LookupHeap(addr);
+    if (!heap) {
+      continue;
+    }
+    // QueryRegionInfo computes its page index with an unchecked subtract and
+    // rejects indices strictly greater than the table size, so an address
+    // past the end of this heap would read the page table out of bounds.
+    if (addr < heap->heap_base() || (addr - heap->heap_base()) >= heap->heap_size()) {
+      continue;
+    }
+    if (heap != info_heap || addr >= info_end) {
+      if (!heap->QueryRegionInfo(addr, &info)) {
+        info_end = 0;
+        info_heap = nullptr;
+        continue;
+      }
+      info_end = info.base_address + info.region_size;
+      info_heap = heap;
+    }
+    const bool committed = (info.state & rex::memory::kMemoryAllocationCommit) != 0;
+    const bool readable = (info.protect & rex::memory::kMemoryProtectRead) != 0;
+    if (!committed || !readable) {
+      continue;
+    }
+    const std::uint8_t* page = mem->TranslateVirtual(addr);
+    if (!page) {
+      continue;
+    }
+    ++pages;
+    for (std::uint32_t w = 0; w + 8u <= 4096u; w += 8u) {
+      const std::uint64_t v = rex::memory::load_and_swap<std::uint64_t>(page + w);
+      ++words;
+      if (v < kBandLo || v >= kBandHi) {
+        continue;
+      }
+      if (IsImageOrdinalPair(v)) {
+        continue;
+      }
+      ++hits;
+      ledger_note(v, addr + w);
+      if (g_hit_lines < kMaxHitLines) {
+        emitf(g_fd,
+              "CTXLEAK-HIT range=%s guest=%08X off=%03X value=%016llX owner=%s heap=%s\n",
+              name, addr + w, w, static_cast<unsigned long long>(v), OwnerName(addr + w),
+              HeapName(addr + w));
+        dump_around(mem, addr + w);
+        ++g_hit_lines;
+      }
+    }
+  }
+  *pages_out += pages;
+  *words_out += words;
+  *hits_out += hits;
+}
+
+void sweep(rex::memory::Memory* mem) {
+  ++g_sweep_no;
+  std::uint32_t pages = 0, words = 0, hits = 0;
+  emitf(g_fd, "CTXLEAK-SWEEP begin sweep=%d band=%016llX..%016llX\n", g_sweep_no,
+        static_cast<unsigned long long>(kBandLo), static_cast<unsigned long long>(kBandHi));
+  for (int r = 0; r < kScanRangeCount; ++r) {
+    std::uint32_t rp = 0, rw = 0, rh = 0;
+    scan_range(mem, kScanRanges[r].lo, kScanRanges[r].hi, kScanRanges[r].name, &rp, &rw, &rh);
+    pages += rp;
+    words += rw;
+    hits += rh;
+    emitf(g_fd, "CTXLEAK-RANGE %s lo=%08X hi=%08X pages=%u words=%u hits=%u\n", kScanRanges[r].name,
+          kScanRanges[r].lo, kScanRanges[r].hi, rp, rw, rh);
+  }
+  ledger_print();
+  emitf(g_fd, "CTXLEAK-SWEEP end sweep=%d pages=%u words=%u hits=%u printed=%u\n", g_sweep_no, pages,
+        words, hits, g_hit_lines);
+}
+
+}  // namespace
+
+// --- public interface ------------------------------------------------------
+
+void init() {
+  if (g_ready) {
+    return;
+  }
+  g_ready = true;
+
+  // The runtime switch: OFF unless the config file says on=1.
+  bool want_on = false;
+  if (std::FILE* f = std::fopen(kCfgPath, "r")) {
+    char line[128];
+    while (std::fgets(line, sizeof(line), f)) {
+      if (std::strstr(line, "on=1") != nullptr) {
+        want_on = true;
+      }
+    }
+    std::fclose(f);
+  }
+  g_enabled = want_on;
+  g_reason = want_on ? "cfg" : "cfg:absent";
+
+  g_fd = open(kLogPath, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+  if (g_fd < 0) {
+    g_enabled = false;
+    g_reason = "open-failed";
+    return;
+  }
+  emitf(g_fd, "CTXLEAK-INIT enabled=%d reason=%s cfg=%s band=%016llX..%016llX\n",
+        g_enabled ? 1 : 0, g_reason, kCfgPath, static_cast<unsigned long long>(kBandLo),
+        static_cast<unsigned long long>(kBandHi));
+  if (!g_enabled) {
+    emitf(g_fd, "CTXLEAK-DISABLED compiled-in but turned off by %s\n", g_reason);
+  }
+}
+
+void tick(rex::memory::Memory* mem, rex::system::KernelState* ks, const char* why) {
+  if (!g_ready) {
+    init();
+  }
+  if (!g_enabled || g_fd < 0 || !mem) {
+    return;
+  }
+  ++g_pass;
+
+  // The host's own object addresses.  A reader can compare the values the
+  // scan reports against these and see immediately whether the leaked word
+  // IS one of the host's objects.
+  if (ks) {
+    auto threads = ks->SnapshotThreads();
+    for (auto& t : threads) {
+      if (!t) {
+        continue;
+      }
+      auto* ts = t->thread_state();
+      auto* ctx = ts ? ts->context() : nullptr;
+      // cutJY (2026-10-24): ctx+0xF60 is added because the two candidate
+      // bases for an address that ends in 0xFE0 are "ctx + 0xFE0" and
+      // "ctx + 0xF60" (the latter lands on ctx+0xFE0 when the 64-byte
+      // alignment of the context is taken into account).  Printing both
+      // means a reader does not have to re-derive the alignment.
+      emitf(g_fd,
+            "CTXLEAK-OWN handle=%08X tid=%08X ts=%p ctx=%p ctx+0x20=%p ctx+0xF60=%p ctx+0xFE0=%p\n",
+            t->handle(), t->guest_object(), static_cast<void*>(ts), static_cast<void*>(ctx),
+            ctx ? reinterpret_cast<void*>(reinterpret_cast<char*>(ctx) + 0x20) : nullptr,
+            ctx ? reinterpret_cast<void*>(reinterpret_cast<char*>(ctx) + 0xF60) : nullptr,
+            ctx ? reinterpret_cast<void*>(reinterpret_cast<char*>(ctx) + 0xFE0) : nullptr);
+    }
+  }
+
+  for (int p : kSweepPasses) {
+    if (g_pass == p) {
+      emitf(g_fd, "CTXLEAK-PASS pass=%d why=%s\n", g_pass, why ? why : "?");
+      sweep(mem);
+    }
+  }
+}
+
+}  // namespace fh1_ctxleak_scan
+
+#endif  // FH1_CTXLEAK_SCAN

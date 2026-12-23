@@ -94,17 +94,43 @@ inline void sd_lock() {
   }
 }
 
+// The trace file, kept OPEN across flushes.
+//
+// WHY (2026-10-23).  This file is on an EMULATED path ("sdmc:/..."), so every
+// fopen/fclose is a round trip through the emulator's filesystem layer, and
+// that layer stats the path as part of opening it.  fh1_setup_trace() flushes
+// once per line, so a run that produced 16,800 log lines performed roughly
+// 60,000 emulated filesystem operations (open + write + close + stat) -- more
+// than the GUEST's own 531 file opens cost.  The guest was spending its
+// startup time inside the measurement.
+//
+// The per-line flush itself must stay: a run is killed, not unwound, and the
+// tail is exactly the lines that say where the guest stopped.  So the flush
+// stays per line, but it now costs ONE write instead of an open/write/close
+// cycle.  The data still reaches the card on every line, because fflush() is
+// called explicitly -- stdio's own buffering must not be what decides when
+// the evidence lands.
+inline std::FILE*& sd_file() {
+  static std::FILE* f = nullptr;
+  return f;
+}
+
 // Caller must hold the lock.
 inline void sd_flush_locked() {
   const std::size_t n = sd_len();
   if (n == 0) return;
   sd_len() = 0;
-  // A failed open drops the batch instead of retrying: spinning on a broken SD
-  // path would turn a logging problem into a hang.
-  std::FILE* f = std::fopen(kPath, "a");
-  if (!f) return;
+  std::FILE*& f = sd_file();
+  if (!f) {
+    f = std::fopen(kPath, "a");
+    // A failed open drops the batch instead of retrying: spinning on a broken
+    // SD path would turn a logging problem into a hang.
+    if (!f) return;
+  }
   std::fwrite(sd_buf(), 1, n, f);
-  std::fclose(f);
+  // Push it to the card NOW.  The process is usually killed, and stdio's
+  // buffer would go with it.
+  std::fflush(f);
 }
 
 // Caller must hold the lock.
@@ -153,7 +179,15 @@ inline void sd_flush() {
 }
 
 // Truncate previous run so the file only ever describes this boot.
+//
+// The cached handle has to go with it: the same path is reopened with "w",
+// and leaving the old append handle open would put this run's lines after
+// whatever the truncation was supposed to remove.
 inline void sd_truncate() {
+  if (sd_file()) {
+    std::fclose(sd_file());
+    sd_file() = nullptr;
+  }
   std::FILE* f = std::fopen(kPath, "w");
   if (f) std::fclose(f);
 }
@@ -199,6 +233,323 @@ inline void sd_mark(const char* what) {
 // BuildDefaultSinks() folds g_extra_sinks into loggers created later, so the
 // install order relative to category registration does not matter.
 //
+// --- null-page probe (cutJT-nullpage, 2026-10-24) ----------------------------
+//
+// WHAT THIS IS FOR
+// ----------------
+// eden_log.RUN.txt and eden_log.PRIOR.txt together contain 7,747 unmapped
+// accesses in the band 0x0..0x10: exactly 473 at each of 0x1..0xB (plus a few
+// extra at 0x0, 0x8 and 0x10).  They arrive as bursts of sixteen consecutive
+// ONE-byte reads walking 0x1, 0x2, ... 0x10.  A second, smaller population
+// reads the same 16 bytes as TWO 8-byte reads (0x0, then 0x8) -- i.e. the same
+// 16-byte access at an ALIGNED base.
+//
+// That signature has two possible mechanisms, and the log alone cannot tell them
+// apart:
+//
+//   (a) a 16-byte LOAD (memcpy / ldp / ldr q) from a pointer in the null page.
+//       Eden's ARM64 JIT splits an UNALIGNED 16-byte access into sixteen
+//       one-byte accesses, so a load from base 1 prints as
+//       Read8 @ 0x1 .. 0x10, and the same load from base 0 prints as
+//       Read64 @ 0x0 followed by Read64 @ 0x8.
+//   (b) a hand-written byte loop over a 16-element buffer whose pointer is null.
+//       That prints as Read8 @ base+0 .. base+15 for ANY base.
+//
+// The control below runs BOTH, plus the aligned case, at bases 0x1000, 0x1001
+// and 0x1002.  One run therefore settles (a) vs (b) by shape alone: if the
+// 16-byte struct load from 0x1001 prints as sixteen Read8, the JIT really does
+// split unaligned 16-byte accesses and the mystery bursts are 16-byte loads
+// out of the null page.
+//
+// The bases are in the 0x1000 band and NOT 0x0/0x1, so the control's accesses
+// can never be confused with the mystery's, in the Eden log or in any
+// population count.
+//
+// WHY IT IS GATED
+// ---------------
+// Reading the null page SEGFAULTS on real hardware (a Switch).  It is therefore
+// OFF unless sdmc:/fh1_nullpage_posctl.cfg exists and contains on=1.  That file
+// is created by whoever runs the emulator -- drop it in
+// <eden>/user/sdmc/ -- and not by the build.  Nothing here can run on a
+// console by accident.
+//
+// POSITIVE CONTROL
+// ----------------
+// Every deliberate access is announced by a fh1_nullpage_probe() line in THIS
+// file, and the marker line at the end says how many of them ran.  If
+// "NULLPAGE-POSCTL" is missing from fh1_trace.log, the control did not run and
+// the absence of 0x1000..0x1011 in the Eden log means NOTHING.
+//
+// WHAT IT DOES NOT DO
+// --------------------
+// It does not change any behaviour of the runtime: it only reads, and only when
+// the config file says so.
+
+// The sink the SDK-side probe calls.  Declared here so the SDK patch
+// (rex/string.h trim_string, xfile.cpp QueryDirectory,
+// xboxkrnl_io_info.cpp NtQueryVolumeInformation, xboxkrnl_rtl.cpp
+// RtlUnicodeStringToAnsiString) needs only the prototype.
+//
+// The return address is the HOST return address of the SDK function that did
+// the copy: under the host emulator the NRO's own code is JIT-translated into
+// the emulator process, so it has to be symbolised against the linked ELF
+// (nm / addr2line), not against the guest image -- same rule the guest-watch
+// records follow (rex/memory/guest_watch.h).
+// The length is `unsigned long long` and NOT std::size_t on purpose: the SDK is
+// also built for the Windows host, where size_t is 64-bit but a different
+// typedef, and the SDK patch must declare the same prototype or the link
+// breaks.  `unsigned long long` is the same width everywhere.
+extern "C" inline void fh1_nullpage_probe(const char* site, const volatile void* src,
+                                           unsigned long long len) {
+  sd_printf("NULLPAGE-PROBE site=%s src=%016llX len=%llu ret=%016llX",
+            site ? site : "?",
+            static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(src)),
+            len,
+            static_cast<unsigned long long>(
+                reinterpret_cast<std::uintptr_t>(__builtin_return_address(0))));
+}
+
+// ON unless the config file says on=1.  One probe, one fopen, once per process.
+inline bool nullpage_posctl_enabled() {
+  static bool enabled = false;
+  static bool probed = false;
+  if (probed) {
+    return enabled;
+  }
+  probed = true;
+  std::FILE* f = std::fopen("sdmc:/fh1_nullpage_posctl.cfg", "r");
+  if (!f) {
+    return false;
+  }
+  char line[64] = {0};
+  if (std::fgets(line, sizeof(line), f)) {
+    enabled = (std::strstr(line, "on=1") != nullptr);
+  }
+  std::fclose(f);
+  return enabled;
+}
+
+inline bool nullpage_posctl_state() {
+  static int state = -1;  // -1 = not probed yet, 0 = off, 1 = on
+  if (state < 0) {
+    state = nullpage_posctl_enabled() ? 1 : 0;
+  }
+  return state == 1;
+}
+
+// A 16-byte load the compiler has to emit as ONE wide access.
+//
+// A vector type is used on purpose: a 16-byte struct is copied as two 8-byte
+// loads, which would NOT answer the question this control asks (what does Eden
+// print for a 16-byte access at an unaligned base?).  aligned(1) stops the
+// compiler from assuming 16-byte alignment, which is the whole point of the
+// unaligned case.
+typedef unsigned char NullPageVec16 __attribute__((vector_size(16), aligned(1)));
+
+// An address the OPTIMISER cannot see through.
+//
+// Without this the compiler knows the constant, folds the copy into sixteen
+// literal bytes and never touches the null page at all -- which would make the
+// control a silent no-op, and every conclusion drawn from it wrong.  The
+// inline-asm barrier is the standard way to launder a value; it emits no
+// instructions.
+inline std::uintptr_t opaque_address(std::uintptr_t value) {
+#if defined(__GNUC__) || defined(__clang__)
+  asm volatile("" : "+r"(value));
+#endif
+  return value;
+}
+
+inline void nullpage_positive_control() {
+  if (!nullpage_posctl_state()) {
+    return;
+  }
+  // The opaque_address() barrier is what keeps the compiler from folding these
+  // constant addresses into literal bytes; the volatile sink is what keeps the
+  // loads from being dropped as dead.
+  volatile unsigned char keep = 0;
+
+  // (1) ALIGNED 16-byte load from 0x1000.  Expect Read64 @ 0x1000 and
+  //     Read64 @ 0x1008 (or one Read128, depending on how Eden splits it).
+  const NullPageVec16* aligned16 =
+      reinterpret_cast<const NullPageVec16*>(opaque_address(0x1000));
+  NullPageVec16 v1 = *aligned16;
+  // The barrier is needed: without it the compiler NARROWS the 16-byte load to
+  // the one byte that is actually consumed (measured on the host build: it
+  // emitted a single movzbl), and the control would stop being a 16-byte
+  // access at all.
+#if defined(__GNUC__) || defined(__clang__)
+  asm volatile("" : : "m"(v1) : "memory");
+#endif
+  fh1_nullpage_probe("posctl-align16-load", aligned16, 16);
+  keep = v1[0];
+
+  // (2) UNALIGNED 16-byte load from 0x1001.  This is THE test: if Eden splits
+  //     an unaligned 16-byte access into sixteen byte accesses it prints
+  //     Read8 @ 0x1001 .. 0x1010, which is the mystery's shape; if it does not,
+  //     it prints Read64 @ 0x1001 and Read64 @ 0x1009, and the mystery is then
+  //     NOT a wide load but a byte-wise loop.
+  const NullPageVec16* unaligned16 =
+      reinterpret_cast<const NullPageVec16*>(opaque_address(0x1001));
+  NullPageVec16 v2 = *unaligned16;
+#if defined(__GNUC__) || defined(__clang__)
+  asm volatile("" : : "m"(v2) : "memory");
+#endif
+  fh1_nullpage_probe("posctl-unalign16-load", unaligned16, 16);
+  keep = v2[0];
+
+  // (3) UNALIGNED 16-byte memcpy from 0x1001, i.e. what the C library does.
+  unsigned char dst8[16] = {0};
+  const void* memcpy_src = reinterpret_cast<const void*>(opaque_address(0x1001));
+  std::memcpy(dst8, memcpy_src, 16);
+#if defined(__GNUC__) || defined(__clang__)
+  asm volatile("" : : "r"(dst8) : "memory");
+#endif
+  fh1_nullpage_probe("posctl-unalign16-memcpy", memcpy_src, 16);
+  keep = dst8[0];
+
+  // (4) A hand-written 16-iteration byte loop from 0x1002.  Always sixteen
+  //     Read8, whatever Eden does with unaligned wide loads.  This is the shape
+  //     the mystery bursts have, so the mystery is EITHER this OR (2).
+  const volatile unsigned char* bytes =
+      reinterpret_cast<const volatile unsigned char*>(opaque_address(0x1002));
+  unsigned sum = 0;
+  for (int i = 0; i < 16; ++i) {
+    sum += bytes[i];
+  }
+  fh1_nullpage_probe("posctl-byte16-loop", bytes, 16);
+
+  sd_printf("NULLPAGE-POSCTL done: 4 deliberate null-page reads at 0x1000/0x1001/"
+            "0x1002 (align16-load, unalign16-load, unalign16-memcpy, byte16-loop); "
+            "sum=%u keep=%u; the mystery bursts are the 0x0/0x1 band and are NOT these",
+            static_cast<unsigned>(sum), static_cast<unsigned>(keep));
+  sd_flush();
+}
+
+// --- null-page SITE probe (cutKS, 2026-10-24) --------------------------------
+//
+// WHAT THIS IS FOR
+// ----------------
+// Eden's log shows a burst of sixteen ONE-byte reads from guest addresses
+// 0x1..0x10 (and, in some bursts, two 8-byte reads at 0x0 and 0x8) a few
+// milliseconds after each Eden FS-service "GetFileTimeStampRaw" call.  That
+// is a 16-byte load out of the NRO's null page.  This probe is the instrument
+// that answers "WHICH code performs that load": every place in OUR code that
+// is about to dereference a pointer checks that pointer first, and a pointer
+// inside the null page is reported with a site tag and the HOST return
+// address -- which is symbolisable with nm/addr2line against the linked ELF
+// (the same rule the guest-watch records follow).
+//
+// GATING
+// ------
+// Off unless sdmc:/fh1_nullpage_posctl.cfg exists and says on=1 -- the same
+// gate as nullpage_positive_control() above, and for the same reason:
+// reading the null page segfaults on a real Switch.  When the gate is off the
+// probe writes nothing at all; the only cost is the call and one compare.
+//
+// SIDE EFFECTS
+// ------------
+// None apart from the log line: the probe reads no guest memory, and it
+// changes no state.
+extern "C" __attribute__((noinline)) void fh1_nullsite_probe(
+    const char* site, const volatile void* src, unsigned long long len) {
+  if (!nullpage_posctl_state()) {
+    return;
+  }
+  const unsigned long long p =
+      static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(src));
+  if (p >= 0x1000ull) {
+    return;
+  }
+  sd_printf("NULLSITE site=%s src=%016llX len=%llu ret=%016llX", site ? site : "?", p, len,
+            static_cast<unsigned long long>(
+                reinterpret_cast<std::uintptr_t>(__builtin_return_address(0))));
+}
+
+// --- cutKN string_view probe (2026-10-27) ------------------------------------
+//
+// WHY A SECOND ENTRY POINT.
+//
+// The shape of the mystery burst is now MEASURED, not guessed:
+//
+//   * Eden's core/memory.cpp logs "Unmapped Read{} @ 0x..." with sizeof(T)*8,
+//     so "Read8" is literally a one-byte Memory::Read<u8> and NOT a split
+//     16-byte access, and "Read64" is an eight-byte one.
+//   * The cutKZ-nullpage positive control (run
+//     eden-test/runs/cutKZ-nullsite-20261024-161722) fired all four cases and
+//     its Eden log shows:
+//         align16-load   @0x1000 -> Read64 @0x1000, Read64 @0x1008
+//         unalign16-load @0x1001 -> Read8  @0x1001 .. @0x1010   (sixteen of them)
+//         unalign16-memcpy @0x1001-> Read8  @0x1001 .. @0x1010
+//         byte16-loop    @0x1002 -> Read8  @0x1002 .. @0x1011
+//     So an UNALIGNED sixteen-byte load prints as sixteen ascending Read8,
+//     and an eight-aligned one prints as two Read64.  The mystery burst
+//     (sixteen ascending Read8 at 0x01..0x10) is therefore an unaligned
+//     sixteen-byte load from address 1, and the small aligned population
+//     (Read64 at 0x00/0x08/0x10) is the same sixteen-byte load at an
+//     eight-aligned address.
+//
+// WHY THIS ENTRY POINT.
+//
+// A sixteen-byte POD in this codebase is a std::string_view (pointer +
+// length).  The two things that can put a std::string_view in the null page
+// are DIFFERENT pointers and must be reported separately:
+//
+//   * the view's DATA pointer -- the bytes the hash/compare is about to read;
+//   * the view OBJECT's address -- where the view itself was copied from.
+//
+// fh1_nullsite_probe() reports one pointer at a time, and a caller that wants
+// both would have to guess which one is interesting.  This entry point reports
+// both in ONE line, so a measurement run answers the question without a
+// second run.
+//
+// GATING AND SIDE EFFECTS.
+//
+// Same gate as everything else in this file: off unless
+// sdmc:/fh1_nullpage_posctl.cfg exists and says on=1.  It reads no memory, it
+// changes no state, and it only formats a line.
+extern "C" __attribute__((noinline)) void fh1_nullsite_probe_sv(
+    const char* site, const volatile void* view_obj, unsigned long long view_len,
+    const volatile void* data, unsigned long long data_len) {
+  if (!nullpage_posctl_state()) {
+    return;
+  }
+  const unsigned long long o =
+      static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(view_obj));
+  const unsigned long long d =
+      static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(data));
+  if (o >= 0x1000ull && d >= 0x1000ull) {
+    return;
+  }
+  sd_printf("NULLSITE-SV site=%s obj=%016llX objlen=%llu data=%016llX datalen=%llu ret=%016llX",
+            site ? site : "?", o, view_len, d, data_len,
+            static_cast<unsigned long long>(
+                reinterpret_cast<std::uintptr_t>(__builtin_return_address(0))));
+}
+
+// fh1_ns_log(tag, path, extra) -- the bracket marker for the stat() call.
+//
+// WHY A MARKER AND NOT ONLY A PROBE.  The null-page read happens INSIDE the
+// stat() call (newlib's fsdev_stat -> fsFsGetFileTimeStampRaw -> Eden's FS
+// service), so no pointer that OUR code holds is null at that moment and
+// fh1_nullsite_probe() has nothing to catch there.  What separates "the read
+// happened inside stat()" from "the read happened in our code after stat()
+// returned" is the ORDER of the two events, and the two logs can be aligned
+// through the file PATH: Eden logs "GetFileTimeStampRaw ... file=<fs path>"
+// for every stat, and this marker logs the same path on both sides of the
+// stat() call.
+//
+// The marker is flushed to the card immediately: the run ends in a kill, and
+// the tail of the trace is exactly the part that matters.
+extern "C" void fh1_ns_log(const char* tag, const char* path, const char* extra) {
+  if (!nullpage_posctl_state()) {
+    return;
+  }
+  sd_printf("NSMARK %s path=%s %s", tag ? tag : "?", path ? path : "?",
+            extra ? extra : "");
+  sd_flush();
+}
+
 // The two control lines at the end are a positive control: if they do not show
 // up in the trace file, the funnel is broken and the absence of any other SDK
 // line means nothing at all.
@@ -247,6 +598,10 @@ inline void sd_install_sdk_sink() {
             rex::GetAllCategories().size(),
             spdlog::level::to_string_view(spdlog::level::debug));
   REXSYS_INFO("fh1: POSITIVE CONTROL -- SDK log funnel is live");
+  // cutJT-nullpage (2026-10-24): run the null-page control here, so it happens
+  // BEFORE any guest code exists.  See the block comment above
+  // nullpage_positive_control() for why it has to be this early.
+  nullpage_positive_control();
 }
 
 }  // namespace fh1_trace

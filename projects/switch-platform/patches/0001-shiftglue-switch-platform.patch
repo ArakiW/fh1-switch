@@ -1,0 +1,2114 @@
+diff --git a/include/rex/assert.h b/include/rex/assert.h
+index 526c9eb..84f32e2 100644
+--- a/include/rex/assert.h
++++ b/include/rex/assert.h
+@@ -20,6 +20,10 @@
+ 
+ #include <rex/platform.h>
+ 
++#if REX_PLATFORM_SWITCH
++extern "C" void fh1_switch_boot_log_line(const char* line);
++#endif
++
+ namespace rex {
+ 
+ #define static_assert_size(type, size) \
+@@ -50,6 +54,12 @@ namespace rex {
+   fprintf(stderr, "Assertion failed: %s\n  Expression: %s\n  Location: %s:%d\n", message, expr,
+           file, line);
+   fflush(stderr);
++#if REX_PLATFORM_SWITCH
++  char sbuf[384];
++  snprintf(sbuf, sizeof(sbuf), "[fh1-switch] fatal.assert %s:%d expr=(%s) msg=%s",
++           file ? file : "?", line, expr ? expr : "?", message ? message : "");
++  fh1_switch_boot_log_line(sbuf);
++#endif
+   std::abort();
+ }
+ 
+@@ -120,6 +130,11 @@ namespace rex {
+   // Print to stderr and terminate
+   fprintf(stderr, "FATAL ERROR: %s\n", message);
+   fflush(stderr);
++#if REX_PLATFORM_SWITCH
++  char sbuf[384];
++  snprintf(sbuf, sizeof(sbuf), "[fh1-switch] fatal.error %s", message ? message : "(null)");
++  fh1_switch_boot_log_line(sbuf);
++#endif
+   std::abort();
+ }
+ 
+diff --git a/include/rex/filesystem.h b/include/rex/filesystem.h
+index 2b9a384..aea0587 100644
+--- a/include/rex/filesystem.h
++++ b/include/rex/filesystem.h
+@@ -39,6 +39,10 @@ std::filesystem::path GetExecutableFolder();
+ // Get user folder.
+ std::filesystem::path GetUserFolder();
+ 
++// Creates the specified directory and any missing parent directories.
++// Safe with Horizon OS device prefixes (e.g. "sdmc:/...") on Switch.
++bool CreateDirectories(const std::filesystem::path& path);
++
+ // Creates the parent folder of the specified path if needed.
+ // This can be used to ensure the destination path for a new file exists before
+ // attempting to create it.
+diff --git a/include/rex/filesystem/devices/stfs_xbox.h b/include/rex/filesystem/devices/stfs_xbox.h
+index 7d4e366..b40416c 100644
+--- a/include/rex/filesystem/devices/stfs_xbox.h
++++ b/include/rex/filesystem/devices/stfs_xbox.h
+@@ -42,6 +42,19 @@ inline uint64_t decode_fat_timestamp(const uint32_t date, const uint32_t time) {
+ 
+ #if REX_PLATFORM_WIN32
+   time_t timet = _mkgmtime(&tm);
++#elif REX_PLATFORM_SWITCH
++  // Newlib omits timegm(); compute exact UTC Unix epoch seconds directly.
++  int64_t y = static_cast<int64_t>(tm.tm_year) + 1900;
++  unsigned m = static_cast<unsigned>(tm.tm_mon + 1);
++  unsigned d = static_cast<unsigned>(tm.tm_mday);
++  y -= (m <= 2) ? 1 : 0;
++  const int64_t era = (y >= 0 ? y : y - 399) / 400;
++  const unsigned yoe = static_cast<unsigned>(y - era * 400);
++  const unsigned doy = (153 * (m + (m > 2 ? -3 : 9)) + 2) / 5 + d - 1;
++  const unsigned doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
++  const int64_t days = era * 146097 + static_cast<int64_t>(doe) - 719468;
++  time_t timet = static_cast<time_t>(days * 86400LL + tm.tm_hour * 3600LL + tm.tm_min * 60LL +
++                                     tm.tm_sec);
+ #else
+   time_t timet = timegm(&tm);
+ #endif
+diff --git a/include/rex/graphics/command_processor.h b/include/rex/graphics/command_processor.h
+index f2cdf2d..f897886 100644
+--- a/include/rex/graphics/command_processor.h
++++ b/include/rex/graphics/command_processor.h
+@@ -521,6 +521,7 @@ class CommandProcessor {
+ 
+   std::unique_ptr<rex::thread::Event> write_ptr_index_event_;
+   std::atomic<uint32_t> write_ptr_index_;
++  std::atomic<bool> write_ptr_waiting_{false};
+ 
+   // Some titles submit writes beyond the emulated register file range in PM4
+   // packets. Preserve these values so dependent packet logic can still observe
+@@ -550,12 +551,19 @@ class CommandProcessor {
+     if (select == 0xFFFFFFFFu || !(select & 0x7FFFFFFFu)) return -1;
+     return int32_t(rex::tzcnt(select & 0x7FFFFFFFu) / 2);
+   }
++  // Recorder-safe tiling pass for the currently executing draw (snapshots
++  // TilingPassOfSelect() on the decoder thread into DrawRecord::tiling_pass so
++  // split-thread backends never race with decoder PM4_SET_BIN_SELECT writes).
++  int32_t DrawTilingPass() const {
++    return record_split_ ? draw_tiling_pass_ : TilingPassOfSelect();
++  }
+   // gpu_trace_bins_vblank: the indirect buffer nesting depth.
+   uint32_t trace_ib_depth_ = 0;
+   // Decoder: the innermost indirect buffer being executed. Recorder: the one
+   // the draw being issued came from (DrawRecord::list_ptr).
+   uint32_t trace_ib_ptr_ = 0;
+   uint32_t draw_list_ptr_ = 0;
++  int32_t draw_tiling_pass_ = -1;
+  protected:
+   // Forgets the shader cache's shaders (before the backend destroys them).
+   void D3dShaderCacheReset();
+@@ -624,6 +632,8 @@ class CommandProcessor {
+     // The innermost indirect buffer the draw packet was in (decoder side),
+     // for censuses that group draws by command buffer.
+     uint32_t list_ptr = 0;
++    // Decoder-side snapshot of TilingPassOfSelect() for split-thread recorders.
++    int32_t tiling_pass = -1;
+   };
+   static constexpr uint32_t kRecordDraw = 3;
+   // PD-1.2: an IM_LOAD as data (type, guest address, dword count, microcode
+diff --git a/include/rex/image_info.h b/include/rex/image_info.h
+index 781adc9..dc7639f 100644
+--- a/include/rex/image_info.h
++++ b/include/rex/image_info.h
+@@ -46,10 +46,10 @@ struct PPCImageInfo {
+   u32 image_size;
+   const PPCFuncMapping* func_mappings;
+   bool rexcrt_heap = false;  ///< Set by codegen when [rexcrt] has heap functions
+-  RegisterModulesFunc register_modules = nullptr;  ///< Set by codegen for multi-binary projects
+-  PPCCodegenFlags codegen_flags{};                 ///< Set by codegen from the config flags
+   const PPCFoldedRange* folded_ranges = nullptr;   ///< Read-only bytes folded into literals
+   u64 folded_hash = 0;                             ///< FNV-1a 64 of those bytes, in table order
++  RegisterModulesFunc register_modules = nullptr;  ///< Set by codegen for multi-binary projects
++  PPCCodegenFlags codegen_flags{};                 ///< Set by codegen from the config flags
+ };
+ 
+ }  // namespace rex
+diff --git a/include/rex/platform.h b/include/rex/platform.h
+index e90418d..762b9f3 100644
+--- a/include/rex/platform.h
++++ b/include/rex/platform.h
+@@ -38,6 +38,8 @@
+ #elif defined(__gnu_linux__)
+ #define REX_PLATFORM_GNU_LINUX 1
+ #define REX_PLATFORM_LINUX 1
++#elif defined(__SWITCH__)
++#define REX_PLATFORM_SWITCH 1
+ #else
+ #error Unsupported target OS.
+ #endif
+@@ -59,6 +61,9 @@
+ #ifndef REX_PLATFORM_LINUX
+ #define REX_PLATFORM_LINUX 0
+ #endif
++#ifndef REX_PLATFORM_SWITCH
++#define REX_PLATFORM_SWITCH 0
++#endif
+ 
+ #if defined(__clang__)
+ #define REX_COMPILER_CLANG 1
+diff --git a/include/rex/platform/dynlib.h b/include/rex/platform/dynlib.h
+index bb9280f..621569a 100644
+--- a/include/rex/platform/dynlib.h
++++ b/include/rex/platform/dynlib.h
+@@ -79,6 +79,12 @@ inline constexpr const char* kVulkanLoader = "libvulkan.1.dylib";
+ inline constexpr const char* kRenderDoc = "librenderdoc.dylib";
+ inline constexpr const char* kSpirvToolsSdkPath = "lib/libSPIRV-Tools-shared.dylib";
+ 
++#elif REX_PLATFORM_SWITCH
++
++inline constexpr const char* kVulkanLoader = "";
++inline constexpr const char* kRenderDoc = "";
++inline constexpr const char* kSpirvToolsSdkPath = "";
++
+ #else
+ #error No library names provided for the target platform.
+ #endif
+diff --git a/include/rex/ppc/intrinsics.h b/include/rex/ppc/intrinsics.h
+index 4689490..e9958c7 100644
+--- a/include/rex/ppc/intrinsics.h
++++ b/include/rex/ppc/intrinsics.h
+@@ -425,33 +425,15 @@ inline simde__m128i simde_mm_vsl(simde__m128i a, simde__m128i b) {
+   high_carry = simde_mm_slli_si128(high_carry, 8);
+   return simde_mm_or_si128(low_shifted, high_carry);
+ #elif defined(__aarch64__) || defined(_M_ARM64)
+-  // ARM64 NEON implementation using vld1/vst1 for conversion
+-  uint64_t vals[2];
+-  uint64_t res[2] = {0, 0};
+-
+-  // Store simde__m128i to memory
+-  simde_mm_store_si128((simde__m128i*)vals, a);
+-
+-  // Load as NEON vector
+-  uint64x2_t va = vld1q_u64(vals);
+-
+-  // vshlq_u64 accepts variable shift per lane
+-  int64x2_t shift_vector = vdupq_n_s64(shift);
+-  uint64x2_t low_shifted = vshlq_u64(va, shift_vector);
+-
+-  // NEON vshl uses negative counts for right shifts.
+-  int64x2_t rshift_vector = vdupq_n_s64(shift - 64);
+-  uint64x2_t high_carry = vshlq_u64(va, rshift_vector);
+-
+-  // Combine results
+-  uint64x2_t result_vec = vdupq_n_u64(0);
+-  result_vec = vsetq_lane_u64(vgetq_lane_u64(low_shifted, 0), result_vec, 0);
+-  result_vec =
+-      vsetq_lane_u64(vgetq_lane_u64(low_shifted, 1) | vgetq_lane_u64(high_carry, 0), result_vec, 1);
+-
+-  // Store back to memory and reload as simde__m128i
+-  vst1q_u64(res, result_vec);
+-  return simde_mm_load_si128((simde__m128i*)res);
++  // Zero-stack ARM64 NEON 128-bit bit shift left.
++  const simde__m128i_private a_ = simde__m128i_to_private(a);
++  simde__m128i_private r_;
++  const uint64x2_t va = a_.neon_u64;
++  const uint64x2_t low_shifted = vshlq_u64(va, vdupq_n_s64(shift));
++  const uint64x2_t high_carry = vshlq_u64(va, vdupq_n_s64(shift - 64));
++  const uint64x2_t shifted_carry = vextq_u64(vdupq_n_u64(0), high_carry, 1);
++  r_.neon_u64 = vorrq_u64(low_shifted, shifted_carry);
++  return simde__m128i_from_private(r_);
+ #else
+ #error "Unsupported architecture for simde_mm_vsl (only x86_64 and ARM64 supported)"
+ #endif
+@@ -464,20 +446,53 @@ inline simde__m128i simde_mm_vsl(simde__m128i a, simde__m128i b) {
+ // NaN result is quiet. The flush is explicit because DAZ only makes the
+ // compare treat a denormal as zero while its bits stay in the operand.
+ inline simde__m128 simde_mm_vflushfp(simde__m128 x) {
++#if defined(__aarch64__) || defined(_M_ARM64)
++  const simde__m128_private x_ = simde__m128_to_private(x);
++  simde__m128_private r_;
++  const uint32x4_t bits = vreinterpretq_u32_f32(x_.neon_f32);
++  const uint32x4_t exponent = vandq_u32(bits, vdupq_n_u32(0x7F800000u));
++  const uint32x4_t denormal = vceqzq_u32(exponent);
++  const uint32x4_t sign = vandq_u32(bits, vdupq_n_u32(0x80000000u));
++  r_.neon_f32 = vreinterpretq_f32_u32(vbslq_u32(denormal, sign, bits));
++  return simde__m128_from_private(r_);
++#else
+   simde__m128i bits = simde_mm_castps_si128(x);
+   simde__m128i exponent = simde_mm_and_si128(bits, simde_mm_set1_epi32(0x7F800000));
+   simde__m128i denormal = simde_mm_cmpeq_epi32(exponent, simde_mm_setzero_si128());
+   simde__m128i sign = simde_mm_and_si128(bits, simde_mm_set1_epi32(int(0x80000000)));
+   return simde_mm_castsi128_ps(simde_mm_blendv_epi8(bits, sign, denormal));
++#endif
+ }
+ 
+ inline simde__m128 simde_mm_vquietnan(simde__m128 x) {
++#if defined(__aarch64__) || defined(_M_ARM64)
++  const simde__m128_private x_ = simde__m128_to_private(x);
++  simde__m128_private r_;
++  const uint32x4_t ordered = vceqq_f32(x_.neon_f32, x_.neon_f32);
++  const uint32x4_t bits = vreinterpretq_u32_f32(x_.neon_f32);
++  const uint32x4_t quiet = vorrq_u32(bits, vdupq_n_u32(0x00400000u));
++  r_.neon_f32 = vreinterpretq_f32_u32(vbslq_u32(ordered, bits, quiet));
++  return simde__m128_from_private(r_);
++#else
+   simde__m128 nan = simde_mm_cmpunord_ps(x, x);
+   simde__m128 quiet = simde_mm_or_ps(x, simde_mm_castsi128_ps(simde_mm_set1_epi32(0x00400000)));
+   return simde_mm_blendv_ps(x, quiet, nan);
++#endif
+ }
+ 
+ inline simde__m128 simde_mm_vmaxfp(simde__m128 a, simde__m128 b) {
++#if defined(__aarch64__) || defined(_M_ARM64)
++  const float32x4_t va = simde__m128_to_private(simde_mm_vflushfp(a)).neon_f32;
++  const float32x4_t vb = simde__m128_to_private(simde_mm_vflushfp(b)).neon_f32;
++  // ARM64 FMAX satisfies (+0,-0)->+0 and quiets a single NaN operand; enforce
++  // AltiVec vA-first NaN precedence when vA is NaN.
++  const float32x4_t r = vmaxq_f32(va, vb);
++  const uint32x4_t a_ord = vceqq_f32(va, va);
++  const uint32x4_t a_quiet = vorrq_u32(vreinterpretq_u32_f32(va), vdupq_n_u32(0x00400000u));
++  simde__m128_private out_;
++  out_.neon_f32 = vreinterpretq_f32_u32(vbslq_u32(a_ord, vreinterpretq_u32_f32(r), a_quiet));
++  return simde__m128_from_private(out_);
++#else
+   a = simde_mm_vflushfp(a);
+   b = simde_mm_vflushfp(b);
+   simde__m128 r = simde_mm_max_ps(a, b);
+@@ -487,9 +502,22 @@ inline simde__m128 simde_mm_vmaxfp(simde__m128 a, simde__m128 b) {
+   r = simde_mm_blendv_ps(r, b, simde_mm_cmpunord_ps(b, b));
+   r = simde_mm_blendv_ps(r, a, simde_mm_cmpunord_ps(a, a));
+   return simde_mm_vquietnan(r);
++#endif
+ }
+ 
+ inline simde__m128 simde_mm_vminfp(simde__m128 a, simde__m128 b) {
++#if defined(__aarch64__) || defined(_M_ARM64)
++  const float32x4_t va = simde__m128_to_private(simde_mm_vflushfp(a)).neon_f32;
++  const float32x4_t vb = simde__m128_to_private(simde_mm_vflushfp(b)).neon_f32;
++  // ARM64 FMIN satisfies (+0,-0)->-0 and quiets a single NaN operand; enforce
++  // AltiVec vA-first NaN precedence when vA is NaN.
++  const float32x4_t r = vminq_f32(va, vb);
++  const uint32x4_t a_ord = vceqq_f32(va, va);
++  const uint32x4_t a_quiet = vorrq_u32(vreinterpretq_u32_f32(va), vdupq_n_u32(0x00400000u));
++  simde__m128_private out_;
++  out_.neon_f32 = vreinterpretq_f32_u32(vbslq_u32(a_ord, vreinterpretq_u32_f32(r), a_quiet));
++  return simde__m128_from_private(out_);
++#else
+   a = simde_mm_vflushfp(a);
+   b = simde_mm_vflushfp(b);
+   simde__m128 r = simde_mm_min_ps(a, b);
+@@ -497,6 +525,7 @@ inline simde__m128 simde_mm_vminfp(simde__m128 a, simde__m128 b) {
+   r = simde_mm_blendv_ps(r, b, simde_mm_cmpunord_ps(b, b));
+   r = simde_mm_blendv_ps(r, a, simde_mm_cmpunord_ps(a, a));
+   return simde_mm_vquietnan(r);
++#endif
+ }
+ 
+ // Vector Shift Left by Octet - shift entire vector left by bytes in bits [121:124] of vB
+@@ -504,26 +533,29 @@ inline simde__m128 simde_mm_vminfp(simde__m128 a, simde__m128 b) {
+ // Bits 121:124 within the byte are extracted as (byte >> 3) & 0xF
+ // PPC left shift = shift towards MSB (lower PPC addresses) = shift towards higher x86 addresses
+ inline simde__m128i simde_mm_vslo(simde__m128i a, simde__m128i b) {
++#if defined(__aarch64__) || defined(_M_ARM64)
++  static constexpr uint8_t kSeq[16] = {
++      0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15};
++  const simde__m128i_private a_ = simde__m128i_to_private(a);
++  const simde__m128i_private b_ = simde__m128i_to_private(b);
++  simde__m128i_private r_;
++  const uint8_t shift_bytes =
++      static_cast<uint8_t>((vgetq_lane_u8(b_.neon_u8, 0) >> 3) & 0xFu);
++  // Indices < shift_bytes wrap to 241..255 (>= 16), which TBL zeroes cleanly.
++  const uint8x16_t idx = vsubq_u8(vld1q_u8(kSeq), vdupq_n_u8(shift_bytes));
++  r_.neon_u8 = vqtbl1q_u8(a_.neon_u8, idx);
++  return simde__m128i_from_private(r_);
++#elif defined(__x86_64__) || defined(_M_X64)
+   int shift_bytes = (simde_mm_extract_epi8(b, 0) >> 3) & 0xF;
+   if (shift_bytes == 0)
+     return a;
+   if (shift_bytes >= 16)
+     return simde_mm_setzero_si128();
+ 
+-#if defined(__x86_64__) || defined(_M_X64)
+   alignas(16) uint8_t src[16], dst[16];
+   simde_mm_store_si128((simde__m128i*)src, a);
+   memset(dst, 0, sizeof(dst));
+   memcpy(dst + shift_bytes, src, 16 - shift_bytes);
+-  return simde_mm_load_si128((simde__m128i*)dst);
+-#elif defined(__aarch64__) || defined(_M_ARM64)
+-  // ARM64 NEON implementation using memory for conversion
+-  uint8_t src[16];
+-  uint8_t dst[16] = {0};
+-
+-  simde_mm_store_si128((simde__m128i*)src, a);
+-  memcpy(dst + shift_bytes, src, 16 - shift_bytes);
+-
+   return simde_mm_load_si128((simde__m128i*)dst);
+ #else
+ #error "Unsupported architecture for simde_mm_vslo (only x86_64 and ARM64 supported)"
+@@ -535,26 +567,29 @@ inline simde__m128i simde_mm_vslo(simde__m128i a, simde__m128i b) {
+ // Bits 121:124 within the byte are extracted as (byte >> 3) & 0xF
+ // PPC right shift = shift towards LSB (higher PPC addresses) = shift towards lower x86 addresses
+ inline simde__m128i simde_mm_vsro(simde__m128i a, simde__m128i b) {
++#if defined(__aarch64__) || defined(_M_ARM64)
++  static constexpr uint8_t kSeq[16] = {
++      0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15};
++  const simde__m128i_private a_ = simde__m128i_to_private(a);
++  const simde__m128i_private b_ = simde__m128i_to_private(b);
++  simde__m128i_private r_;
++  const uint8_t shift_bytes =
++      static_cast<uint8_t>((vgetq_lane_u8(b_.neon_u8, 0) >> 3) & 0xFu);
++  // Indices + shift_bytes >= 16 fall in 16..30, which TBL zeroes cleanly.
++  const uint8x16_t idx = vaddq_u8(vld1q_u8(kSeq), vdupq_n_u8(shift_bytes));
++  r_.neon_u8 = vqtbl1q_u8(a_.neon_u8, idx);
++  return simde__m128i_from_private(r_);
++#elif defined(__x86_64__) || defined(_M_X64)
+   int shift_bytes = (simde_mm_extract_epi8(b, 0) >> 3) & 0xF;
+   if (shift_bytes == 0)
+     return a;
+   if (shift_bytes >= 16)
+     return simde_mm_setzero_si128();
+ 
+-#if defined(__x86_64__) || defined(_M_X64)
+   alignas(16) uint8_t src[16], dst[16];
+   simde_mm_store_si128((simde__m128i*)src, a);
+   memset(dst, 0, sizeof(dst));
+   memcpy(dst, src + shift_bytes, 16 - shift_bytes);
+-  return simde_mm_load_si128((simde__m128i*)dst);
+-#elif defined(__aarch64__) || defined(_M_ARM64)
+-  // ARM64 NEON implementation using memory for conversion
+-  uint8_t src[16];
+-  uint8_t dst[16] = {0};
+-
+-  simde_mm_store_si128((simde__m128i*)src, a);
+-  memcpy(dst, src + shift_bytes, 16 - shift_bytes);
+-
+   return simde_mm_load_si128((simde__m128i*)dst);
+ #else
+ #error "Unsupported architecture for simde_mm_vsro (only x86_64 and ARM64 supported)"
+diff --git a/include/rex/system/util/object_table.h b/include/rex/system/util/object_table.h
+index d7d10e5..f56eabd 100644
+--- a/include/rex/system/util/object_table.h
++++ b/include/rex/system/util/object_table.h
+@@ -87,6 +87,7 @@ class ObjectTable {
+ 
+   ObjectTableEntry* LookupTable(X_HANDLE handle);
+   XObject* LookupObject(X_HANDLE handle, bool already_locked);
++  X_STATUS RemoveHandleLocked(X_HANDLE handle, XObject** out_to_release);
+   void GetObjectsByType(XObject::Type type, std::vector<object_ref<XObject>>* results);
+ 
+   X_HANDLE TranslateHandle(X_HANDLE handle);
+diff --git a/include/rex/system/xsocket.h b/include/rex/system/xsocket.h
+index a1b4443..d92f60d 100644
+--- a/include/rex/system/xsocket.h
++++ b/include/rex/system/xsocket.h
+@@ -95,6 +95,9 @@ class XSocket : public XObject {
+ 
+   uint64_t native_handle() const { return native_handle_; }
+   uint16_t bound_port() const { return bound_port_; }
++#if REX_PLATFORM_SWITCH
++  bool is_offline_stub() const { return offline_stub_; }
++#endif
+ 
+   X_STATUS Initialize(AddressFamily af, Type type, Protocol proto);
+   X_STATUS Close();
+@@ -140,6 +143,9 @@ class XSocket : public XObject {
+   uint16_t bound_port_ = 0;
+ 
+   bool broadcast_socket_ = false;
++#if REX_PLATFORM_SWITCH
++  bool offline_stub_ = false;
++#endif
+ 
+   std::unique_ptr<rex::thread::Event> event_;
+   std::mutex incoming_packet_mutex_;
+diff --git a/include/rex/system/xthread.h b/include/rex/system/xthread.h
+index c7b4bcf..2d498f8 100644
+--- a/include/rex/system/xthread.h
++++ b/include/rex/system/xthread.h
+@@ -324,7 +324,20 @@ class XThread : public XObject {
+ 
+   // If the title is terminating and this is a running guest thread, self-exits
+   // via Exit(0) and DOES NOT RETURN. Called from the kernel wait primitives.
+-  static void CheckTitleTermination();
++  static inline void CheckTitleTermination() {
++    if (__builtin_expect(title_terminating_fast_.load(std::memory_order_relaxed), 0)) {
++      CheckTitleTerminationSlow();
++    }
++  }
++  static void SetTitleTerminatingFast(bool terminating) {
++    title_terminating_fast_.store(terminating, std::memory_order_release);
++  }
++
++ private:
++  static void CheckTitleTerminationSlow();
++  static std::atomic<bool> title_terminating_fast_;
++
++ public:
+ 
+   static uint32_t GetLastError();
+   static void SetLastError(uint32_t error_code);
+@@ -388,7 +401,7 @@ class XThread : public XObject {
+   uint32_t suspend_count();
+   X_STATUS Resume(uint32_t* out_suspend_count = nullptr);
+   X_STATUS Suspend(uint32_t* out_suspend_count = nullptr);
+-#if REX_PLATFORM_LINUX || REX_PLATFORM_MAC
++#if REX_PLATFORM_LINUX || REX_PLATFORM_MAC || REX_PLATFORM_SWITCH
+   // Increment suspend count and block until another thread resumes us.
+   uint32_t SelfSuspend();
+ #endif
+@@ -444,7 +457,7 @@ class XThread : public XObject {
+ 
+   int32_t priority_ = 0;
+ 
+-#if REX_PLATFORM_LINUX || REX_PLATFORM_MAC
++#if REX_PLATFORM_LINUX || REX_PLATFORM_MAC || REX_PLATFORM_SWITCH
+   std::mutex suspend_mutex_;
+   std::condition_variable suspend_cv_;
+ #endif
+diff --git a/include/rex/thread.h b/include/rex/thread.h
+index 3218722..7c2cc23 100644
+--- a/include/rex/thread.h
++++ b/include/rex/thread.h
+@@ -233,6 +233,12 @@ class WaitHandle {
+   // This value is platform specific.
+   virtual void* native_handle() const = 0;
+ 
++#if REX_PLATFORM_SWITCH
++  // Zero-RTTI accessor for Switch Wait/SignalAndWait/WaitMultiple fast path
++  // (avoids dynamic_cast overhead on every kernel wait).
++  virtual void* switch_condition_ptr() { return nullptr; }
++#endif
++
+  protected:
+   WaitHandle() = default;
+ };
+diff --git a/include/rex/thread/fiber.h b/include/rex/thread/fiber.h
+index 2dab6f8..fddc6a9 100644
+--- a/include/rex/thread/fiber.h
++++ b/include/rex/thread/fiber.h
+@@ -20,14 +20,14 @@
+ // sigprocmask system call on every switch. Other POSIX targets (macOS) keep
+ // ucontext. Defining REX_FIBER_STACK_SWITCH to 0 forces ucontext.
+ #ifndef REX_FIBER_STACK_SWITCH
+-#if REX_PLATFORM_LINUX && (REX_ARCH_AMD64 || REX_ARCH_ARM64)
++#if (REX_PLATFORM_LINUX || REX_PLATFORM_SWITCH) && (REX_ARCH_AMD64 || REX_ARCH_ARM64)
+ #define REX_FIBER_STACK_SWITCH 1
+ #else
+ #define REX_FIBER_STACK_SWITCH 0
+ #endif
+ #endif
+ 
+-#if REX_PLATFORM_LINUX || REX_PLATFORM_MAC
++#if REX_PLATFORM_LINUX || REX_PLATFORM_MAC || REX_PLATFORM_SWITCH
+ #if !REX_FIBER_STACK_SWITCH
+ #if REX_PLATFORM_MAC && !defined(_XOPEN_SOURCE)
+ // Darwin hides the deprecated ucontext APIs unless _XOPEN_SOURCE is defined
+@@ -71,7 +71,7 @@ struct Fiber {
+ #if REX_PLATFORM_WIN32
+   void* handle_ = nullptr;
+   bool is_thread_fiber_ = false;
+-#elif REX_PLATFORM_LINUX || REX_PLATFORM_MAC
++#elif REX_PLATFORM_LINUX || REX_PLATFORM_MAC || REX_PLATFORM_SWITCH
+ #if REX_FIBER_STACK_SWITCH
+   // The suspended fiber's stack pointer, where the switch saved its
+   // callee-saved registers and floating-point control state.
+diff --git a/include/rex/ui/renderdoc_api.h b/include/rex/ui/renderdoc_api.h
+index 536f710..6a91b1b 100644
+--- a/include/rex/ui/renderdoc_api.h
++++ b/include/rex/ui/renderdoc_api.h
+@@ -14,7 +14,7 @@
+ 
+ #include <rex/platform/dynlib.h>
+ 
+-#if REX_PLATFORM_MAC
++#if REX_PLATFORM_MAC || REX_PLATFORM_SWITCH
+ struct RENDERDOC_API_1_0_0;
+ #else
+ #include <renderdoc_app.h>
+diff --git a/src/core/clock.cpp b/src/core/clock.cpp
+index 9398d94..60017ce 100644
+--- a/src/core/clock.cpp
++++ b/src/core/clock.cpp
+@@ -55,9 +55,20 @@ struct ClockSegment {
+   uint64_t guest_base;
+   uint64_t numerator;
+   uint64_t denominator;
++  uint64_t sys_time_num;
++  uint64_t sys_time_den;
+ };
++
++ClockSegment* MakeClockSegment(uint64_t host_base, uint64_t guest_base, uint64_t numerator,
++                               uint64_t denominator, uint64_t guest_freq) {
++  uint64_t sys_num = 10000000;  // 100ns/10MHz resolution
++  uint64_t sys_den = guest_freq ? guest_freq : 1;
++  reduce_fraction(sys_num, sys_den);
++  return new ClockSegment{host_base, guest_base, numerator, denominator, sys_num, sys_den};
++}
++
+ std::atomic<const ClockSegment*> clock_segment_{
+-    new ClockSegment{Clock::QueryHostTickCount(), 0, 1, 1}};
++    MakeClockSegment(Clock::QueryHostTickCount(), 0, 1, 1, guest_tick_frequency_)};
+ // Serializes segment changes and guest_tick_ratio_.
+ std::mutex tick_mutex_;
+ // While set, segments advance no guest ticks (set_guest_time_paused).
+@@ -98,7 +109,8 @@ void RecomputeGuestTickScalar() {
+   const uint64_t host_now = Clock::QueryHostTickCount();
+   const uint64_t guest_now = UpdateGuestClock();
+   clock_segment_.store(
+-      new ClockSegment{host_now, guest_now, guest_time_paused_ ? 0 : frac.first, frac.second},
++      MakeClockSegment(host_now, guest_now, guest_time_paused_ ? 0 : frac.first, frac.second,
++                       guest_tick_frequency_),
+       std::memory_order_release);
+ }
+ 
+@@ -133,13 +145,16 @@ inline uint64_t QueryGuestSystemTimeOffset() {
+     return Clock::QueryHostSystemTime() - guest_system_time_base_;
+   }
+ 
+-  auto guest_tick_count = UpdateGuestClock();
+-
+-  uint64_t numerator = 10000000;  // 100ns/10MHz resolution
+-  uint64_t denominator = guest_tick_frequency_;
+-  reduce_fraction(numerator, denominator);
+-
+-  return guest_tick_count * numerator / denominator;
++  const ClockSegment* seg = clock_segment_.load(std::memory_order_acquire);
++  const uint64_t host_tick_count = Clock::QueryHostTickCount();
++  const uint64_t guest_tick_count = GuestTicksAt(*seg, host_tick_count);
++  uint64_t last = last_guest_tick_count_.load(std::memory_order_relaxed);
++  while (last < guest_tick_count &&
++         !last_guest_tick_count_.compare_exchange_weak(last, guest_tick_count,
++                                                        std::memory_order_relaxed)) {
++  }
++  const uint64_t monotonic_ticks = std::max(last, guest_tick_count);
++  return monotonic_ticks * seg->sys_time_num / seg->sys_time_den;
+ }
+ 
+ uint64_t Clock::QueryHostTickFrequency() {
+@@ -183,9 +198,10 @@ void Clock::set_guest_time_paused(bool paused) {
+   const uint64_t host_now = Clock::QueryHostTickCount();
+   const uint64_t guest_now = UpdateGuestClock();
+   guest_time_paused_ = paused;
+-  clock_segment_.store(new ClockSegment{host_now, guest_now, paused ? 0 : guest_tick_ratio_.first,
+-                                        guest_tick_ratio_.second},
+-                       std::memory_order_release);
++  clock_segment_.store(
++      MakeClockSegment(host_now, guest_now, paused ? 0 : guest_tick_ratio_.first,
++                       guest_tick_ratio_.second, guest_tick_frequency_),
++      std::memory_order_release);
+ }
+ 
+ bool Clock::guest_time_paused() {
+diff --git a/src/core/fiber_posix.cpp b/src/core/fiber_posix.cpp
+index 7994b43..343a008 100644
+--- a/src/core/fiber_posix.cpp
++++ b/src/core/fiber_posix.cpp
+@@ -17,7 +17,7 @@
+ #endif
+ 
+ #include <rex/platform.h>
+-#if REX_PLATFORM_LINUX || REX_PLATFORM_MAC
++#if REX_PLATFORM_LINUX || REX_PLATFORM_MAC || REX_PLATFORM_SWITCH
+ 
+ #include <rex/thread/fiber.h>
+ 
+@@ -259,4 +259,4 @@ void Fiber::Destroy() {
+ 
+ }  // namespace rex::thread
+ 
+-#endif  // REX_PLATFORM_LINUX || REX_PLATFORM_MAC
++#endif  // REX_PLATFORM_LINUX || REX_PLATFORM_MAC || REX_PLATFORM_SWITCH
+diff --git a/src/core/filesystem.cpp b/src/core/filesystem.cpp
+index 42b0468..118938e 100644
+--- a/src/core/filesystem.cpp
++++ b/src/core/filesystem.cpp
+@@ -10,18 +10,80 @@
+  */
+ 
+ #include <algorithm>
++#include <system_error>
+ 
+ #include <rex/filesystem.h>
+ 
++#if REX_PLATFORM_SWITCH
++#include <cerrno>
++#include <sys/stat.h>
++#endif
++
+ namespace rex {
+ namespace filesystem {
+ 
++bool CreateDirectories(const std::filesystem::path& path) {
++  if (path.empty()) {
++    return true;
++  }
++#if REX_PLATFORM_SWITCH
++  // devkitA64 libstdc++ std::filesystem::create_directories splits "sdmc:/..."
++  // under POSIX rules, probing "sdmc:" without a trailing slash which fails
++  // with EINVAL on Horizon OS devoptab. Walk components after the device root
++  // directly with POSIX mkdir() + stat().
++  std::string s = path.string();
++  std::replace(s.begin(), s.end(), '\\', '/');
++  while (s.size() > 1 && s.back() == '/') {
++    if (s.size() >= 2 && s[s.size() - 2] == ':') break;
++    s.pop_back();
++  }
++  if (s.empty()) return true;
++
++  struct stat st {};
++  if (::stat(s.c_str(), &st) == 0) {
++    return S_ISDIR(st.st_mode);
++  }
++
++  size_t pos = 0;
++  const size_t colon_slash = s.find(":/");
++  if (colon_slash != std::string::npos) {
++    pos = colon_slash + 2;
++  } else if (s[0] == '/') {
++    pos = 1;
++  }
++
++  while (pos <= s.size()) {
++    const size_t next = s.find('/', pos);
++    const size_t end = (next == std::string::npos) ? s.size() : next;
++    if (end > pos) {
++      const std::string prefix = s.substr(0, end);
++      if (::stat(prefix.c_str(), &st) == 0) {
++        if (!S_ISDIR(st.st_mode)) {
++          return false;
++        }
++      } else if (::mkdir(prefix.c_str(), 0777) != 0 && errno != EEXIST) {
++        if (::stat(prefix.c_str(), &st) != 0 || !S_ISDIR(st.st_mode)) {
++          return false;
++        }
++      }
++    }
++    if (next == std::string::npos) break;
++    pos = next + 1;
++  }
++  return ::stat(s.c_str(), &st) == 0 && S_ISDIR(st.st_mode);
++#else
++  std::error_code ec;
++  if (std::filesystem::exists(path, ec)) {
++    return std::filesystem::is_directory(path, ec);
++  }
++  std::filesystem::create_directories(path, ec);
++  return !ec || std::filesystem::is_directory(path, ec);
++#endif
++}
++
+ bool CreateParentFolder(const std::filesystem::path& path) {
+   if (path.has_parent_path()) {
+-    auto parent_path = path.parent_path();
+-    if (!std::filesystem::exists(parent_path)) {
+-      return std::filesystem::create_directories(parent_path);
+-    }
++    return CreateDirectories(path.parent_path());
+   }
+   return true;
+ }
+diff --git a/src/core/perf/counter.cpp b/src/core/perf/counter.cpp
+index 4a6f100..5769867 100644
+--- a/src/core/perf/counter.cpp
++++ b/src/core/perf/counter.cpp
+@@ -542,6 +542,10 @@ int64_t ProcessCpuTimeNs() {
+   user_time.LowPart = user.dwLowDateTime;
+   user_time.HighPart = user.dwHighDateTime;
+   return int64_t(kernel_time.QuadPart + user_time.QuadPart) * 100;
++#elif REX_PLATFORM_SWITCH
++  timespec time = {};
++  if (clock_gettime(CLOCK_MONOTONIC, &time)) return 0;
++  return int64_t(time.tv_sec) * 1000000000 + time.tv_nsec;
+ #else
+   timespec time = {};
+   if (clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &time)) return 0;
+@@ -758,6 +762,10 @@ int64_t CurrentThreadCpuTimeNs() {
+   user_time.LowPart = user.dwLowDateTime;
+   user_time.HighPart = user.dwHighDateTime;
+   return int64_t(kernel_time.QuadPart + user_time.QuadPart) * 100;
++#elif REX_PLATFORM_SWITCH
++  timespec time = {};
++  if (clock_gettime(CLOCK_MONOTONIC, &time)) return 0;
++  return int64_t(time.tv_sec) * 1000000000 + time.tv_nsec;
+ #else
+   timespec time = {};
+   if (clock_gettime(CLOCK_THREAD_CPUTIME_ID, &time)) return 0;
+diff --git a/src/filesystem/devices/host_path_device.cpp b/src/filesystem/devices/host_path_device.cpp
+index f5b6a52..45b48b9 100644
+--- a/src/filesystem/devices/host_path_device.cpp
++++ b/src/filesystem/devices/host_path_device.cpp
+@@ -33,10 +33,11 @@ HostPathDevice::HostPathDevice(const std::string_view mount_path,
+ HostPathDevice::~HostPathDevice() = default;
+ 
+ bool HostPathDevice::Initialize() {
+-  if (!std::filesystem::exists(host_path_)) {
++  std::error_code ec;
++  if (!std::filesystem::exists(host_path_, ec)) {
+     if (!read_only_) {
+       // Create the path.
+-      std::filesystem::create_directories(host_path_);
++      rex::filesystem::CreateDirectories(host_path_);
+     } else {
+       REXFS_ERROR("Host path does not exist");
+       return false;
+diff --git a/src/filesystem/devices/host_path_entry.cpp b/src/filesystem/devices/host_path_entry.cpp
+index 30796dc..0d3632f 100644
+--- a/src/filesystem/devices/host_path_entry.cpp
++++ b/src/filesystem/devices/host_path_entry.cpp
+@@ -117,7 +117,7 @@ std::unique_ptr<Entry> HostPathEntry::CreateEntryInternal(const std::string_view
+                                                           uint32_t attributes) {
+   auto full_path = host_path_ / rex::to_path(name);
+   if (attributes & kFileAttributeDirectory) {
+-    if (!std::filesystem::create_directories(full_path)) {
++    if (!rex::filesystem::CreateDirectories(full_path)) {
+       return nullptr;
+     }
+   } else {
+@@ -143,7 +143,7 @@ bool HostPathEntry::DeleteEntryInternal(Entry* entry) {
+     return removed >= 1 && removed != static_cast<std::uintmax_t>(-1);
+   } else {
+     // Delete file.
+-    return !std::filesystem::is_directory(full_path) && std::filesystem::remove(full_path, ec);
++    return !std::filesystem::is_directory(full_path, ec) && std::filesystem::remove(full_path, ec);
+   }
+ }
+ 
+diff --git a/src/filesystem/devices/stfs_container_device.cpp b/src/filesystem/devices/stfs_container_device.cpp
+index 25fa784..0493fc7 100644
+--- a/src/filesystem/devices/stfs_container_device.cpp
++++ b/src/filesystem/devices/stfs_container_device.cpp
+@@ -40,11 +40,13 @@ StfsContainerDevice::~StfsContainerDevice() {
+ 
+ std::unique_ptr<StfsHeader> StfsContainerDevice::ReadPackageHeader(
+     const std::filesystem::path& file_path) {
+-  if (!std::filesystem::exists(file_path)) {
++  std::error_code ec;
++  if (!std::filesystem::exists(file_path, ec)) {
+     return nullptr;
+   }
+ 
+-  if (std::filesystem::file_size(file_path) < sizeof(StfsHeader)) {
++  auto fsize = std::filesystem::file_size(file_path, ec);
++  if (ec || fsize < sizeof(StfsHeader)) {
+     return nullptr;
+   }
+ 
+@@ -69,12 +71,13 @@ std::unique_ptr<StfsHeader> StfsContainerDevice::ReadPackageHeader(
+ 
+ bool StfsContainerDevice::Initialize() {
+   // Resolve a valid STFS file if a directory is given.
+-  if (std::filesystem::is_directory(host_path_) && !ResolveFromFolder(host_path_)) {
++  std::error_code ec;
++  if (std::filesystem::is_directory(host_path_, ec) && !ResolveFromFolder(host_path_)) {
+     REXFS_ERROR("Could not resolve an STFS container given path {}", rex::path_to_utf8(host_path_));
+     return false;
+   }
+ 
+-  if (!std::filesystem::exists(host_path_)) {
++  if (!std::filesystem::exists(host_path_, ec)) {
+     REXFS_ERROR("Path to STFS container does not exist: {}", rex::path_to_utf8(host_path_));
+     return false;
+   }
+@@ -130,7 +133,8 @@ StfsContainerDevice::Error StfsContainerDevice::OpenFiles() {
+   // the files in the .data folder and can discard the header.
+   auto data_fragment_path = host_path_;
+   data_fragment_path += ".data";
+-  if (!std::filesystem::exists(data_fragment_path)) {
++  std::error_code ec;
++  if (!std::filesystem::exists(data_fragment_path, ec)) {
+     REXFS_ERROR("STFS container is multi-file, but path {} does not exist.",
+                 rex::path_to_utf8(data_fragment_path));
+     return Error::kErrorFileMismatch;
+diff --git a/src/filesystem/virtual_file_system.cpp b/src/filesystem/virtual_file_system.cpp
+index 8587efd..e8bad43 100644
+--- a/src/filesystem/virtual_file_system.cpp
++++ b/src/filesystem/virtual_file_system.cpp
+@@ -275,10 +275,19 @@ X_STATUS VirtualFileSystem::OpenFile(Entry* root_entry, const std::string_view p
+       const auto* host_path_entry = dynamic_cast<const HostPathEntry*>(parent_entry);
+       if (host_path_entry) {
+         const auto file_path = host_path_entry->host_path() / rex::to_path(entry->name());
+-        if (!std::filesystem::exists(file_path)) {
++#if REX_PLATFORM_SWITCH
++        rex::filesystem::FileInfo fi;
++        if (!rex::filesystem::GetInfo(file_path, &fi)) {
+           entry->Delete();
+           entry = nullptr;
+         }
++#else
++        std::error_code exists_ec;
++        if (!std::filesystem::exists(file_path, exists_ec)) {
++          entry->Delete();
++          entry = nullptr;
++        }
++#endif
+       }
+     }
+   }
+diff --git a/src/graphics/command_processor.cpp b/src/graphics/command_processor.cpp
+index 3ac490b..9fd87de 100644
+--- a/src/graphics/command_processor.cpp
++++ b/src/graphics/command_processor.cpp
+@@ -542,9 +542,14 @@ void CommandProcessor::WorkerThreadMain() {
+         } else {
+         // If we spin around too much, revert to a "low-power" state.
+         if (loop_count > uint32_t(REXCVAR_GET(gpu_idle_spin_count))) {
+-          const int wait_time_ms = 5;
+-          rex::thread::Wait(write_ptr_index_event_.get(), true,
+-                            std::chrono::milliseconds(wait_time_ms));
++          write_ptr_waiting_.store(true, std::memory_order_seq_cst);
++          if (write_ptr_index_.load(std::memory_order_seq_cst) == write_ptr_index &&
++              worker_running_ && !pending_any_) {
++            const int wait_time_ms = 5;
++            rex::thread::Wait(write_ptr_index_event_.get(), true,
++                              std::chrono::milliseconds(wait_time_ms));
++          }
++          write_ptr_waiting_.store(false, std::memory_order_relaxed);
+         }
+ 
+         rex::thread::MaybeYield();
+@@ -1507,6 +1512,16 @@ void CommandProcessor::InitializeRingBuffer(uint32_t ptr, uint32_t size_log2) {
+   read_ptr_index_ = 0;
+   primary_buffer_ptr_ = ptr;
+   primary_buffer_size_ = uint32_t(1) << (size_log2 + 3);
++#if REX_PLATFORM_SWITCH
++  static std::atomic<bool> logged_rb{false};
++  if (!logged_rb.exchange(true, std::memory_order_relaxed)) {
++    char rbuf[160];
++    std::snprintf(rbuf, sizeof(rbuf),
++                  "[fh1-switch] gpu.ringbuffer_init ptr=0x%08X size=0x%X (log2=%u)",
++                  ptr, primary_buffer_size_, size_log2);
++    fh1_switch_boot_log_line(rbuf);
++  }
++#endif
+ }
+ 
+ void CommandProcessor::EnableReadPointerWriteBack(uint32_t ptr, uint32_t block_size_log2) {
+@@ -1520,8 +1535,10 @@ void CommandProcessor::EnableReadPointerWriteBack(uint32_t ptr, uint32_t block_s
+ }
+ 
+ void CommandProcessor::UpdateWritePointer(uint32_t value) {
+-  write_ptr_index_ = value;
+-  write_ptr_index_event_->Set();
++  write_ptr_index_.store(value, std::memory_order_seq_cst);
++  if (write_ptr_waiting_.load(std::memory_order_seq_cst)) {
++    write_ptr_index_event_->Set();
++  }
+ }
+ 
+ uint32_t CommandProcessor::ReadRegisterValue(uint32_t index) const {
+@@ -2884,9 +2901,16 @@ bool CommandProcessor::PredicatedOut(uint32_t packet, uint32_t opcode) const {
+                           (bin_mask_ & ~uint64_t(3)) &&
+                           (bin_mask_ == (uint64_t(3) << rex::tzcnt(uint32_t(bin_mask_)))) &&
+                           !(rex::tzcnt(uint32_t(bin_mask_)) & 1);
+-  const uint64_t select = untile_select_all_ && TilingPassOfSelect() == 0 && !tile_state
+-                              ? ~uint64_t(0)
+-                              : bin_select_;
++  const int32_t tpass = untile_select_all_ ? TilingPassOfSelect() : -1;
++  // Pass 32: Tile 0 already rendered all objects (!tile_state) across the full
++  // untiled height, so skip Tile 1/2 object packets (draws, shaders, constants,
++  // fetches) right at the PM4 decoder header while keeping tile_state resolves!
++  uint64_t select = bin_select_;
++  if (tpass == 0 && !tile_state) {
++    select = ~uint64_t(0);
++  } else if (tpass > 0 && !tile_state && bin_mask_ != ~uint64_t(0)) {
++    select = 0;
++  }
+   const bool any_pass = (select & bin_mask_) != 0;
+   return !any_pass || opcode == PM4_XE_SWAP;
+ }
+@@ -3591,6 +3615,7 @@ bool CommandProcessor::ExecutePacketType3Draw(memory::RingBuffer* reader, uint32
+     record.index_buffer_info = index_buffer_info;
+     record.opcode_name = opcode_name;
+     record.list_ptr = trace_ib_ptr_;
++    record.tiling_pass = TilingPassOfSelect();
+     if (!record_split_) {
+       ExecuteDrawRecord(record);
+     } else {
+@@ -3617,6 +3642,7 @@ bool CommandProcessor::ExecutePacketType3Draw(memory::RingBuffer* reader, uint32
+ 
+ void CommandProcessor::ExecuteDrawRecord(const DrawRecord& record) {
+   draw_list_ptr_ = record.list_ptr;
++  draw_tiling_pass_ = record.tiling_pass;
+   if (record.fused_registers) {
+     // Per-draw registers outside the state epoch and hash, with no write side
+     // effect: stored as WriteRegister would.
+diff --git a/src/graphics/fh1_shader_pack.cpp b/src/graphics/fh1_shader_pack.cpp
+index a67765a..6064c5c 100644
+--- a/src/graphics/fh1_shader_pack.cpp
++++ b/src/graphics/fh1_shader_pack.cpp
+@@ -17,8 +17,11 @@
+ #include <bcrypt.h>
+ #else
+ // The plugin has hidden visibility, so its own copy does not clash with the
+-// runtime's (xboxkrnl_crypt.cpp compiles the same file).
++// runtime's (xboxkrnl_crypt.cpp compiles the same file). On Switch the GPU
++// backend links statically with the runtime, so reuse xboxkrnl_crypt's copy.
++#if !defined(__SWITCH__)
+ #include "thirdparty/crypto/sha256.cpp"
++#endif
+ #include "thirdparty/crypto/sha256.h"
+ #endif
+ 
+diff --git a/src/graphics/pipeline/shader/shader.cpp b/src/graphics/pipeline/shader/shader.cpp
+index 6a75ffb..cf52f31 100644
+--- a/src/graphics/pipeline/shader/shader.cpp
++++ b/src/graphics/pipeline/shader/shader.cpp
+@@ -138,8 +138,18 @@ std::pair<std::filesystem::path, std::filesystem::path> Shader::Translation::Dum
+   // Ensure target path exists.
+   std::filesystem::path target_path = base_path;
+   if (!target_path.empty()) {
++#if REX_PLATFORM_SWITCH
++    const std::string ts = target_path.string();
++    if (ts.empty() || (ts[0] != '/' && ts.find(":/") == std::string::npos)) {
++      std::error_code aec;
++      auto abs = std::filesystem::absolute(target_path, aec);
++      if (!aec) target_path = std::move(abs);
++    }
++#else
+     target_path = std::filesystem::absolute(target_path);
+-    std::filesystem::create_directories(target_path);
++#endif
++    std::error_code cec;
++    std::filesystem::create_directories(target_path, cec);
+   }
+ 
+   const char* type_extension = shader().type() == xenos::ShaderType::kVertex ? "vert" : "frag";
+@@ -214,8 +224,18 @@ std::pair<std::filesystem::path, std::filesystem::path> Shader::DumpUcode(
+   // Ensure target path exists.
+   std::filesystem::path target_path = base_path;
+   if (!target_path.empty()) {
++#if REX_PLATFORM_SWITCH
++    const std::string ts = target_path.string();
++    if (ts.empty() || (ts[0] != '/' && ts.find(":/") == std::string::npos)) {
++      std::error_code aec;
++      auto abs = std::filesystem::absolute(target_path, aec);
++      if (!aec) target_path = std::move(abs);
++    }
++#else
+     target_path = std::filesystem::absolute(target_path);
+-    std::filesystem::create_directories(target_path);
++#endif
++    std::error_code cec;
++    std::filesystem::create_directories(target_path, cec);
+   }
+ 
+   const char* type_extension = type() == xenos::ShaderType::kVertex ? "vert" : "frag";
+diff --git a/src/input/input_system.cpp b/src/input/input_system.cpp
+index 7ae9509..9c12f19 100644
+--- a/src/input/input_system.cpp
++++ b/src/input/input_system.cpp
+@@ -20,7 +20,9 @@
+ #include <rex/input/mnk/mnk_input_driver.h>
+ #include <rex/input/nop/nop_input_driver.h>
+ #include <rex/input/pad_remap.h>
++#if !REX_PLATFORM_SWITCH
+ #include <rex/input/sdl/sdl_input_driver.h>
++#endif
+ #include <rex/input/state_merge.h>
+ #include <rex/input/xinput/xinput_input_driver.h>
+ #include <rex/logging.h>
+@@ -635,10 +637,21 @@ X_RESULT InputSystem::GetKeystrokeImpl(uint32_t user_index, uint32_t flags,
+   return any_connected ? X_ERROR_EMPTY : X_ERROR_DEVICE_NOT_CONNECTED;
+ }
+ 
++#if REX_PLATFORM_SWITCH
++std::unique_ptr<InputDriver> CreateSwitchInputDriver(rex::ui::Window* window,
++                                                     size_t window_z_order);
++#endif
++
+ std::unique_ptr<InputSystem> CreateDefaultInputSystem(bool tool_mode) {
+   auto input = std::make_unique<InputSystem>(nullptr);
+ 
+   if (!tool_mode) {
++#if REX_PLATFORM_SWITCH
++    auto sw_driver = CreateSwitchInputDriver(nullptr, 0);
++    if (sw_driver && sw_driver->Setup() == X_STATUS_SUCCESS) {
++      input->AddDriver(std::move(sw_driver));
++    }
++#else
+ #if REX_PLATFORM_WIN32
+     if (REXCVAR_GET(input_backend) == "xinput") {
+       auto xinput_driver = std::make_unique<xinput::XinputInputDriver>(nullptr, 0);
+@@ -660,6 +673,7 @@ std::unique_ptr<InputSystem> CreateDefaultInputSystem(bool tool_mode) {
+     if (mnk_driver->Setup() == X_STATUS_SUCCESS) {
+       input->AddDriver(std::move(mnk_driver));
+     }
++#endif  // REX_PLATFORM_SWITCH
+   }
+ 
+   // NOP driver (primary in tool mode, fallback otherwise)
+diff --git a/src/kernel/xam/xam_net.cpp b/src/kernel/xam/xam_net.cpp
+index 58e36a4..84f6e4e 100644
+--- a/src/kernel/xam/xam_net.cpp
++++ b/src/kernel/xam/xam_net.cpp
+@@ -37,10 +37,14 @@
+ // NOTE: must be included last as it expects windows.h to already be included.
+ #define _WINSOCK_DEPRECATED_NO_WARNINGS  // inet_addr
+ #include <winsock2.h>                    // NOLINT(build/include_order)
+-#elif REX_PLATFORM_LINUX || REX_PLATFORM_MAC
++#elif REX_PLATFORM_LINUX || REX_PLATFORM_MAC || REX_PLATFORM_SWITCH
+ #include <arpa/inet.h>
+ #include <netinet/in.h>
++#if !REX_PLATFORM_SWITCH
+ #include <netinet/ip.h>
++#else
++#include <cerrno>
++#endif
+ #include <sys/socket.h>
+ #endif
+ 
+@@ -779,7 +783,14 @@ struct host_set {
+   void Store(fd_set* native_set) {
+     FD_ZERO(native_set);
+     for (uint32_t i = 0; i < this->count; ++i) {
++#if REX_PLATFORM_SWITCH
++      if (!this->sockets[i] || this->sockets[i]->is_offline_stub()) continue;
++      const int fd = static_cast<int>(this->sockets[i]->native_handle());
++      if (fd < 0 || fd >= FD_SETSIZE) continue;
++      FD_SET(fd, native_set);
++#else
+       FD_SET(this->sockets[i]->native_handle(), native_set);
++#endif
+     }
+   }
+ 
+@@ -787,9 +798,18 @@ struct host_set {
+     uint32_t new_count = 0;
+     for (uint32_t i = 0; i < this->count; ++i) {
+       auto socket = this->sockets[i];
++#if REX_PLATFORM_SWITCH
++      if (!socket || socket->is_offline_stub()) continue;
++      const int fd = static_cast<int>(socket->native_handle());
++      if (fd < 0 || fd >= FD_SETSIZE) continue;
++      if (FD_ISSET(fd, native_set)) {
++        this->sockets[new_count++] = socket;
++      }
++#else
+       if (FD_ISSET(socket->native_handle(), native_set)) {
+         this->sockets[new_count++] = socket;
+       }
++#endif
+     }
+     this->count = new_count;
+   }
+@@ -825,8 +845,35 @@ i32 NetDll_select_entry(i32 caller, i32 nfds, ppc_ptr_t<x_fd_set> readfds,
+                                              reinterpret_cast<int32_t*>(&timeout.tv_usec));
+     timeout_in = &timeout;
+   }
++#if REX_PLATFORM_SWITCH
++  int max_fd = -1;
++  auto scan_max_fd = [&max_fd](const host_set& hs) {
++    for (uint32_t i = 0; i < hs.count; ++i) {
++      if (hs.sockets[i] && !hs.sockets[i]->is_offline_stub()) {
++        const int fd = static_cast<int>(hs.sockets[i]->native_handle());
++        if (fd >= 0 && fd < FD_SETSIZE && fd > max_fd) {
++          max_fd = fd;
++        }
++      }
++    }
++  };
++  if (readfds) scan_max_fd(host_readfds);
++  if (writefds) scan_max_fd(host_writefds);
++  if (exceptfds) scan_max_fd(host_exceptfds);
++  int ret = 0;
++  if (max_fd >= 0) {
++    ret = select(max_fd + 1, readfds ? &native_readfds : nullptr,
++                 writefds ? &native_writefds : nullptr,
++                 exceptfds ? &native_exceptfds : nullptr, timeout_in);
++  } else {
++    if (readfds) FD_ZERO(&native_readfds);
++    if (writefds) FD_ZERO(&native_writefds);
++    if (exceptfds) FD_ZERO(&native_exceptfds);
++  }
++#else
+   int ret = select(nfds, readfds ? &native_readfds : nullptr, writefds ? &native_writefds : nullptr,
+                    exceptfds ? &native_exceptfds : nullptr, timeout_in);
++#endif
+   if (readfds) {
+     host_readfds.UpdateFrom(&native_readfds);
+     host_readfds.Store(readfds);
+@@ -887,6 +934,8 @@ u32 NetDll_recvfrom_entry(u32 caller, u32 socket_handle, mapped_void buf_ptr, u3
+ #if REX_PLATFORM_WIN32
+     uint32_t error_code = WSAGetLastError();
+     XThread::SetLastError(error_code);
++#elif REX_PLATFORM_SWITCH
++    XThread::SetLastError((errno == EAGAIN || errno == EWOULDBLOCK) ? 0x2733u : 0x0u);
+ #else
+     XThread::SetLastError(0x0);
+ #endif
+diff --git a/src/kernel/xboxkrnl/xboxkrnl_io_info.cpp b/src/kernel/xboxkrnl/xboxkrnl_io_info.cpp
+index c69fce3..987ec6f 100644
+--- a/src/kernel/xboxkrnl/xboxkrnl_io_info.cpp
++++ b/src/kernel/xboxkrnl/xboxkrnl_io_info.cpp
+@@ -167,10 +167,11 @@ u32 NtQueryInformationFile_entry(u32 file_handle, ppc_ptr_t<X_IO_STATUS_BLOCK> i
+       break;
+     };
+     case XFileNetworkOpenInformation: {
+-      // Make sure we're working with up-to-date information, just in case the
+-      // file size has changed via something other than NtSetInfoFile
+-      // (eg. seems NtWriteFile might extend the file in some cases)
+-      file->entry()->update();
++      // Make sure we're working with up-to-date information on writable files,
++      // while skipping redundant host stat() calls on immutable read-only game assets.
++      if (!file->entry()->is_read_only()) {
++        file->entry()->update();
++      }
+ 
+       auto info = info_ptr.as<X_FILE_NETWORK_OPEN_INFORMATION*>();
+       info->creation_time = file->entry()->create_timestamp();
+diff --git a/src/kernel/xboxkrnl/xboxkrnl_threading.cpp b/src/kernel/xboxkrnl/xboxkrnl_threading.cpp
+index bb95c0f..7634f97 100644
+--- a/src/kernel/xboxkrnl/xboxkrnl_threading.cpp
++++ b/src/kernel/xboxkrnl/xboxkrnl_threading.cpp
+@@ -227,7 +227,7 @@ u32 NtSuspendThread_entry(u32 handle, mapped_u32 suspend_count_ptr) {
+     }
+ 
+     REXKRNL_TRACE("[NtSuspendThread] handle={:08X} thread={}", uint32_t(handle), thread->name());
+-#if REX_PLATFORM_LINUX || REX_PLATFORM_MAC
++#if REX_PLATFORM_LINUX || REX_PLATFORM_MAC || REX_PLATFORM_SWITCH
+     auto* current_thread = XThread::GetCurrentThread();
+     bool is_self_suspend = current_thread && current_thread == thread.get();
+     if (is_self_suspend) {
+diff --git a/src/system/achievement_manager.cpp b/src/system/achievement_manager.cpp
+index 3ad2694..80e6db4 100644
+--- a/src/system/achievement_manager.cpp
++++ b/src/system/achievement_manager.cpp
+@@ -224,7 +224,8 @@ void AchievementManager::LoadUnlockState() {
+     std::lock_guard lock(mutex_);
+     save_path = unlock_save_path_;
+   }
+-  if (save_path.empty() || !std::filesystem::exists(save_path)) {
++  std::error_code exists_ec;
++  if (save_path.empty() || !std::filesystem::exists(save_path, exists_ec)) {
+     return;
+   }
+ 
+diff --git a/src/system/gpu_plugin_loader.cpp b/src/system/gpu_plugin_loader.cpp
+index f660437..5f40b2e 100644
+--- a/src/system/gpu_plugin_loader.cpp
++++ b/src/system/gpu_plugin_loader.cpp
+@@ -71,7 +71,32 @@ std::vector<platform::DynamicLibrary>& LoadedPlugins() {
+ 
+ }  // namespace
+ 
++#if REX_PLATFORM_SWITCH
++extern "C" uint32_t rex_gpu_abi_version();
++extern "C" rex::system::IGraphicsSystem* rex_gpu_create(uint32_t abi_version,
++                                                        const rex::system::GpuCreateInfo* info);
++#endif
++
+ std::unique_ptr<IGraphicsSystem> LoadGpuPlugin(std::string_view name, std::string_view backend) {
++#if REX_PLATFORM_SWITCH
++  const uint32_t plugin_abi = rex_gpu_abi_version();
++  if (plugin_abi != kGpuPluginAbiVersion) {
++    REXSYS_ERROR("Static Switch GPU plugin '{}' has ABI version {}, host expects {}",
++                 name, plugin_abi, kGpuPluginAbiVersion);
++    return nullptr;
++  }
++  std::string backend_str(backend);
++  GpuCreateInfo info{};
++  info.struct_size = sizeof(GpuCreateInfo);
++  info.backend = backend_str.c_str();
++  IGraphicsSystem* graphics_system = rex_gpu_create(kGpuPluginAbiVersion, &info);
++  if (!graphics_system) {
++    REXSYS_ERROR("Static Switch GPU plugin '{}' returned null (backend '{}')", name, backend_str);
++    return nullptr;
++  }
++  REXSYS_INFO("Static Switch GPU plugin '{}' initialized (backend '{}')", name, backend_str);
++  return std::unique_ptr<IGraphicsSystem>(graphics_system);
++#else
+   auto path = rex::filesystem::GetExecutableFolder() / PluginFileName(name);
+   if (!std::filesystem::exists(path)) {
+     REXSYS_ERROR(
+@@ -117,6 +142,7 @@ std::unique_ptr<IGraphicsSystem> LoadGpuPlugin(std::string_view name, std::strin
+   LoadedPlugins().push_back(std::move(library));
+   REXSYS_DEBUG("GPU plugin '{}' loaded ({})", name, rex::path_to_utf8(path.filename()));
+   return std::unique_ptr<IGraphicsSystem>(graphics_system);
++#endif  // REX_PLATFORM_SWITCH
+ }
+ 
+ }  // namespace rex::system
+diff --git a/src/system/gpu_write_signal.cpp b/src/system/gpu_write_signal.cpp
+index 6cff8a8..ec78940 100644
+--- a/src/system/gpu_write_signal.cpp
++++ b/src/system/gpu_write_signal.cpp
+@@ -1,31 +1,42 @@
+ #include <rex/system/gpu_write_signal.h>
+ #include <rex/cs_scheduler.h>
++#include <rex/platform.h>
+ 
+ #include <atomic>
++#if REX_PLATFORM_SWITCH
++#include <switch.h>
++#else
+ #include <condition_variable>
+ #include <mutex>
++#endif
+ 
+ namespace rex::system {
+ namespace {
+ 
+-std::atomic<uint32_t> g_sequence{0};
++alignas(4) std::atomic<uint32_t> g_sequence{0};
+ // Waiters announce themselves before checking the sequence and the signal
+ // checks for them after bumping it (both sequentially consistent), so either
+ // the waiter sees the new sequence or the signal sees the waiter.
+ std::atomic<uint32_t> g_waiters{0};
++#if !REX_PLATFORM_SWITCH
+ std::mutex g_mutex;
+ std::condition_variable g_condition;
++#endif
+ 
+ }  // namespace
+ 
+-uint32_t GpuWriteSequence() { return g_sequence.load(); }
++uint32_t GpuWriteSequence() { return g_sequence.load(std::memory_order_acquire); }
+ 
+ void SignalGpuWrite() {
+-  g_sequence.fetch_add(1);
+-  if (g_waiters.load()) {
++  g_sequence.fetch_add(1, std::memory_order_seq_cst);
++  if (g_waiters.load(std::memory_order_seq_cst)) {
++#if REX_PLATFORM_SWITCH
++    svcSignalToAddress(&g_sequence, SignalType_Signal, 0, -1);
++#else
+     // A waiter between its check and its wait holds the mutex.
+     { std::lock_guard<std::mutex> lock(g_mutex); }
+     g_condition.notify_all();
++#endif
+   }
+ }
+ 
+@@ -37,10 +48,21 @@ void WaitForGpuWrite(uint32_t seen, std::chrono::microseconds timeout) {
+       cs_scheduler::Point(seen,cs_scheduler::PointKind::kWait,true,100000);
+     return;
+   }
++#if REX_PLATFORM_SWITCH
++  g_waiters.fetch_add(1, std::memory_order_seq_cst);
++  if (g_sequence.load(std::memory_order_seq_cst) == seen) {
++    const s64 timeout_ns =
++        (timeout.count() <= 0) ? 0 : static_cast<s64>(timeout.count()) * 1000LL;
++    svcWaitForAddress(&g_sequence, ArbitrationType_WaitIfEqual,
++                      static_cast<s64>(static_cast<s32>(seen)), timeout_ns);
++  }
++  g_waiters.fetch_sub(1, std::memory_order_release);
++#else
+   std::unique_lock<std::mutex> lock(g_mutex);
+   g_waiters.fetch_add(1);
+   g_condition.wait_for(lock, timeout, [seen] { return g_sequence.load() != seen; });
+   g_waiters.fetch_sub(1);
++#endif
+ }
+ 
+ }  // namespace rex::system
+diff --git a/src/system/kernel_state.cpp b/src/system/kernel_state.cpp
+index 0e102f9..292a6f9 100644
+--- a/src/system/kernel_state.cpp
++++ b/src/system/kernel_state.cpp
+@@ -99,7 +99,16 @@ KernelState::KernelState(Runtime* emulator)
+ 
+   auto user_data_root = emulator_->user_data_root();
+   if (!user_data_root.empty()) {
++#if REX_PLATFORM_SWITCH
++    const std::string us = user_data_root.string();
++    if (us.empty() || (us[0] != '/' && us.find(":/") == std::string::npos)) {
++      std::error_code ec;
++      auto abs = std::filesystem::absolute(user_data_root, ec);
++      if (!ec) user_data_root = std::move(abs);
++    }
++#else
+     user_data_root = std::filesystem::absolute(user_data_root);
++#endif
+   }
+   content_manager_ = std::make_unique<xam::ContentManager>(this, user_data_root);
+ 
+@@ -699,8 +708,17 @@ void KernelState::SetExecutableModule(object_ref<UserModule> module) {
+         try {
+           fn();
+         } catch (const std::exception& e) {
++#if REX_PLATFORM_SWITCH
++          char sbuf[256];
++          std::snprintf(sbuf, sizeof(sbuf),
++                        "[fh1-switch] fatal.dispatch_exception what=%s", e.what());
++          fh1_switch_boot_log_line(sbuf);
++#endif
+           REX_FATAL("Dispatch thread: deferred completion threw '{}'", e.what());
+         } catch (...) {
++#if REX_PLATFORM_SWITCH
++          fh1_switch_boot_log_line("[fh1-switch] fatal.dispatch_exception what=non-std");
++#endif
+           REX_FATAL("Dispatch thread: deferred completion threw non-std exception");
+         }
+         REXSYS_NOISY_DEBUG("Dispatch thread completed item");
+@@ -827,11 +845,24 @@ object_ref<UserModule> KernelState::LoadUserModule(const std::string_view raw_na
+           assert_true(lib_it != module_libraries_.end());
+           lib_it->second = std::move(library_local);
+           wired_recomp = true;
++#if REX_PLATFORM_SWITCH
++          char mbuf[192];
++          std::snprintf(mbuf, sizeof(mbuf),
++                        "[fh1-switch] module.wired name=%s base=0x%08X size=0x%X",
++                        recomp->pe_name.c_str(), image_info->image_base, image_info->image_size);
++          fh1_switch_boot_log_line(mbuf);
++#endif
+         }
+       }
+     }
+ 
+     if (!wired_recomp) {
++#if REX_PLATFORM_SWITCH
++      char mbuf[192];
++      std::snprintf(mbuf, sizeof(mbuf), "[fh1-switch] module.wire_failed name=%s",
++                    recomp->pe_name.c_str());
++      fh1_switch_boot_log_line(mbuf);
++#endif
+       auto global_lock = global_critical_region_.Acquire();
+       module_libraries_.erase(lib_key);
+       object_table()->ReleaseHandle(module->handle());
+@@ -1021,6 +1052,7 @@ void KernelState::TerminateTitle() {
+   // Guest threads poll this flag in the kernel wait primitives
+   // (XThread::CheckTitleTermination) and self-exit.
+   terminating_title_.store(true, std::memory_order_release);
++  XThread::SetTitleTerminatingFast(true);
+ 
+   // Retained so a thread that wakes and exits below can't be freed mid-drain.
+   std::vector<object_ref<XThread>> target_threads;
+@@ -1061,6 +1093,7 @@ void KernelState::TerminateTitle() {
+   // Drop refs before the self-terminate below (which does not return) so they
+   // aren't leaked; reset the flag for relaunch.
+   target_threads.clear();
++  XThread::SetTitleTerminatingFast(false);
+   terminating_title_.store(false, std::memory_order_release);
+ 
+   // Self-terminate if called from a guest thread (e.g. XamLoaderTerminateTitle).
+diff --git a/src/system/runtime.cpp b/src/system/runtime.cpp
+index eb0734a..b113d09 100644
+--- a/src/system/runtime.cpp
++++ b/src/system/runtime.cpp
+@@ -91,6 +91,27 @@ std::optional<EmbeddedMetadataAsset> Runtime::FindEmbeddedMetadata(
+   return FindEmbeddedMetadataAsset(relative_path);
+ }
+ 
++#if REX_PLATFORM_SWITCH
++#include <cstdio>
++extern "C" void fh1_switch_boot_log_line(const char* line);
++namespace {
++void SwitchRuntimeCheckpoint(const char* step, uint32_t detail = 0) {
++  char buf[160];
++  if (detail != 0) {
++    std::snprintf(buf, sizeof(buf), "[fh1-switch] runtime.step %s detail=0x%08X", step, detail);
++  } else {
++    std::snprintf(buf, sizeof(buf), "[fh1-switch] runtime.step %s", step);
++  }
++  fh1_switch_boot_log_line(buf);
++}
++}  // namespace
++#define REX_SWITCH_CKPT(step) SwitchRuntimeCheckpoint(step, 0)
++#define REX_SWITCH_CKPT_HEX(step, val) SwitchRuntimeCheckpoint(step, static_cast<uint32_t>(val))
++#else
++#define REX_SWITCH_CKPT(step) ((void)0)
++#define REX_SWITCH_CKPT_HEX(step, val) ((void)0)
++#endif
++
+ X_STATUS Runtime::Setup(RuntimeConfig config) {
+   cs_scheduler::Actor scheduled(cs_scheduler::kMain);
+   if (instance_ != nullptr) {
+@@ -119,10 +140,13 @@ X_STATUS Runtime::Setup(RuntimeConfig config) {
+   tool_mode_ = config.tool_mode;
+ 
+   // Create memory system first
++  REX_SWITCH_CKPT("memory_begin");
+   memory_ = std::make_unique<memory::Memory>();
+   if (!memory_->Initialize()) {
++    REX_SWITCH_CKPT("memory_fail");
+     return fail(X_STATUS_UNSUCCESSFUL, "memory init failed");
+   }
++  REX_SWITCH_CKPT("memory_ok");
+ 
+   export_resolver_ = std::make_unique<runtime::ExportResolver>();
+ 
+@@ -154,6 +178,7 @@ X_STATUS Runtime::Setup(RuntimeConfig config) {
+   if (config.kernel_init) {
+     config.kernel_init(this, kernel_state_.get());
+   }
++  REX_SWITCH_CKPT("kernel_ok");
+ 
+   // Initialize the APU (Audio Processing Unit) from injected config
+   if (config.audio_factory) {
+@@ -169,11 +194,14 @@ X_STATUS Runtime::Setup(RuntimeConfig config) {
+       }
+     }
+   }
++  REX_SWITCH_CKPT("audio_ok");
+ 
+   // Set up VFS: game_data_root as game:/d:, update_data_root as update:
+   if (!SetupVfs()) {
++    REX_SWITCH_CKPT("vfs_fail");
+     return fail(X_STATUS_UNSUCCESSFUL, "VFS setup failed");
+   }
++  REX_SWITCH_CKPT("vfs_ok");
+ 
+   // Skip GPU initialization in tool mode (for analysis tools like codegen)
+   if (tool_mode_) {
+@@ -184,13 +212,16 @@ X_STATUS Runtime::Setup(RuntimeConfig config) {
+ 
+   // Initialize GPU from injected config
+   if (config.graphics) {
++    REX_SWITCH_CKPT("gpu_begin");
+     graphics_system_ = std::move(config.graphics);
+     bool with_presentation = (app_context_ != nullptr);
+     X_STATUS gpu_status = graphics_system_->Setup(function_dispatcher_.get(), kernel_state_.get(),
+                                                   app_context_, with_presentation);
+     if (XFAILED(gpu_status)) {
++      REX_SWITCH_CKPT_HEX("gpu_fail", gpu_status);
+       return fail(gpu_status, "GPU setup failed");
+     }
++    REX_SWITCH_CKPT("gpu_ok");
+     REXSYS_DEBUG("GPU system initialized (presentation={})", with_presentation);
+   } else {
+     REXSYS_DEBUG("Runtime initialized without graphics system (native rendering mode)");
+@@ -211,13 +242,16 @@ X_STATUS Runtime::Setup(const rex::PPCImageInfo& image_info, RuntimeConfig confi
+   folded_ranges_ = image_info.folded_ranges;
+   folded_hash_ = image_info.folded_hash;
+ 
++  REX_SWITCH_CKPT("functable_begin");
+   if (!function_dispatcher_->InitializeFunctionTable(image_info.code_base, image_info.code_size,
+                                                      image_info.image_base, image_info.image_size,
+                                                      /*is_entrypoint=*/true)) {
++    REX_SWITCH_CKPT("functable_fail");
+     REXSYS_ERROR("Failed to initialize function table");
+     Shutdown();
+     return X_STATUS_UNSUCCESSFUL;
+   }
++  REX_SWITCH_CKPT("functable_ok");
+ 
+   if (image_info.func_mappings) {
+     int count = 0;
+@@ -306,14 +340,32 @@ uint8_t* Runtime::virtual_membase() const {
+   return memory_ ? memory_->virtual_membase() : nullptr;
+ }
+ 
++#if REX_PLATFORM_SWITCH
++std::filesystem::path ResolveHostPath(const std::filesystem::path& p) {
++  if (p.empty()) return p;
++  const std::string s = p.string();
++  if (!s.empty() && (s[0] == '/' || s.find(":/") != std::string::npos)) {
++    return p;
++  }
++  std::error_code ec;
++  auto abs = std::filesystem::absolute(p, ec);
++  return ec ? p : abs;
++}
++#else
++std::filesystem::path ResolveHostPath(const std::filesystem::path& p) {
++  return std::filesystem::absolute(p);
++}
++#endif
++
+ bool Runtime::SetupVfs() {
+   if (game_data_root_.empty()) {
+     REXSYS_WARN("Runtime::SetupVfs: No game_data_root specified, skipping VFS setup");
+     return true;
+   }
+ 
+-  auto abs_game_root = std::filesystem::absolute(game_data_root_);
+-  if (!std::filesystem::exists(abs_game_root)) {
++  auto abs_game_root = ResolveHostPath(game_data_root_);
++  std::error_code exists_ec;
++  if (!std::filesystem::exists(abs_game_root, exists_ec)) {
+     REXSYS_ERROR("Runtime::SetupVfs: game_data_root does not exist: {}",
+                  rex::path_to_utf8(abs_game_root));
+     return false;
+@@ -340,8 +392,9 @@ bool Runtime::SetupVfs() {
+ 
+   // Mount update_data_root as update:\ if provided
+   if (!update_data_root_.empty()) {
+-    auto abs_update_root = std::filesystem::absolute(update_data_root_);
+-    if (std::filesystem::exists(abs_update_root)) {
++    auto abs_update_root = ResolveHostPath(update_data_root_);
++    std::error_code upd_ec;
++    if (std::filesystem::exists(abs_update_root, upd_ec)) {
+       auto update_mount = "\\Device\\Harddisk0\\PartitionUpdate";
+       auto update_device =
+           std::make_unique<rex::filesystem::HostPathDevice>(update_mount, abs_update_root, true);
+@@ -357,7 +410,7 @@ bool Runtime::SetupVfs() {
+   // don't tolerate a device-not-found result even though the data itself is
+   // disposable.
+   if (!cache_root_.empty()) {
+-    auto abs_cache_root = std::filesystem::absolute(cache_root_);
++    auto abs_cache_root = ResolveHostPath(cache_root_);
+     auto cache_mount = "\\Device\\Harddisk0\\Cache";
+     auto cache_device =
+         std::make_unique<rex::filesystem::HostPathDevice>(cache_mount, abs_cache_root, false);
+diff --git a/src/system/util/object_table.cpp b/src/system/util/object_table.cpp
+index 096d74c..25d8463 100644
+--- a/src/system/util/object_table.cpp
++++ b/src/system/util/object_table.cpp
+@@ -180,34 +180,35 @@ X_STATUS ObjectTable::RetainHandle(X_HANDLE handle) {
+ }
+ 
+ X_STATUS ObjectTable::ReleaseHandle(X_HANDLE handle) {
+-  auto global_lock = global_critical_region_.Acquire();
++  XObject* to_release = nullptr;
++  X_STATUS result = X_STATUS_SUCCESS;
++  {
++    auto global_lock = global_critical_region_.Acquire();
+ 
+-  ObjectTableEntry* entry = LookupTable(handle);
+-  if (!entry) {
+-    return X_STATUS_INVALID_HANDLE;
+-  }
++    ObjectTableEntry* entry = LookupTable(handle);
++    if (!entry) {
++      return X_STATUS_INVALID_HANDLE;
++    }
+ 
+-  if (--entry->handle_ref_count == 0) {
+-    // No more references. Remove it from the table.
+-    return RemoveHandle(handle);
++    if (--entry->handle_ref_count == 0) {
++      // No more references. Detach under lock, Release() outside global lock
++      // to avoid AB-BA deadlocks when object destructors touch kernel state.
++      result = RemoveHandleLocked(handle, &to_release);
++    }
+   }
+-
+-  // FIXME: Return a status code telling the caller it wasn't released
+-  // (but not a failure code)
+-  return X_STATUS_SUCCESS;
++  if (to_release) {
++    to_release->Release();
++  }
++  return result;
+ }
+ 
+-X_STATUS ObjectTable::RemoveHandle(X_HANDLE handle) {
+-  X_STATUS result = X_STATUS_SUCCESS;
+-
++X_STATUS ObjectTable::RemoveHandleLocked(X_HANDLE handle, XObject** out_to_release) {
++  if (out_to_release) *out_to_release = nullptr;
+   handle = TranslateHandle(handle);
+   if (!handle) {
+     return X_STATUS_INVALID_HANDLE;
+   }
+ 
+-  // The global lock first: the entry pointer stays valid only while it is
+-  // held (Resize moves the table).
+-  auto global_lock = global_critical_region_.Acquire();
+   ObjectTableEntry* entry = LookupTable(handle);
+   if (!entry) {
+     return X_STATUS_INVALID_HANDLE;
+@@ -231,13 +232,30 @@ X_STATUS ObjectTable::RemoveHandle(X_HANDLE handle) {
+     if (!object->name().empty()) {
+       RemoveNameMapping(object->name());
+     }
+-    // Release now that the object has been removed from the table.
+-    object->Release();
++    if (out_to_release) {
++      *out_to_release = object;
++    }
+   }
+ 
+   return X_STATUS_SUCCESS;
+ }
+ 
++X_STATUS ObjectTable::RemoveHandle(X_HANDLE handle) {
++  XObject* to_release = nullptr;
++  X_STATUS result = X_STATUS_SUCCESS;
++  {
++    // The global lock first: the entry pointer stays valid only while it is
++    // held (Resize moves the table).
++    auto global_lock = global_critical_region_.Acquire();
++    result = RemoveHandleLocked(handle, &to_release);
++  }
++  // Release outside global_critical_region_ so destructors cannot deadlock.
++  if (to_release) {
++    to_release->Release();
++  }
++  return result;
++}
++
+ std::vector<object_ref<XObject>> ObjectTable::GetAllObjects() {
+   auto lock = global_critical_region_.Acquire();
+   std::vector<object_ref<XObject>> results;
+@@ -254,16 +272,21 @@ std::vector<object_ref<XObject>> ObjectTable::GetAllObjects() {
+ }
+ 
+ void ObjectTable::PurgeAllObjects() {
+-  auto lock = global_critical_region_.Acquire();
+-  for (uint32_t slot = 0; slot < table_capacity_; slot++) {
+-    auto& entry = table_[slot];
+-    if (entry.object && !entry.object->is_host_object()) {
+-      entry.handle_ref_count = 0;
+-      entry.object->Release();
+-
+-      entry.object = nullptr;
++  std::vector<XObject*> to_release;
++  {
++    auto lock = global_critical_region_.Acquire();
++    for (uint32_t slot = 0; slot < table_capacity_; slot++) {
++      auto& entry = table_[slot];
++      if (entry.object && !entry.object->is_host_object()) {
++        entry.handle_ref_count = 0;
++        to_release.push_back(entry.object);
++        entry.object = nullptr;
++      }
+     }
+   }
++  for (XObject* obj : to_release) {
++    obj->Release();
++  }
+ }
+ 
+ ObjectTable::ObjectTableEntry* ObjectTable::LookupTable(X_HANDLE handle) {
+diff --git a/src/system/xam/content_manager.cpp b/src/system/xam/content_manager.cpp
+index 8236686..730e838 100644
+--- a/src/system/xam/content_manager.cpp
++++ b/src/system/xam/content_manager.cpp
+@@ -69,7 +69,8 @@ ContentPackage::~ContentPackage() {
+ }
+ 
+ void ContentPackage::LoadPackageLicenseMask(const std::filesystem::path header_path) {
+-  if (!std::filesystem::exists(header_path)) {
++  std::error_code ec;
++  if (!std::filesystem::exists(header_path, ec)) {
+     return;
+   }
+ 
+@@ -78,8 +79,8 @@ void ContentPackage::LoadPackageLicenseMask(const std::filesystem::path header_p
+     return;
+   }
+ 
+-  auto file_size = std::filesystem::file_size(header_path);
+-  if (file_size < sizeof(XCONTENT_AGGREGATE_DATA) + sizeof(license_)) {
++  auto file_size = std::filesystem::file_size(header_path, ec);
++  if (ec || file_size < sizeof(XCONTENT_AGGREGATE_DATA) + sizeof(license_)) {
+     fclose(file);
+     return;
+   }
+@@ -208,7 +209,8 @@ std::vector<XCONTENT_AGGREGATE_DATA> ContentManager::ListContent(uint32_t device
+ std::unique_ptr<ContentPackage> ContentManager::ResolvePackage(
+     const std::string_view root_name, uint64_t xuid, const XCONTENT_AGGREGATE_DATA& data) {
+   auto package_path = ResolvePackagePath(xuid, data);
+-  if (IsHiddenPackage(data) || !std::filesystem::exists(package_path)) {
++  std::error_code ec;
++  if (IsHiddenPackage(data) || !std::filesystem::exists(package_path, ec)) {
+     return nullptr;
+   }
+   auto package = std::make_unique<ContentPackage>(kernel_state_, root_name, data, package_path);
+@@ -220,7 +222,8 @@ bool ContentManager::ContentExists(uint64_t xuid, const XCONTENT_AGGREGATE_DATA&
+     return false;
+   }
+   auto path = ResolvePackagePath(xuid, data);
+-  return std::filesystem::exists(path);
++  std::error_code ec;
++  return std::filesystem::exists(path, ec);
+ }
+ 
+ X_RESULT ContentManager::WriteContentHeaderFile(uint64_t xuid, XCONTENT_AGGREGATE_DATA data,
+@@ -237,8 +240,9 @@ X_RESULT ContentManager::WriteContentHeaderFile(uint64_t xuid, XCONTENT_AGGREGAT
+       ResolvePackageHeaderPath(data.file_name(), used_xuid, data.title_id, data.content_type);
+   auto parent_path = header_path.parent_path();
+ 
+-  if (!std::filesystem::exists(parent_path)) {
+-    if (!std::filesystem::create_directories(parent_path)) {
++  std::error_code ec;
++  if (!std::filesystem::exists(parent_path, ec)) {
++    if (!rex::filesystem::CreateDirectories(parent_path)) {
+       return X_ERROR_ACCESS_DENIED;
+     }
+   }
+@@ -263,7 +267,8 @@ X_RESULT ContentManager::ReadContentHeaderFile(const std::string_view file_name,
+   auto header_file_path = ResolvePackageHeaderPath(file_name, xuid, title_id, content_type);
+   constexpr uint32_t header_size = sizeof(XCONTENT_AGGREGATE_DATA);
+ 
+-  if (!std::filesystem::exists(header_file_path)) {
++  std::error_code ec;
++  if (!std::filesystem::exists(header_file_path, ec)) {
+     return X_ERROR_FILE_NOT_FOUND;
+   }
+ 
+@@ -272,8 +277,8 @@ X_RESULT ContentManager::ReadContentHeaderFile(const std::string_view file_name,
+     return X_ERROR_FILE_NOT_FOUND;
+   }
+ 
+-  auto file_size = std::filesystem::file_size(header_file_path);
+-  if (file_size < header_size) {
++  auto file_size = std::filesystem::file_size(header_file_path, ec);
++  if (ec || file_size < header_size) {
+     fclose(file);
+     return X_ERROR_FILE_NOT_FOUND;
+   }
+@@ -316,10 +321,11 @@ X_RESULT ContentManager::CreateContent(const std::string_view root_name, uint64_
+   }
+ 
+   auto package_path = ResolvePackagePath(xuid, data);
+-  if (std::filesystem::exists(package_path)) {
++  std::error_code ec;
++  if (std::filesystem::exists(package_path, ec)) {
+     return X_ERROR_ALREADY_EXISTS;
+   }
+-  if (!std::filesystem::create_directories(package_path)) {
++  if (!rex::filesystem::CreateDirectories(package_path)) {
+     return X_ERROR_ACCESS_DENIED;
+   }
+   auto package = ResolvePackage(root_name, xuid, data);
+@@ -396,7 +402,8 @@ X_RESULT ContentManager::OpenContent(const std::string_view root_name, uint64_t
+   }
+ 
+   auto package_path = ResolvePackagePath(xuid, data);
+-  if (!std::filesystem::exists(package_path)) {
++  std::error_code ec;
++  if (!std::filesystem::exists(package_path, ec)) {
+     return X_ERROR_FILE_NOT_FOUND;
+   }
+   auto package = ResolvePackage(root_name, xuid, data);
+@@ -438,8 +445,10 @@ X_RESULT ContentManager::GetContentThumbnail(uint64_t xuid, const XCONTENT_AGGRE
+   auto global_lock = global_critical_region_.Acquire();
+   auto package_path = ResolvePackagePath(xuid, data);
+   auto thumb_path = package_path / kThumbnailFileName;
+-  if (std::filesystem::exists(thumb_path)) {
++  std::error_code ec;
++  if (std::filesystem::exists(thumb_path, ec)) {
+     auto file = rex::filesystem::OpenFile(thumb_path, "rb");
++    if (!file) return X_ERROR_FILE_NOT_FOUND;
+     fseek(file, 0, SEEK_END);
+     size_t file_len = ftell(file);
+     fseek(file, 0, SEEK_SET);
+@@ -456,8 +465,9 @@ X_RESULT ContentManager::SetContentThumbnail(uint64_t xuid, const XCONTENT_AGGRE
+                                              std::vector<uint8_t> buffer) {
+   auto global_lock = global_critical_region_.Acquire();
+   auto package_path = ResolvePackagePath(xuid, data);
+-  std::filesystem::create_directories(package_path);
+-  if (std::filesystem::exists(package_path)) {
++  std::error_code ec;
++  std::filesystem::create_directories(package_path, ec);
++  if (std::filesystem::exists(package_path, ec)) {
+     auto thumb_path = package_path / kThumbnailFileName;
+     auto file = rex::filesystem::OpenFile(thumb_path, "wb");
+     fwrite(buffer.data(), 1, buffer.size(), file);
+@@ -636,8 +646,7 @@ static X_RESULT ExtractEntry(rex::filesystem::Entry* entry,
+   }
+ 
+   // Ensure parent directory exists
+-  std::error_code ec;
+-  std::filesystem::create_directories(dest_path.parent_path(), ec);
++  rex::filesystem::CreateDirectories(dest_path.parent_path());
+ 
+   rex::filesystem::File* in_file = nullptr;
+   X_STATUS status = entry->Open(rex::filesystem::FileAccess::kFileReadData, &in_file);
+@@ -674,7 +683,8 @@ static X_RESULT ExtractEntry(rex::filesystem::Entry* entry,
+ }
+ 
+ X_RESULT ContentManager::InstallContent(const std::filesystem::path& package_path) {
+-  if (!std::filesystem::exists(package_path)) {
++  std::error_code exists_ec;
++  if (!std::filesystem::exists(package_path, exists_ec)) {
+     return X_ERROR_FILE_NOT_FOUND;
+   }
+ 
+@@ -706,9 +716,7 @@ X_RESULT ContentManager::InstallContent(const std::filesystem::path& package_pat
+   auto install_path = ResolvePackagePath(0, content_data);
+ 
+   // Create destination directory
+-  std::error_code ec;
+-  std::filesystem::create_directories(install_path, ec);
+-  if (ec) {
++  if (!rex::filesystem::CreateDirectories(install_path)) {
+     return X_ERROR_ACCESS_DENIED;
+   }
+ 
+diff --git a/src/system/xam/user_profile.cpp b/src/system/xam/user_profile.cpp
+index 55db8fa..c8b746c 100644
+--- a/src/system/xam/user_profile.cpp
++++ b/src/system/xam/user_profile.cpp
+@@ -219,10 +219,15 @@ void UserProfile::SaveSetting(UserProfile::Setting* setting) {
+   if (setting->is_title_specific()) {
+     auto serialized_setting = setting->Serialize();
+     auto content_dir = kernel_state_->content_manager()->ResolveGameUserContentPath();
+-    std::filesystem::create_directories(content_dir);
++    rex::filesystem::CreateDirectories(content_dir);
+     auto setting_id = fmt::format("{:08X}", setting->setting_id);
+     auto file_path = content_dir / setting_id;
+     auto file = rex::filesystem::OpenFile(file_path, "wb");
++    if (!file) {
++      REXSYS_ERROR("Failed to open profile setting file for write: {}",
++                   rex::path_to_utf8(file_path));
++      return;
++    }
+     fwrite(serialized_setting.data(), 1, serialized_setting.size(), file);
+     fclose(file);
+   } else {
+diff --git a/src/system/xmemory.cpp b/src/system/xmemory.cpp
+index 907dcd4..e92c410 100644
+--- a/src/system/xmemory.cpp
++++ b/src/system/xmemory.cpp
+@@ -190,6 +190,16 @@ bool Memory::Initialize() {
+     return false;
+   }
+   mapping_base_ = views_.all_views[0];
++#elif REX_PLATFORM_SWITCH
++  // On Horizon OS, CreateFileMappingHandle reserved the 4.5 GiB guest ASLR
++  // window via virtmemFindAslr(..., 2 MiB); query its base via MapFileView.
++  mapping_base_ = reinterpret_cast<uint8_t*>(rex::memory::MapFileView(
++      mapping_, nullptr, 0, rex::memory::PageAccess::kNoAccess, 0));
++  if (!mapping_base_ || MapViews(mapping_base_)) {
++    REXSYS_ERROR("Unable to register Switch guest memory views.");
++    assert_always();
++    return false;
++  }
+ #else
+   // Attempt to create our views. This may fail at the first address
+   // we pick, so try a few times.
+@@ -249,11 +259,17 @@ bool Memory::Initialize() {
+                               memory::kMemoryAllocationReserve | memory::kMemoryAllocationCommit,
+                               memory::kMemoryProtectRead | memory::kMemoryProtectWrite);
+ 
++#if !REX_PLATFORM_SWITCH
+   // Pre-commit the physical memory range so the GPU can access it
+   // without page faults. Reference: xenia-canary 5f5be0668.
++  // On Nintendo Switch, eagerly committing 512 MiB up front exhausts Horizon OS
++  // AliasCode/DRAM before XEX & deko3d init; PhysicalHeap commits ranges on
++  // demand and guest_memory_switch::RexGmFaultIn lazily zero-commits 64 KiB
++  // slices if the GPU ever touches an unallocated physical page.
+   rex::memory::AllocFixed(heaps_.physical.TranslateRelative(0), heaps_.physical.heap_size(),
+                           rex::memory::AllocationType::kCommit,
+                           rex::memory::PageAccess::kReadWrite);
++#endif
+ 
+   // Install MMIO handler for physical address translation and MMIO ranges
+   mmio_handler_ = runtime::MMIOHandler::Install(
+diff --git a/src/system/xsocket.cpp b/src/system/xsocket.cpp
+index 2d13ac8..5738115 100644
+--- a/src/system/xsocket.cpp
++++ b/src/system/xsocket.cpp
+@@ -27,7 +27,11 @@
+ #else
+ #include <arpa/inet.h>
+ #include <netinet/in.h>
++#if !REX_PLATFORM_SWITCH
+ #include <netinet/ip.h>
++#else
++#include <cerrno>
++#endif
+ #include <sys/socket.h>
+ #endif
+ 
+@@ -54,13 +58,27 @@ X_STATUS XSocket::Initialize(AddressFamily af, Type type, Protocol proto) {
+ 
+   native_handle_ = socket(af, type, proto);
+   if (native_handle_ == -1) {
++#if REX_PLATFORM_SWITCH
++    // On Switch (offline / airplane mode / emulator without bsd:u), keep a
++    // benign offline stub socket so Xbox 360 DirectPlay/DNET transport probes
++    // (SPDT::Initialize) succeed instead of unwinding through DNET's buggy
++    // null-dereference cleanup path.
++    offline_stub_ = true;
++    return X_STATUS_SUCCESS;
++#else
+     return X_STATUS_UNSUCCESSFUL;
++#endif
+   }
+ 
+   return X_STATUS_SUCCESS;
+ }
+ 
+ X_STATUS XSocket::Close() {
++#if REX_PLATFORM_SWITCH
++  if (offline_stub_) {
++    return X_STATUS_SUCCESS;
++  }
++#endif
+   int ret = rex::net::socket_close(native_handle_);
+   if (ret != 0) {
+     return X_STATUS_UNSUCCESSFUL;
+@@ -76,6 +94,15 @@ X_STATUS XSocket::SetOption(uint32_t level, uint32_t optname, void* optval_ptr,
+     return X_STATUS_SUCCESS;
+   }
+ 
++#if REX_PLATFORM_SWITCH
++  if (offline_stub_) {
++    if (level == 0xFFFF && optname == 0x0020) {
++      broadcast_socket_ = true;
++    }
++    return X_STATUS_SUCCESS;
++  }
++#endif
++
+   int ret = setsockopt(native_handle_, level, optname, (char*)optval_ptr, optlen);
+   if (ret < 0) {
+     // TODO: WSAGetLastError()
+@@ -91,6 +118,14 @@ X_STATUS XSocket::SetOption(uint32_t level, uint32_t optname, void* optval_ptr,
+ }
+ 
+ X_STATUS XSocket::IOControl(uint32_t cmd, uint8_t* arg_ptr) {
++#if REX_PLATFORM_SWITCH
++  if (offline_stub_) {
++    if (arg_ptr && cmd == 0x4004667Fu) {  // FIONREAD
++      std::memset(arg_ptr, 0, sizeof(uint32_t));
++    }
++    return X_STATUS_SUCCESS;
++  }
++#endif
+   int ret = rex::net::socket_ioctl(native_handle_, cmd, arg_ptr);
+   if (ret < 0) {
+     // TODO: Get last error
+@@ -101,6 +136,11 @@ X_STATUS XSocket::IOControl(uint32_t cmd, uint8_t* arg_ptr) {
+ }
+ 
+ X_STATUS XSocket::Connect(N_XSOCKADDR* name, int name_len) {
++#if REX_PLATFORM_SWITCH
++  if (offline_stub_) {
++    return X_STATUS_UNSUCCESSFUL;
++  }
++#endif
+   int ret = connect(native_handle_, (sockaddr*)name, name_len);
+   if (ret < 0) {
+     return X_STATUS_UNSUCCESSFUL;
+@@ -110,6 +150,13 @@ X_STATUS XSocket::Connect(N_XSOCKADDR* name, int name_len) {
+ }
+ 
+ X_STATUS XSocket::Bind(N_XSOCKADDR_IN* name, int name_len) {
++#if REX_PLATFORM_SWITCH
++  if (offline_stub_) {
++    bound_ = true;
++    bound_port_ = name ? static_cast<uint16_t>(name->sin_port) : 0;
++    return X_STATUS_SUCCESS;
++  }
++#endif
+   int ret = bind(native_handle_, (sockaddr*)name, name_len);
+   if (ret < 0) {
+     return X_STATUS_UNSUCCESSFUL;
+@@ -122,6 +169,11 @@ X_STATUS XSocket::Bind(N_XSOCKADDR_IN* name, int name_len) {
+ }
+ 
+ X_STATUS XSocket::Listen(int backlog) {
++#if REX_PLATFORM_SWITCH
++  if (offline_stub_) {
++    return X_STATUS_SUCCESS;
++  }
++#endif
+   int ret = listen(native_handle_, backlog);
+   if (ret < 0) {
+     return X_STATUS_UNSUCCESSFUL;
+@@ -131,6 +183,17 @@ X_STATUS XSocket::Listen(int backlog) {
+ }
+ 
+ object_ref<XSocket> XSocket::Accept(N_XSOCKADDR* name, int* name_len) {
++#if REX_PLATFORM_SWITCH
++  if (offline_stub_) {
++    if (name && name_len && *name_len > 0) {
++      std::memset(name, 0, *name_len);
++    }
++    if (name_len) {
++      *name_len = 0;
++    }
++    return nullptr;
++  }
++#endif
+   sockaddr n_sockaddr;
+   socklen_t n_name_len = sizeof(sockaddr);
+   uintptr_t ret = accept(native_handle_, &n_sockaddr, &n_name_len);
+@@ -154,15 +217,32 @@ object_ref<XSocket> XSocket::Accept(N_XSOCKADDR* name, int* name_len) {
+ }
+ 
+ int XSocket::Shutdown(int how) {
++#if REX_PLATFORM_SWITCH
++  if (offline_stub_) {
++    return 0;
++  }
++#endif
+   return shutdown(native_handle_, how);
+ }
+ 
+ int XSocket::Recv(uint8_t* buf, uint32_t buf_len, uint32_t flags) {
++#if REX_PLATFORM_SWITCH
++  if (offline_stub_) {
++    errno = EAGAIN;
++    return -1;
++  }
++#endif
+   return recv(native_handle_, reinterpret_cast<char*>(buf), buf_len, flags);
+ }
+ 
+ int XSocket::RecvFrom(uint8_t* buf, uint32_t buf_len, uint32_t flags, N_XSOCKADDR_IN* from,
+                       uint32_t* from_len) {
++#if REX_PLATFORM_SWITCH
++  if (offline_stub_) {
++    errno = EAGAIN;
++    return -1;
++  }
++#endif
+   // Pop from secure packets first
+   // TODO(DrChat): Enable when I commit XNet
+   /*
+@@ -205,11 +285,21 @@ int XSocket::RecvFrom(uint8_t* buf, uint32_t buf_len, uint32_t flags, N_XSOCKADD
+ }
+ 
+ int XSocket::Send(const uint8_t* buf, uint32_t buf_len, uint32_t flags) {
++#if REX_PLATFORM_SWITCH
++  if (offline_stub_) {
++    return (type_ == X_SOCK_DGRAM) ? static_cast<int>(buf_len) : -1;
++  }
++#endif
+   return send(native_handle_, reinterpret_cast<const char*>(buf), buf_len, flags);
+ }
+ 
+ int XSocket::SendTo(uint8_t* buf, uint32_t buf_len, uint32_t flags, N_XSOCKADDR_IN* to,
+                     uint32_t to_len) {
++#if REX_PLATFORM_SWITCH
++  if (offline_stub_) {
++    return (type_ == X_SOCK_DGRAM) ? static_cast<int>(buf_len) : -1;
++  }
++#endif
+   // Send 2 copies of the packet: One to XNet (for network security) and an
+   // unencrypted copy for other Xenia hosts.
+   // TODO(DrChat): Enable when I commit XNet.
+diff --git a/src/system/xthread.cpp b/src/system/xthread.cpp
+index 9b5c4de..644eb71 100644
+--- a/src/system/xthread.cpp
++++ b/src/system/xthread.cpp
+@@ -330,7 +330,9 @@ XThread* XThread::GetCurrentThread() {
+   return thread;
+ }
+ 
+-void XThread::CheckTitleTermination() {
++std::atomic<bool> XThread::title_terminating_fast_{false};
++
++void XThread::CheckTitleTerminationSlow() {
+   XThread* self = GetBoundCurrentXThread();
+   if (self && self->is_guest_thread() && self->is_running() &&
+       self->kernel_state()->is_terminating_title()) {
+@@ -1274,7 +1276,7 @@ X_STATUS XThread::Resume(uint32_t* out_suspend_count) {
+     *out_suspend_count = previous_suspend_count;
+   }
+   return thread_->Resume(&unused_host_suspend_count) ? X_STATUS_SUCCESS : X_STATUS_UNSUCCESSFUL;
+-#elif REX_PLATFORM_LINUX || REX_PLATFORM_MAC
++#elif REX_PLATFORM_LINUX || REX_PLATFORM_MAC || REX_PLATFORM_SWITCH
+   bool should_resume_host = false;
+   {
+     std::lock_guard<std::mutex> lock(suspend_mutex_);
+@@ -1327,7 +1329,7 @@ X_STATUS XThread::Suspend(uint32_t* out_suspend_count) {
+   return thread_->Suspend(&unused_host_suspend_count) ? X_STATUS_SUCCESS : X_STATUS_UNSUCCESSFUL;
+ }
+ 
+-#if REX_PLATFORM_LINUX || REX_PLATFORM_MAC
++#if REX_PLATFORM_LINUX || REX_PLATFORM_MAC || REX_PLATFORM_SWITCH
+ uint32_t XThread::SelfSuspend() {
+   auto guest_thread = guest_object<X_KTHREAD>();
+   std::unique_lock<std::mutex> lock(suspend_mutex_);
+diff --git a/thirdparty/CMakeLists.txt b/thirdparty/CMakeLists.txt
+index c460603..4ef5861 100644
+--- a/thirdparty/CMakeLists.txt
++++ b/thirdparty/CMakeLists.txt
+@@ -126,7 +126,7 @@ target_compile_options(aes128 PRIVATE -w)
+ 
+ # libmspack - LZX decompression (only lzxd.c needed for XEX decompression)
+ # Uses cabextract version which has all needed headers in one place
+-set(MSPACK_DIR "${CMAKE_CURRENT_SOURCE_DIR}/libmspack/cabextract/mspack")
++set(MSPACK_DIR "${CMAKE_CURRENT_SOURCE_DIR}/libmspack/libmspack/mspack")
+ add_library(mspack STATIC
+     ${MSPACK_DIR}/lzxd.c
+ )

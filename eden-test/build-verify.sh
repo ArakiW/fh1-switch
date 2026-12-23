@@ -17,9 +17,11 @@ BUILD_TUS="system_runtime_marks system_xmemory_marks core_memory_posix_switch \
  core_mman_switch core_filesystem_posix host_path_device \
  core_mapped_memory_posix system_xex_module system_user_module \
  filesystem_host_path_entry \
+ system_mmio_handler \
  system_kernel_state system_xthread system_xthread_switch \
  system_xmodule system_xobject system_util_object_table \
  system_xdbf_utils kernel_xboxkrnl_memory kernel_xboxkrnl_threading \
+ kernel_xboxkrnl_xboxkrnl_rtl \
  kernel_crt_threading system_thread_state \
  main hostptr_scan handle_census waiter_search guest_gap \
  kHostTable kHostTable_xmedia kHostTable_speech module_registry \
