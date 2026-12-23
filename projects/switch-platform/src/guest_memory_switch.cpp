@@ -43,16 +43,18 @@ struct LoopbackProcHandleCtx {
 
 void LoopbackProcHandleReceiver(void* arg) {
   auto* ctx = static_cast<LoopbackProcHandleCtx*>(arg);
+  void* tls = armGetTls();
+  hipcMakeRequestInline(tls);
   s32 idx = -1;
   ctx->recv_rc = svcReplyAndReceive(&idx, &ctx->server, 1, INVALID_HANDLE, UINT64_MAX);
   if (R_SUCCEEDED(ctx->recv_rc)) {
-    HipcParsedRequest req = hipcParseRequest(armGetTls());
+    HipcParsedRequest req = hipcParseRequest(tls);
     if (req.meta.num_copy_handles >= 1u && req.data.copy_handles != nullptr) {
       ctx->result_handle = req.data.copy_handles[0];
     }
     HipcMetadata rmeta{};
     rmeta.type = 0;
-    hipcMakeRequest(armGetTls(), rmeta);
+    hipcMakeRequest(tls, rmeta);
     s32 dummy = -1;
     svcReplyAndReceive(&dummy, nullptr, 0, ctx->server, 0);
   }
@@ -60,6 +62,89 @@ void LoopbackProcHandleReceiver(void* arg) {
     svcCloseHandle(ctx->server);
     ctx->server = INVALID_HANDLE;
   }
+}
+
+// Zero-initialized POD state safe to touch inside __appInit() BEFORE
+// __libc_init_array runs C++ global constructors and BEFORE libnx's
+// smInitialize() consumes Horizon OS ResourceLimitGroup_Application's single
+// LimitableResource_SessionCountMax (1/1) slot!
+// Note: __libnx_init() has already run envSetup, newlibSetup, virtmemSetup,
+// __libnx_initheap, and __libnx_init_thread before calling __appInit(), so
+// passing stack_mem=nullptr to threadCreate allocates (stack_sz + tls_sz +
+// reent_sz) on MemType_Heap automatically regardless of .tbss TLS size.
+volatile uint32_t g_early_own_proc_handle = INVALID_HANDLE;
+volatile uint32_t g_early_own_proc_ran = 0;
+volatile uint32_t g_early_own_proc_from_env = 0;
+volatile uint32_t g_early_own_proc_create_rc = 0;
+volatile uint32_t g_early_own_proc_thread_rc = 0;
+volatile uint32_t g_early_own_proc_send_rc = 0;
+volatile uint32_t g_early_own_proc_recv_rc = 0;
+
+bool RunLoopbackOwnProcExchange(void* stack_mem, size_t stack_size,
+                                Handle* out_handle,
+                                Result* out_create_rc,
+                                Result* out_thread_rc,
+                                Result* out_send_rc,
+                                Result* out_recv_rc) {
+  *out_handle = INVALID_HANDLE;
+  *out_create_rc = 0;
+  *out_thread_rc = 0;
+  *out_send_rc = 0;
+  *out_recv_rc = 0;
+
+  Handle server = INVALID_HANDLE;
+  Handle client = INVALID_HANDLE;
+  const Result rc_sess = svcCreateSession(&server, &client, 0, 0);
+  *out_create_rc = rc_sess;
+  if (R_FAILED(rc_sess)) {
+    return false;
+  }
+
+  LoopbackProcHandleCtx lctx{};
+  lctx.server = server;
+  Thread thr{};
+  const Result rc_thr =
+      threadCreate(&thr, LoopbackProcHandleReceiver, &lctx, stack_mem, stack_size, 0x2C, -2);
+  if (R_FAILED(rc_thr)) {
+    *out_thread_rc = rc_thr;
+    svcCloseHandle(client);
+    svcCloseHandle(server);
+    return false;
+  }
+  const Result rc_start = threadStart(&thr);
+  if (R_FAILED(rc_start)) {
+    *out_thread_rc = rc_start;
+    threadClose(&thr);
+    svcCloseHandle(client);
+    svcCloseHandle(server);
+    return false;
+  }
+
+  HipcMetadata smeta{};
+  smeta.type = 4;  // CmifCommandType_Request
+  smeta.num_copy_handles = 1;
+  HipcRequest req = hipcMakeRequest(armGetTls(), smeta);
+  req.copy_handles[0] = CUR_PROCESS_HANDLE;
+  const Result rc_send = svcSendSyncRequest(client);
+  *out_send_rc = rc_send;
+
+  // Close client BEFORE joining receiver so both ends of the loopback KSession
+  // are synchronously finalized and LimitableResource_SessionCountMax returns
+  // to 0/1 immediately before smInitialize() runs!
+  svcCloseHandle(client);
+  threadWaitForExit(&thr);
+  threadClose(&thr);
+  if (lctx.server != INVALID_HANDLE) {
+    svcCloseHandle(lctx.server);
+    lctx.server = INVALID_HANDLE;
+  }
+  *out_recv_rc = lctx.recv_rc;
+
+  if (lctx.result_handle != INVALID_HANDLE && lctx.result_handle != CUR_PROCESS_HANDLE) {
+    *out_handle = lctx.result_handle;
+    return true;
+  }
+  return false;
 }
 
 std::atomic<uint32_t> g_cached_own_proc{0};
@@ -205,6 +290,41 @@ void LogGuestMemError(const char* tag, uintptr_t addr, size_t len,
 
 }  // namespace
 
+extern "C" void fh1_acquire_own_process_handle_early() {
+  if (g_early_own_proc_ran) return;
+  g_early_own_proc_ran = 1;
+
+  const Handle env_h = envGetOwnProcessHandle();
+  if (env_h != INVALID_HANDLE) {
+    g_early_own_proc_from_env = 1;
+    g_early_own_proc_handle = static_cast<uint32_t>(env_h);
+    return;
+  }
+
+  Handle h = INVALID_HANDLE;
+  Result create_rc = 0, thread_rc = 0, send_rc = 0, recv_rc = 0;
+  if (RunLoopbackOwnProcExchange(nullptr, 0x10000,
+                                 &h, &create_rc, &thread_rc, &send_rc, &recv_rc)) {
+    g_early_own_proc_handle = static_cast<uint32_t>(h);
+  }
+  g_early_own_proc_create_rc = static_cast<uint32_t>(create_rc);
+  g_early_own_proc_thread_rc = static_cast<uint32_t>(thread_rc);
+  g_early_own_proc_send_rc = static_cast<uint32_t>(send_rc);
+  g_early_own_proc_recv_rc = static_cast<uint32_t>(recv_rc);
+}
+
+EarlyOwnProcProbe GetEarlyOwnProcProbe() {
+  EarlyOwnProcProbe p{};
+  p.ran = (g_early_own_proc_ran != 0);
+  p.from_env = (g_early_own_proc_from_env != 0);
+  p.handle = g_early_own_proc_handle;
+  p.create_rc = g_early_own_proc_create_rc;
+  p.thread_rc = g_early_own_proc_thread_rc;
+  p.send_rc = g_early_own_proc_send_rc;
+  p.recv_rc = g_early_own_proc_recv_rc;
+  return p;
+}
+
 uint32_t AcquireOwnProcessHandle() {
   const uint32_t fast = g_cached_own_proc.load(std::memory_order_acquire);
   if (fast != INVALID_HANDLE) {
@@ -216,6 +336,11 @@ uint32_t AcquireOwnProcessHandle() {
   if (again != INVALID_HANDLE) {
     return again;
   }
+  if (g_early_own_proc_handle != INVALID_HANDLE) {
+    const uint32_t eh = g_early_own_proc_handle;
+    g_cached_own_proc.store(eh, std::memory_order_release);
+    return eh;
+  }
   const Handle env_h = envGetOwnProcessHandle();
   if (env_h != INVALID_HANDLE) {
     g_cached_own_proc.store(static_cast<uint32_t>(env_h), std::memory_order_release);
@@ -226,82 +351,58 @@ uint32_t AcquireOwnProcessHandle() {
   }
   g_own_proc_probed = true;
 
-  // Standalone NSP path (no hbmenu Title Takeover): Horizon OS kernel forbids
-  // CUR_PROCESS_HANDLE (0xFFFF8001) on SVC 0x73-0x78, so acquire a real
-  // KProcess handle via the standard nx-hbloader loopback IPC session trick.
-  Handle server = INVALID_HANDLE;
-  Handle client = INVALID_HANDLE;
-  const Result rc_sess = svcCreateSession(&server, &client, 0, 0);
-  if (R_FAILED(rc_sess)) {
-    char buf[128];
-    std::snprintf(buf, sizeof(buf),
-                  "[fh1-switch] gm.own_proc.loopback create_session_failed rc=0x%08X",
-                  static_cast<unsigned>(rc_sess));
-    fh1_switch_boot_log_line(buf);
-    return INVALID_HANDLE;
+  // Fallback path (when called without __wrap___appInit, e.g. selftest NRO/NSO):
+  // If sm: currently occupies ResourceLimitGroup_Application's single
+  // SessionCountMax (1/1) slot and svcCreateSession returns 0x00010801
+  // (ResultLimitReached), temporarily release sm via smExit(), acquire the real
+  // KProcess handle, synchronously close both session ends, then re-open sm!
+  Handle h = INVALID_HANDLE;
+  Result rc_create = 0, rc_thr = 0, rc_send = 0, rc_recv = 0;
+  bool ok = RunLoopbackOwnProcExchange(nullptr, 0x10000, &h, &rc_create, &rc_thr, &rc_send, &rc_recv);
+  bool released_sm = false;
+  if (!ok && rc_create == static_cast<Result>(0x00010801u)) {
+    smExit();
+    released_sm = true;
+    for (int retry = 0; retry < 15 && !ok; ++retry) {
+      if (retry > 0) svcSleepThread(2'000'000ULL);
+      ok = RunLoopbackOwnProcExchange(nullptr, 0x10000, &h, &rc_create, &rc_thr, &rc_send, &rc_recv);
+      if (rc_create != static_cast<Result>(0x00010801u)) break;
+    }
+  }
+  if (released_sm) {
+    const Result rc_sm = smInitialize();
+    if (R_FAILED(rc_sm)) {
+      char sbuf[128];
+      std::snprintf(sbuf, sizeof(sbuf),
+                    "[fh1-switch] gm.own_proc.loopback sm_reinit_failed rc=0x%08X",
+                    static_cast<unsigned>(rc_sm));
+      fh1_switch_boot_log_line(sbuf);
+    }
   }
 
-  LoopbackProcHandleCtx lctx{};
-  lctx.server = server;
-  Thread thr{};
-  const Result rc_thr =
-      threadCreate(&thr, LoopbackProcHandleReceiver, &lctx, nullptr, 0x10000, 0x2C, -2);
-  if (R_FAILED(rc_thr)) {
-    svcCloseHandle(client);
-    svcCloseHandle(server);
-    char buf[128];
+  if (ok && h != INVALID_HANDLE) {
+    char buf[192];
     std::snprintf(buf, sizeof(buf),
-                  "[fh1-switch] gm.own_proc.loopback thread_create_failed rc=0x%08X",
-                  static_cast<unsigned>(rc_thr));
-    fh1_switch_boot_log_line(buf);
-    return INVALID_HANDLE;
-  }
-  const Result rc_start = threadStart(&thr);
-  if (R_FAILED(rc_start)) {
-    threadClose(&thr);
-    svcCloseHandle(client);
-    svcCloseHandle(server);
-    char buf[128];
-    std::snprintf(buf, sizeof(buf),
-                  "[fh1-switch] gm.own_proc.loopback thread_start_failed rc=0x%08X",
-                  static_cast<unsigned>(rc_start));
-    fh1_switch_boot_log_line(buf);
-    return INVALID_HANDLE;
-  }
-
-  HipcMetadata smeta{};
-  smeta.type = 4;  // CmifCommandType_Request
-  smeta.num_copy_handles = 1;
-  HipcRequest req = hipcMakeRequest(armGetTls(), smeta);
-  req.copy_handles[0] = CUR_PROCESS_HANDLE;
-  const Result rc_send = svcSendSyncRequest(client);
-
-  threadWaitForExit(&thr);
-  threadClose(&thr);
-  svcCloseHandle(client);
-  if (lctx.server != INVALID_HANDLE) {
-    svcCloseHandle(lctx.server);
-    lctx.server = INVALID_HANDLE;
-  }
-
-  if (lctx.result_handle != INVALID_HANDLE && lctx.result_handle != CUR_PROCESS_HANDLE) {
-    char buf[160];
-    std::snprintf(buf, sizeof(buf),
-                  "[fh1-switch] gm.own_proc.loopback ok=1 handle=0x%X send_rc=0x%08X recv_rc=0x%08X",
-                  static_cast<unsigned>(lctx.result_handle),
+                  "[fh1-switch] gm.own_proc.loopback ok=1 handle=0x%X released_sm=%d "
+                  "create_rc=0x%08X send_rc=0x%08X recv_rc=0x%08X",
+                  static_cast<unsigned>(h), released_sm ? 1 : 0,
+                  static_cast<unsigned>(rc_create),
                   static_cast<unsigned>(rc_send),
-                  static_cast<unsigned>(lctx.recv_rc));
+                  static_cast<unsigned>(rc_recv));
     fh1_switch_boot_log_line(buf);
-    g_cached_own_proc.store(static_cast<uint32_t>(lctx.result_handle), std::memory_order_release);
-    return static_cast<uint32_t>(lctx.result_handle);
+    g_cached_own_proc.store(static_cast<uint32_t>(h), std::memory_order_release);
+    return static_cast<uint32_t>(h);
   }
 
-  char buf[160];
+  char buf[192];
   std::snprintf(buf, sizeof(buf),
-                "[fh1-switch] gm.own_proc.loopback ok=0 handle=0x%X send_rc=0x%08X recv_rc=0x%08X",
-                static_cast<unsigned>(lctx.result_handle),
+                "[fh1-switch] gm.own_proc.loopback ok=0 released_sm=%d "
+                "create_rc=0x%08X thr_rc=0x%08X send_rc=0x%08X recv_rc=0x%08X",
+                released_sm ? 1 : 0,
+                static_cast<unsigned>(rc_create),
+                static_cast<unsigned>(rc_thr),
                 static_cast<unsigned>(rc_send),
-                static_cast<unsigned>(lctx.recv_rc));
+                static_cast<unsigned>(rc_recv));
   fh1_switch_boot_log_line(buf);
   return INVALID_HANDLE;
 }

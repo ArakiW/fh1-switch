@@ -22,11 +22,11 @@
             <Language>AmericanEnglish</Language>
             <IconPath>@FH1_ICON_BMP@</IconPath>
         </Icon>
-        <DisplayVersion>0.9.5-p31</DisplayVersion>
+        <DisplayVersion>0.9.5-p34b</DisplayVersion>
         <StartupUserAccount>None</StartupUserAccount>
         <UserAccountSwitchLock>Disable</UserAccountSwitchLock>
         <Screenshot>Allow</Screenshot>
-        <VideoCapture>Manual</VideoCapture>
+        <VideoCapture>Disable</VideoCapture>
         <SupportedLanguage>AmericanEnglish</SupportedLanguage>
         <Rating>
             <Organization>ESRB</Organization>

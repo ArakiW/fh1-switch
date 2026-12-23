@@ -47,9 +47,24 @@ struct GuestMemoryStats {
 // Under Title Takeover (hbmenu NRO), returns envGetOwnProcessHandle().
 // Under standalone installed NSP (envGetOwnProcessHandle() == 0), acquires a
 // real handle once via the nx-hbloader loopback session IPC trick
-// (svcCreateSession + CUR_PROCESS_HANDLE copy handle) and caches it.
-// Returns 0 (INVALID_HANDLE) if unavailable (e.g. Applet mode).
+// (svcCreateSession + CUR_PROCESS_HANDLE copy handle) BEFORE smInitialize()
+// consumes the single Application LimitableResource_SessionCountMax (1/1) slot,
+// and caches it. Returns 0 (INVALID_HANDLE) if unavailable (e.g. Applet mode).
 uint32_t AcquireOwnProcessHandle();
+
+// Diagnostics snapshot of the pre-SM __wrap___appInit loopback probe.
+struct EarlyOwnProcProbe {
+  bool ran = false;
+  bool from_env = false;
+  uint32_t handle = 0;
+  uint32_t create_rc = 0;
+  uint32_t thread_rc = 0;
+  uint32_t send_rc = 0;
+  uint32_t recv_rc = 0;
+};
+EarlyOwnProcProbe GetEarlyOwnProcProbe();
+
+extern "C" void fh1_acquire_own_process_handle_early();
 
 // Reserve (or return existing) contiguous guest virtual window in ASLR space.
 // Returns nullptr if reservation fails (e.g. Applet mode).

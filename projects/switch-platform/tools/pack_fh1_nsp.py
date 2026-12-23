@@ -130,6 +130,9 @@ def verify_cfw_npdm(npdm_path: pathlib.Path) -> None:
     b = npdm_path.read_bytes()
     if len(b) < 0x80 or b[:4] != b"META":
         raise RuntimeError("main.npdm missing META magic")
+    sysres = struct.unpack_from("<I", b, 0x14)[0]
+    if sysres < 0x1000000:
+        raise RuntimeError(f"main.npdm system_resource_size=0x{sysres:X} < 0x1000000 (16 MiB required for standalone NSP)")
     aci_off, aci_sz = struct.unpack_from("<II", b, 0x70)
     tid = struct.unpack_from("<Q", b, aci_off + 0x10)[0]
     if tid != EXPECTED_TID:
@@ -157,7 +160,7 @@ def verify_cfw_npdm(npdm_path: pathlib.Path) -> None:
     missing = [f"0x{s:02X}" for s in required_svcs if s not in svc_bits]
     if missing:
         raise RuntimeError(f"main.npdm KAC missing required SVCs: {', '.join(missing)}")
-    print(f"OK   [verify main.npdm] tid=0x{tid:016X} fah=0x{fah_perm:X} svcs={len(svc_bits)} (0x40/0x43/0x4B/0x4C/0x73-0x78 verified)", flush=True)
+    print(f"OK   [verify main.npdm] tid=0x{tid:016X} sysres=0x{sysres:X} fah=0x{fah_perm:X} svcs={len(svc_bits)} (0x40/0x43/0x4B/0x4C/0x73-0x78 verified)", flush=True)
 
 
 def verify_nsp_pfs0(nsp_path: pathlib.Path, min_romfs_bytes: int, expected_count: int = 3) -> list:
@@ -243,6 +246,11 @@ def main() -> int:
         type=pathlib.Path,
         default=None,
         help="Build TWO native FAT32 (<4 GiB each) NSPs: 1_ForzaHorizon_Base_Main.nsp + 2_ForzaHorizon_Data_DLC.nsp",
+    )
+    ap.add_argument(
+        "--base-only",
+        action="store_true",
+        help="With --split-dlc-dir, rebuild ONLY 1_ForzaHorizon_Base_Main.nsp and preserve existing 2_ForzaHorizon_Data_DLC.nsp",
     )
     ap.add_argument(
         "--lz4",
@@ -348,15 +356,24 @@ def main() -> int:
         nacp_bytes = bytearray(control_nacp.read_bytes())
         if len(nacp_bytes) != 0x4000:
             raise RuntimeError(f"Unexpected control.nacp size: {len(nacp_bytes)}")
-        if nacp_bytes[0x3035] != 0x01:
-            raise RuntimeError(f"control.nacp[0x3035] VideoCapture=0x{nacp_bytes[0x3035]:02X}, expected 0x01 (Manual)")
+        nacp_dirty = False
+        if nacp_bytes[0x3035] != 0x00:
+            nacp_bytes[0x3035] = 0x00
+            nacp_dirty = True
+        if nacp_bytes[0x3027] != 0x00:
+            nacp_bytes[0x3027] = 0x00  # AllOnLaunch (required for multi-NSP DLC auto-registration on real Switch)
+            nacp_dirty = True
         aoc_base = struct.unpack_from("<Q", nacp_bytes, 0x3070)[0]
         if aoc_base != EXPECTED_AOC_BASE_TID:
             struct.pack_into("<Q", nacp_bytes, 0x3070, EXPECTED_AOC_BASE_TID)
-            control_nacp.write_bytes(bytes(nacp_bytes))
             aoc_base = EXPECTED_AOC_BASE_TID
+            nacp_dirty = True
+        if nacp_dirty:
+            control_nacp.write_bytes(bytes(nacp_bytes))
         print(
-            f"OK   [verify control.nacp] 16384 B, VideoCapture=0x01 (Manual), "
+            f"OK   [verify control.nacp] 16384 B, Screenshot=0x{nacp_bytes[0x3034]:02X}, "
+            f"VideoCapture=0x{nacp_bytes[0x3035]:02X} (Disable), "
+            f"AocReg=0x{nacp_bytes[0x3027]:02X} (AllOnLaunch), "
             f"AddOnContentBaseId=0x{aoc_base:016X}",
             flush=True,
         )
@@ -569,37 +586,42 @@ def main() -> int:
                 return ents
 
         if split_mode:
-            cfw_dlc = stage / "cfw_dlc"
-            built_dlc_nsp = run_hacbrewpack(
-                cfw_dlc,
-                [
-                    "--addondata",
-                    "--titleid", f"{EXPECTED_AOC_TID:016x}",
-                    "--apptitleid", f"{EXPECTED_TID:016x}",
-                    "--romfsdir", to_wsl_path(romfs_dlc_dir),
-                    "--keepncadir",
-                ],
-                "hacbrewpack_fh1 (AddOnContent DLC)",
-            )
-            dlc_entries = verify_nsp_pfs0(built_dlc_nsp, dlc_total_bytes, expected_count=2)
-
             args.split_dlc_dir.mkdir(parents=True, exist_ok=True)
             out_base = args.split_dlc_dir / "1_ForzaHorizon_Base_Main.nsp"
             out_dlc = args.split_dlc_dir / "2_ForzaHorizon_Data_DLC.nsp"
-            for p_out in (out_base, out_dlc):
-                if p_out.exists():
-                    p_out.unlink()
+            if out_base.exists():
+                out_base.unlink()
             if args.lz4:
                 base_entries = compress_nsp_lz4(built_base_nsp, out_base, "Base App")
-                dlc_entries = compress_nsp_lz4(built_dlc_nsp, out_dlc, "AddOnContent DLC")
             else:
                 shutil.move(str(built_base_nsp), str(out_base))
-                shutil.move(str(built_dlc_nsp), str(out_dlc))
 
-            for lbl, p_out, ents in [
-                ("BASE", out_base, base_entries),
-                ("DLC ", out_dlc, dlc_entries),
-            ]:
+            summary_list = [("BASE", out_base, base_entries)]
+            if not (args.base_only and out_dlc.is_file()):
+                cfw_dlc = stage / "cfw_dlc"
+                built_dlc_nsp = run_hacbrewpack(
+                    cfw_dlc,
+                    [
+                        "--addondata",
+                        "--titleid", f"{EXPECTED_AOC_TID:016x}",
+                        "--apptitleid", f"{EXPECTED_TID:016x}",
+                        "--romfsdir", to_wsl_path(romfs_dlc_dir),
+                        "--keepncadir",
+                    ],
+                    "hacbrewpack_fh1 (AddOnContent DLC)",
+                )
+                dlc_entries = verify_nsp_pfs0(built_dlc_nsp, dlc_total_bytes, expected_count=2)
+                if out_dlc.exists():
+                    out_dlc.unlink()
+                if args.lz4:
+                    dlc_entries = compress_nsp_lz4(built_dlc_nsp, out_dlc, "AddOnContent DLC")
+                else:
+                    shutil.move(str(built_dlc_nsp), str(out_dlc))
+                summary_list.append(("DLC ", out_dlc, dlc_entries))
+            else:
+                print(f"OK   [base-only] preserved existing {out_dlc.name} ({out_dlc.stat().st_size:,d} B)", flush=True)
+
+            for lbl, p_out, ents in summary_list:
                 sz = p_out.stat().st_size
                 if sz >= FAT32_MAX_FILE_BYTES:
                     raise RuntimeError(

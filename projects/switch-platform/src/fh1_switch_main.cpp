@@ -69,6 +69,61 @@ class IModuleRegistrar;
 }
 extern "C" {
 extern char _start[];
+extern u32 __nx_applet_type;
+void __libnx_init_time(void);
+void __libnx_init_cwd(void);
+void __attribute__((weak)) __nx_win_init(void);
+void __attribute__((weak)) userAppInit(void);
+
+// Strong override of libnx's weak __appInit() so we acquire our real KProcess
+// handle via loopback svcCreateSession STRICTLY BEFORE smInitialize() opens
+// "sm:" and consumes Horizon OS ResourceLimitGroup_Application's single
+// LimitableResource_SessionCountMax (1/1) slot! Both loopback session ends are
+// closed synchronously before smInitialize() runs, restoring the quota to 0/1.
+void __appInit(void) {
+  fh1::switch_mem::fh1_acquire_own_process_handle_early();
+
+  Result rc = smInitialize();
+  if (R_FAILED(rc))
+    diagAbortWithResult(MAKERESULT(Module_Libnx, LibnxError_InitFail_SM));
+
+  if (hosversionGet() == 0) {
+    rc = setsysInitialize();
+    if (R_SUCCEEDED(rc)) {
+      SetSysFirmwareVersion fw;
+      rc = setsysGetFirmwareVersion(&fw);
+      if (R_SUCCEEDED(rc))
+        hosversionSet(MAKEHOSVERSION(fw.major, fw.minor, fw.micro));
+      setsysExit();
+    }
+  }
+
+  rc = appletInitialize();
+  if (R_FAILED(rc))
+    diagAbortWithResult(MAKERESULT(Module_Libnx, LibnxError_InitFail_AM));
+
+  if (__nx_applet_type != AppletType_None) {
+    rc = hidInitialize();
+    if (R_FAILED(rc))
+      diagAbortWithResult(MAKERESULT(Module_Libnx, LibnxError_InitFail_HID));
+  }
+
+  rc = timeInitialize();
+  if (R_FAILED(rc))
+    diagAbortWithResult(MAKERESULT(Module_Libnx, LibnxError_InitFail_Time));
+
+  __libnx_init_time();
+
+  rc = fsInitialize();
+  if (R_FAILED(rc))
+    diagAbortWithResult(MAKERESULT(Module_Libnx, LibnxError_InitFail_FS));
+
+  fsdevMountSdmc();
+  __libnx_init_cwd();
+
+  if (&__nx_win_init) __nx_win_init();
+  if (&userAppInit) userAppInit();
+}
 void fh1_switch_boot_log_init();
 void fh1_switch_boot_log_line(const char* line);
 [[noreturn]] void __real_abort();
@@ -509,7 +564,21 @@ int main(int argc, char** argv) {
     LogLine(tbuf);
     std::abort();
   });
-  LogLine("boot.start build=FH1-Switch-v0.9.5-pass34-60fps");
+  LogLine("boot.start build=FH1-Switch-v0.9.5-pass34b-60fps");
+  {
+    const auto ep = fh1::switch_mem::GetEarlyOwnProcProbe();
+    char ebuf[192];
+    std::snprintf(ebuf, sizeof(ebuf),
+                  "gm.own_proc.early ran=%d from_env=%d handle=0x%X "
+                  "create_rc=0x%08X thr_rc=0x%08X send_rc=0x%08X recv_rc=0x%08X",
+                  ep.ran ? 1 : 0, ep.from_env ? 1 : 0,
+                  static_cast<unsigned>(ep.handle),
+                  static_cast<unsigned>(ep.create_rc),
+                  static_cast<unsigned>(ep.thread_rc),
+                  static_cast<unsigned>(ep.send_rc),
+                  static_cast<unsigned>(ep.recv_rc));
+    LogLine(ebuf);
+  }
 
   // Mount bundled RomFS when launched as an installed NSP (monolithic or
   // FAT32 2-NSP split Base + AddOnContent DLC). RAII guard unmounts cleanly.
