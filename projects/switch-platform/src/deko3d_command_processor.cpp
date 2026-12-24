@@ -35,6 +35,13 @@
 
 REXCVAR_DEFINE_BOOL(deko3d_fxaa, false, "GPU",
                     "Enable FXAA 3.11 edge anti-aliasing (FH1 built-in post FXAA + swap blit).");
+REXCVAR_DEFINE_BOOL(deko3d_fsr, true, "GPU",
+                    "Enable AMD MIT FidelityFX FSR 1.0 (EASU + RCAS) spatial upscaling when "
+                    "active frontbuffer is sub-720p (auto-bypasses at native 1280x720).")
+    .lifecycle(rex::cvar::Lifecycle::kHotReload);
+REXCVAR_DEFINE_DOUBLE(deko3d_fsr_sharpness, 0.75, "GPU",
+                      "AMD MIT FSR 1.0 RCAS sharpening strength [0.0..1.0] (0.0 = EASU only).")
+    .lifecycle(rex::cvar::Lifecycle::kHotReload);
 REXCVAR_DEFINE_BOOL(deko3d_direct_ubo, false, "GPU",
                     "Write deko3d UBOs directly into CpuUncached DRAM instead of inline "
                     "dkCmdBufPushConstants (default false: inline Maxwell 0x8e4 pre-warms "
@@ -1333,6 +1340,34 @@ bool Deko3dCommandProcessor::SetupContext() {
     }
   }
 
+  // Pass 35: Allocate uncompressed 1280x720 RGBA8 intermediate targets for AMD MIT
+  // FSR 1.0 EASU -> RCAS (2 x 3.6 MiB = 7.2 MiB, immutable persistent 2D descriptors).
+  {
+    DkImageLayoutMaker lm;
+    dkImageLayoutMakerDefaults(&lm, device_);
+    lm.type = DkImageType_2D;
+    lm.flags = DkImageFlags_UsageRender | DkImageFlags_Usage2DEngine;
+    lm.format = DkImageFormat_RGBA8_Unorm;
+    lm.dimensions[0] = kSwapWidth;
+    lm.dimensions[1] = kSwapHeight;
+    lm.mipLevels = 1;
+    DkImageLayout layout;
+    dkImageLayoutInitialize(&layout, &lm);
+    const uint32_t sz = static_cast<uint32_t>(dkImageLayoutGetSize(&layout));
+    const uint32_t al = static_cast<uint32_t>(dkImageLayoutGetAlignment(&layout));
+    for (uint32_t i = 0; i < kFramesInFlight; ++i) {
+      fsr_easu_allocs_[i] = slab_pool_.AllocImage(sz, al);
+      if (fsr_easu_allocs_[i].valid()) {
+        dkImageInitialize(&fsr_easu_images_[i], &layout,
+                          fsr_easu_allocs_[i].mem_block,
+                          fsr_easu_allocs_[i].offset);
+        fsr_easu_desc_ids_[i] = texture_cache_.RegisterCopySource2D(fsr_easu_images_[i], false);
+      } else {
+        fsr_easu_desc_ids_[i] = UINT32_MAX;
+      }
+    }
+  }
+
   REXGPU_INFO("Deko3dCommandProcessor: ready (headless={}, dkpk_v2={}, swap_bufs={}, vsync={}, "
               "vtx_static={}MiB, ib_static={}MiB, record_thread_supported=1)",
               headless_ ? 1 : 0, shader_pack_.pack_entry_count(),
@@ -1376,6 +1411,13 @@ void Deko3dCommandProcessor::ShutdownContext() {
   if (offscreen_present_alloc_.valid()) {
     slab_pool_.FreeImage(offscreen_present_alloc_);
     offscreen_present_alloc_ = {};
+  }
+  for (uint32_t i = 0; i < kFramesInFlight; ++i) {
+    if (fsr_easu_allocs_[i].valid()) {
+      slab_pool_.FreeImage(fsr_easu_allocs_[i]);
+      fsr_easu_allocs_[i] = {};
+    }
+    fsr_easu_desc_ids_[i] = UINT32_MAX;
   }
 
   rt_cache_.Shutdown();
@@ -4258,9 +4300,11 @@ bool Deko3dCommandProcessor::IssueDraw(xenos::PrimitiveType prim_type,
       break;
   }
 
+  const uint32_t prof_w = fh1_scene_width() ? fh1_scene_width() : 1280u;
+  const uint32_t prof_h = fh1_scene_height() ? fh1_scene_height() : 720u;
   if (prof_active_this_frame_ && (prof_slot_mask_ & (1u << 1)) == 0u &&
-      rt_w >= 1280u && rt_h >= 720u &&
-      regs.Get<reg::RB_DEPTH_INFO>().depth_base == 1024u) {
+      rt_w >= prof_w && rt_h >= prof_h &&
+      (untile_first_tile || regs.Get<reg::RB_DEPTH_INFO>().depth_base == 1024u)) {
     dkCmdBufReportCounter(cmdbuf_, DkCounter_Timestamp, ts_gpu_ + kGpuProfTsOffset + 16u);
     prof_slot_mask_ |= (1u << 1);
   }
@@ -4496,9 +4540,10 @@ bool Deko3dCommandProcessor::IssueCopy() {
     const auto cctrl = register_file_->Get<reg::RB_COPY_CONTROL>();
     const auto si = register_file_->Get<reg::RB_SURFACE_INFO>();
     const auto dp = register_file_->Get<reg::RB_COPY_DEST_PITCH>();
+    const uint32_t prof_scene_w = fh1_scene_width() ? fh1_scene_width() : 1280u;
     prof_is_depth_resolve = (cctrl.copy_src_select >= 4u);
-    prof_is_full_resolve = (si.surface_pitch >= 1280u &&
-                            (dp.copy_dest_pitch == 0u || dp.copy_dest_pitch >= 1280u));
+    prof_is_full_resolve = (si.surface_pitch >= prof_scene_w &&
+                            (dp.copy_dest_pitch == 0u || dp.copy_dest_pitch >= prof_scene_w));
     if (prof_is_full_resolve && (prof_slot_mask_ & (1u << 2)) == 0u) {
       dkCmdBufReportCounter(cmdbuf_, DkCounter_Timestamp, ts_gpu_ + kGpuProfTsOffset + 2u * 16u);
       prof_slot_mask_ |= (1u << 2);
@@ -4601,15 +4646,19 @@ void Deko3dCommandProcessor::IssueSwap(uint32_t frontbuffer_ptr,
         fh1_switch_boot_log_line(abuf);
       }
     }
+    uint32_t fetch_w = 0, fetch_h = 0;
     if (register_file_) {
       // VdSwap writes the frontbuffer's texture fetch constant into FETCH_00_0..5
       // right before PM4_XE_SWAP. Honor its BGRA swizzle (matching Vulkan's
-      // swap_source_needs_rb_swap in vulkan/texture_cache.cpp:1563-1573) on BOTH
-      // GPU-resolved and CPU-written frontbuffers!
+      // swap_source_needs_rb_swap in vulkan/texture_cache.cpp:1563-1573) AND its
+      // active dimensions (960x540 / 1120x630 during scaled races vs 1280x720
+      // during Bink movies / MapRender) on BOTH GPU-resolved and CPU-written RTs!
       const auto swap_fetch = register_file_->GetTextureFetch(0);
       if (swap_fetch.type == xenos::FetchConstantType::kTexture &&
           swap_fetch.base_address != 0 &&
           (static_cast<uint32_t>(swap_fetch.base_address) << 12) == (frontbuffer_ptr & ~0xFFFu)) {
+        fetch_w = swap_fetch.size_2d.width + 1u;
+        fetch_h = swap_fetch.size_2d.height + 1u;
         const uint32_t host_swz = Deko3dTextureCache::ComputeHostTextureSwizzle(swap_fetch);
         const uint32_t c0 = (host_swz >> 0) & 0x7u;
         const uint32_t c1 = (host_swz >> 3) & 0x7u;
@@ -4735,9 +4784,9 @@ void Deko3dCommandProcessor::IssueSwap(uint32_t frontbuffer_ptr,
       const DkShader* shs[2] = {shader_pack_.swap_vs(), shader_pack_.swap_ps()};
       dkCmdBufBindShaders(blit_cmdbuf_, DkStageFlag_GraphicsMask, shs, 2);
 
-      // Compute exact sub-rect UV scale strictly honoring VdSwap's active
-      // frontbuffer dimensions (which are 960x540 during 540p races and
-      // 1280x720 during 720p Bink movies / MapRender, preventing 25% cropping!).
+      // Compute exact sub-rect active dimensions strictly honoring BOTH VdSwap
+      // and FETCH_00 (960x540 / 1120x630 during sub-720p races even on a 720p-
+      // allocated backing RT, and 1280x720 during 720p Bink movies / MapRender!).
       const uint32_t rw = std::max(resolved_w, 1u);
       const uint32_t rh = std::max(resolved_h, 1u);
       const uint32_t sw = fh1_scene_width();
@@ -4750,10 +4799,14 @@ void Deko3dCommandProcessor::IssueSwap(uint32_t frontbuffer_ptr,
           (frontbuffer_height > 0 && frontbuffer_height <= rh)
               ? frontbuffer_height
               : ((frontbuffer_height == 0 && sh > 0 && sh < rh) ? sh : rh);
+      if (fetch_w > 0 && fetch_w < active_w) active_w = fetch_w;
+      if (fetch_h > 0 && fetch_h < active_h) active_h = fetch_h;
       const float uv_sx = static_cast<float>(active_w) / static_cast<float>(rw);
       const float uv_sy = static_cast<float>(active_h) / static_cast<float>(rh);
       const uint32_t fxaa_w = std::max(active_w, 1u);
       const uint32_t fxaa_h = std::max(active_h, 1u);
+      last_swap_active_w_ = active_w;
+      last_swap_active_h_ = active_h;
 
       const bool fxaa_on = REXCVAR_GET(deko3d_fxaa);
       SwapBlitParams sp{};
@@ -4840,37 +4893,133 @@ void Deko3dCommandProcessor::IssueSwap(uint32_t frontbuffer_ptr,
       if (need_gamma_upload) {
         texture_cache_.UploadGammaLut(blit_cmdbuf_, local_gamma_u8);
       }
-      sp.params[1] = 0.0f;
-      sp.params[2] = uv_sx;
-      sp.params[3] = uv_sy;
-      sp.fxaa_params[0] = fxaa_on ? 1.0f : 0.0f;
-      sp.fxaa_params[1] = 1.0f / static_cast<float>(fxaa_w);
-      sp.fxaa_params[2] = 1.0f / static_cast<float>(fxaa_h);
-      sp.fxaa_params[3] = swap_rb ? 1.0f : 0.0f;
-      const uint32_t sp_sz = AlignUpU32(sizeof(sp), DK_UNIFORM_BUF_ALIGNMENT);
-      UploadAlloc sp_up = slab_pool_.AllocUpload(sp_sz, DK_UNIFORM_BUF_ALIGNMENT);
-      if (sp_up.valid()) {
-        // Pass 32: ALWAYS push the 32 B SwapBlitParams inline via Maxwell 0x8e4
-        // (CB_DATA) so SwapBlit can NEVER read stale SMM IMC Constant Cache lines
-        // or undrained WC memory across the cmdbuf_/blit_cmdbuf_ split.
-        dkCmdBufPushConstants(blit_cmdbuf_, sp_up.gpu_addr, sp_sz, 0, sizeof(sp), &sp);
-        dkCmdBufBindUniformBuffer(blit_cmdbuf_, DkStage_Fragment, 0, sp_up.gpu_addr, sp_sz);
-      }
 
-      // Pass 30/32: Explicit pre-draw DkBarrier_Full + Image + L2Cache + Descriptors
-      // followed by DkInvalidateFlags_Shader (0x90110369) inside blit_cmdbuf_
-      // guarantees 100% ROP->L2->TEX + IMC/C$ coherency on physical Tegra X1 hardware
-      // across the cmdbuf_/blit_cmdbuf_ submission boundary!
-      dkCmdBufBarrier(blit_cmdbuf_, DkBarrier_Full,
-                      DkInvalidateFlags_Image | DkInvalidateFlags_L2Cache |
-                      DkInvalidateFlags_Descriptors);
-      dkCmdBufBarrier(blit_cmdbuf_, DkBarrier_None, DkInvalidateFlags_Shader);
-      const DkResHandle hs[2] = {
-          texture_cache_.MakeSwapHandle(fb_img_id),
-          texture_cache_.gamma_lut_handle(),
-      };
-      dkCmdBufBindTextures(blit_cmdbuf_, DkStage_Fragment, 0, hs, 2);
-      dkCmdBufDraw(blit_cmdbuf_, DkPrimitive_Triangles, 3, 1, 0, 0);
+      const bool use_fsr =
+          REXCVAR_GET(deko3d_fsr) &&
+          (active_w < kSwapWidth || active_h < kSwapHeight) &&
+          shader_pack_.fsr_easu_ps() != nullptr &&
+          shader_pack_.fsr_rcas_ps() != nullptr;
+      last_swap_used_fsr_ = use_fsr;
+
+      if (use_fsr) {
+        // Pass 35: AMD MIT FidelityFX FSR 1.0 (12-tap EASU -> optional 5-tap RCAS)
+        // on Maxwell ROP path (zero extra copy, zero UsageLoadStore swapchain risk,
+        // auto-bypasses on native 720p Bink movies & MapRender!).
+        struct FsrEasuParams {
+          int32_t sizes[4];   // active_w, active_h, kSwapWidth, kSwapHeight
+          float   options[4]; // gamma_lut_enable, flip_y, swap_rb, 0.0f
+        };
+        struct FsrRcasParams {
+          int32_t sizes[4];   // kSwapWidth, kSwapHeight, 0, 0
+          float   options[4]; // sharpness [0..1], 0, 0, 0
+        };
+        static_assert(sizeof(FsrEasuParams) == 32u);
+        static_assert(sizeof(FsrRcasParams) == 32u);
+
+        const float rcas_sharp = static_cast<float>(
+            std::clamp(REXCVAR_GET(deko3d_fsr_sharpness), 0.0, 1.0));
+        const bool do_rcas = (rcas_sharp > 0.01f) &&
+                             fsr_easu_allocs_[frame_slot_].valid() &&
+                             fsr_easu_desc_ids_[frame_slot_] != UINT32_MAX;
+
+        // Pass 1: EASU (+ swap_rb + Gamma LUT) -> fsr_easu_images_[slot] (or target_img if RCAS off)
+        if (do_rcas) {
+          DkImageView easu_view{};
+          dkImageViewDefaults(&easu_view, &fsr_easu_images_[frame_slot_]);
+          const DkImageView* eptr = &easu_view;
+          dkCmdBufBindRenderTargets(blit_cmdbuf_, &eptr, 1, nullptr);
+        }
+        const DkShader* easu_shs[2] = {shader_pack_.swap_vs(), shader_pack_.fsr_easu_ps()};
+        dkCmdBufBindShaders(blit_cmdbuf_, DkStageFlag_GraphicsMask, easu_shs, 2);
+
+        FsrEasuParams ep{};
+        ep.sizes[0] = static_cast<int32_t>(active_w);
+        ep.sizes[1] = static_cast<int32_t>(active_h);
+        ep.sizes[2] = static_cast<int32_t>(kSwapWidth);
+        ep.sizes[3] = static_cast<int32_t>(kSwapHeight);
+        ep.options[0] = swap_gamma_on ? 1.0f : 0.0f;
+        ep.options[1] = 0.0f;
+        ep.options[2] = swap_rb ? 1.0f : 0.0f;
+        ep.options[3] = 0.0f;
+        const uint32_t ep_sz = AlignUpU32(sizeof(ep), DK_UNIFORM_BUF_ALIGNMENT);
+        UploadAlloc ep_up = slab_pool_.AllocUpload(ep_sz, DK_UNIFORM_BUF_ALIGNMENT);
+        if (ep_up.valid()) {
+          dkCmdBufPushConstants(blit_cmdbuf_, ep_up.gpu_addr, ep_sz, 0, sizeof(ep), &ep);
+          dkCmdBufBindUniformBuffer(blit_cmdbuf_, DkStage_Fragment, 0, ep_up.gpu_addr, ep_sz);
+        }
+        dkCmdBufBarrier(blit_cmdbuf_, DkBarrier_Full,
+                        DkInvalidateFlags_Image | DkInvalidateFlags_L2Cache |
+                        DkInvalidateFlags_Descriptors);
+        dkCmdBufBarrier(blit_cmdbuf_, DkBarrier_None, DkInvalidateFlags_Shader);
+        const DkResHandle hs[2] = {
+            texture_cache_.MakeSwapHandle(fb_img_id),
+            texture_cache_.gamma_lut_handle(),
+        };
+        dkCmdBufBindTextures(blit_cmdbuf_, DkStage_Fragment, 0, hs, 2);
+        dkCmdBufDraw(blit_cmdbuf_, DkPrimitive_Triangles, 3, 1, 0, 0);
+
+        if (do_rcas) {
+          // Pass 2: 5-tap RCAS sharpening directly into swapchain target_img!
+          dkCmdBufBarrier(blit_cmdbuf_, DkBarrier_Full,
+                          DkInvalidateFlags_Image | DkInvalidateFlags_L2Cache |
+                          DkInvalidateFlags_Descriptors);
+          dkCmdBufBarrier(blit_cmdbuf_, DkBarrier_None, DkInvalidateFlags_Shader);
+
+          DkImageView out_view{};
+          dkImageViewDefaults(&out_view, target_img);
+          const DkImageView* optr = &out_view;
+          dkCmdBufBindRenderTargets(blit_cmdbuf_, &optr, 1, nullptr);
+
+          const DkShader* rcas_shs[2] = {shader_pack_.swap_vs(), shader_pack_.fsr_rcas_ps()};
+          dkCmdBufBindShaders(blit_cmdbuf_, DkStageFlag_GraphicsMask, rcas_shs, 2);
+
+          FsrRcasParams rp{};
+          rp.sizes[0] = static_cast<int32_t>(kSwapWidth);
+          rp.sizes[1] = static_cast<int32_t>(kSwapHeight);
+          rp.options[0] = rcas_sharp;
+          const uint32_t rp_sz = AlignUpU32(sizeof(rp), DK_UNIFORM_BUF_ALIGNMENT);
+          UploadAlloc rp_up = slab_pool_.AllocUpload(rp_sz, DK_UNIFORM_BUF_ALIGNMENT);
+          if (rp_up.valid()) {
+            dkCmdBufPushConstants(blit_cmdbuf_, rp_up.gpu_addr, rp_sz, 0, sizeof(rp), &rp);
+            dkCmdBufBindUniformBuffer(blit_cmdbuf_, DkStage_Fragment, 0, rp_up.gpu_addr, rp_sz);
+          }
+          const DkResHandle rcas_h = texture_cache_.MakeNearestHandle(fsr_easu_desc_ids_[frame_slot_]);
+          dkCmdBufBindTextures(blit_cmdbuf_, DkStage_Fragment, 0, &rcas_h, 1);
+          dkCmdBufDraw(blit_cmdbuf_, DkPrimitive_Triangles, 3, 1, 0, 0);
+        }
+      } else {
+        sp.params[1] = 0.0f;
+        sp.params[2] = uv_sx;
+        sp.params[3] = uv_sy;
+        sp.fxaa_params[0] = fxaa_on ? 1.0f : 0.0f;
+        sp.fxaa_params[1] = 1.0f / static_cast<float>(fxaa_w);
+        sp.fxaa_params[2] = 1.0f / static_cast<float>(fxaa_h);
+        sp.fxaa_params[3] = swap_rb ? 1.0f : 0.0f;
+        const uint32_t sp_sz = AlignUpU32(sizeof(sp), DK_UNIFORM_BUF_ALIGNMENT);
+        UploadAlloc sp_up = slab_pool_.AllocUpload(sp_sz, DK_UNIFORM_BUF_ALIGNMENT);
+        if (sp_up.valid()) {
+          // Pass 32: ALWAYS push the 32 B SwapBlitParams inline via Maxwell 0x8e4
+          // (CB_DATA) so SwapBlit can NEVER read stale SMM IMC Constant Cache lines
+          // or undrained WC memory across the cmdbuf_/blit_cmdbuf_ split.
+          dkCmdBufPushConstants(blit_cmdbuf_, sp_up.gpu_addr, sp_sz, 0, sizeof(sp), &sp);
+          dkCmdBufBindUniformBuffer(blit_cmdbuf_, DkStage_Fragment, 0, sp_up.gpu_addr, sp_sz);
+        }
+
+        // Pass 30/32: Explicit pre-draw DkBarrier_Full + Image + L2Cache + Descriptors
+        // followed by DkInvalidateFlags_Shader (0x90110369) inside blit_cmdbuf_
+        // guarantees 100% ROP->L2->TEX + IMC/C$ coherency on physical Tegra X1 hardware
+        // across the cmdbuf_/blit_cmdbuf_ submission boundary!
+        dkCmdBufBarrier(blit_cmdbuf_, DkBarrier_Full,
+                        DkInvalidateFlags_Image | DkInvalidateFlags_L2Cache |
+                        DkInvalidateFlags_Descriptors);
+        dkCmdBufBarrier(blit_cmdbuf_, DkBarrier_None, DkInvalidateFlags_Shader);
+        const DkResHandle hs[2] = {
+            texture_cache_.MakeSwapHandle(fb_img_id),
+            texture_cache_.gamma_lut_handle(),
+        };
+        dkCmdBufBindTextures(blit_cmdbuf_, DkStage_Fragment, 0, hs, 2);
+        dkCmdBufDraw(blit_cmdbuf_, DkPrimitive_Triangles, 3, 1, 0, 0);
+      }
       dkCmdBufBarrier(blit_cmdbuf_, DkBarrier_Full,
                       DkInvalidateFlags_Image | DkInvalidateFlags_L2Cache);
       {

@@ -250,16 +250,18 @@ struct SwitchConfig {
   std::string user_root = "sdmc:/switch/fh1/user";
   std::string cache_root = "sdmc:/switch/fh1/cache";
   std::string gpu_backend = "deko3d";
-  std::string preset = "auto";  // auto | 60fps_handheld | 60fps_540p | 60fps_docked | 30fps_quality
+  std::string preset = "auto";  // auto | 60fps_handheld | 60fps_docked | 60fps_720p | 30fps_quality
 
-  // Core 60 FPS & performance knobs (defaults filled by preset, individually overridable).
+  // Core 60 FPS & minimum-latency performance knobs (defaults filled by preset).
   int render_fps_limit = 60;
-  std::string scene_size = "";  // Always native 1280x720 on default handheld/docked presets
+  std::string scene_size = "960x540";
+  bool fsr = true;
+  double fsr_sharpness = 0.75;
   bool shadows = false;
   double env_map_rate = 0.0625;
-  double lod_distance_scale = 8.0;
+  double lod_distance_scale = 6.0;
   double secondary_lod_scale = 4.0;
-  double small_cull_px = 34.0;
+  double small_cull_px = 28.0;
   int d3d_slice = 0;
   bool vsync = false;
   bool gpu_record_thread = false;
@@ -274,8 +276,8 @@ struct SwitchConfig {
   bool fast_load_boost = true;
   bool gpu_boost = true;
   bool fxaa = false;
-  int max_anisotropy = 1;
-  int max_tex_size = 512;
+  int max_anisotropy = 2;
+  int max_tex_size = 0;
   bool direct_ubo = false;
   bool tiled_cache = false;
   bool skip_dead_bloom = true;
@@ -292,6 +294,8 @@ struct SwitchConfig {
   bool auto_preset = false;
   bool has_fps = false;
   bool has_scene_size = false;
+  bool has_fsr = false;
+  bool has_fsr_sharpness = false;
   bool has_shadows = false;
   bool has_env_map_rate = false;
   bool has_lod_scale = false;
@@ -319,6 +323,8 @@ void ApplyPresetDefaults(SwitchConfig& cfg, bool is_docked) {
   if (eff == "30fps_quality") {
     if (!cfg.has_fps)           cfg.render_fps_limit = 30;
     if (!cfg.has_scene_size)    cfg.scene_size = "";
+    if (!cfg.has_fsr)           cfg.fsr = false;
+    if (!cfg.has_fsr_sharpness) cfg.fsr_sharpness = 0.0;
     if (!cfg.has_shadows)       cfg.shadows = true;
     if (!cfg.has_env_map_rate)  cfg.env_map_rate = 0.25;
     if (!cfg.has_lod_scale)     cfg.lod_distance_scale = 1.0;
@@ -332,10 +338,12 @@ void ApplyPresetDefaults(SwitchConfig& cfg, bool is_docked) {
     if (!cfg.has_aniso)         cfg.max_anisotropy = 8;
     if (!cfg.has_max_tex_size)  cfg.max_tex_size = 0;
     if (!cfg.has_vsync)         cfg.vsync = true;
-  } else if (eff == "60fps_docked" || eff == "60fps_720p") {
-    // Native 1280x720 docked 60 FPS profile (768 MHz Maxwell / 1600 MHz EMC).
+  } else if (eff == "60fps_720p") {
+    // Pure native 1280x720 60 FPS profile (zero resolution scaling).
     if (!cfg.has_fps)           cfg.render_fps_limit = 60;
     if (!cfg.has_scene_size)    cfg.scene_size = "";
+    if (!cfg.has_fsr)           cfg.fsr = false;
+    if (!cfg.has_fsr_sharpness) cfg.fsr_sharpness = 0.0;
     if (!cfg.has_shadows)       cfg.shadows = false;
     if (!cfg.has_env_map_rate)  cfg.env_map_rate = 0.125;
     if (!cfg.has_lod_scale)     cfg.lod_distance_scale = 6.0;
@@ -349,46 +357,50 @@ void ApplyPresetDefaults(SwitchConfig& cfg, bool is_docked) {
     if (!cfg.has_aniso)         cfg.max_anisotropy = 4;
     if (!cfg.has_max_tex_size)  cfg.max_tex_size = 0;
     if (!cfg.has_vsync)         cfg.vsync = false;
-  } else if (eff == "60fps_540p") {
-    // Optional sub-native handheld preset: 960x540 3D scene (44% fewer shaded pixels)
-    // with 720p HUD & skip_opening_movies=1 (avoids 720p intro video cropping).
+  } else if (eff == "60fps_docked") {
+    // Minimum-latency locked 60 FPS docked profile (768 MHz Maxwell / 1600 MHz EMC):
+    // 1120x630 (14x80 x 14x45 EDRAM aligned, 23.4% fewer shaded pixels) +
+    // AMD MIT FSR 1.0 Ultra-Quality EASU+RCAS -> crisp 1280x720 (movies/map stay native 720p).
     if (!cfg.has_fps)           cfg.render_fps_limit = 60;
-    if (!cfg.has_scene_size)    cfg.scene_size = "960x540";
-    if (!cfg.has_skip_movies)   cfg.skip_opening_movies = true;
+    if (!cfg.has_scene_size)    cfg.scene_size = "1120x630";
+    if (!cfg.has_fsr)           cfg.fsr = true;
+    if (!cfg.has_fsr_sharpness) cfg.fsr_sharpness = 0.65;
     if (!cfg.has_shadows)       cfg.shadows = false;
     if (!cfg.has_env_map_rate)  cfg.env_map_rate = 0.125;
-    if (!cfg.has_lod_scale)     cfg.lod_distance_scale = 3.0;
-    if (!cfg.has_sec_lod_scale) cfg.secondary_lod_scale = 2.0;
-    if (!cfg.has_small_cull_px) cfg.small_cull_px = 4.0;
+    if (!cfg.has_lod_scale)     cfg.lod_distance_scale = 5.0;
+    if (!cfg.has_sec_lod_scale) cfg.secondary_lod_scale = 3.5;
+    if (!cfg.has_small_cull_px) cfg.small_cull_px = 20.0;
     if (!cfg.has_ai_phys)       cfg.ai_physics_interval = 1;
     if (!cfg.has_ui_int)        cfg.ui_update_interval = 1;
-    if (!cfg.has_audio_int)     cfg.audio_update_interval = 3;
+    if (!cfg.has_audio_int)     cfg.audio_update_interval = 2;
     if (!cfg.has_fmod_reverb)   cfg.fmod_reverb = false;
     if (!cfg.has_fxaa)          cfg.fxaa = false;
-    if (!cfg.has_aniso)         cfg.max_anisotropy = 1;
-    if (!cfg.has_max_tex_size)  cfg.max_tex_size = 512;
+    if (!cfg.has_aniso)         cfg.max_anisotropy = 4;
+    if (!cfg.has_max_tex_size)  cfg.max_tex_size = 0;
     if (!cfg.has_vsync)         cfg.vsync = false;
   } else {
-    // Default: 60fps_handheld -- Pass 31 strictly native 1280x720 fullscreen
-    // (100% 720p guaranteed, zero resolution drop, zero intro-movie crop) with:
-    //   - RG11B10_Float HDR RTs (2x ROP / 50% HDR bandwidth) + Pass 31 SASS opt
-    //   - Dead motion-blur velocity + dead bloom pyramid & fetch skip
-    //   - Cockpit/night sun-shadow cascade kill (headlights preserved)
-    //   - 8.0x main LOD + 4.0x secondary LOD + 34 px distant (>22m) small-prop cull
+    // Default: 60fps_handheld (and alias 60fps_540p) -- Pass 35 minimum-latency
+    // locked 60 FPS handheld profile (460.8 MHz Maxwell / 1600 MHz EMC):
+    //   - 960x540 (12x80 x 12x45 EDRAM aligned, 43.75% fewer shaded pixels)
+    //   - AMD MIT FSR 1.0 (12-tap EASU + 5-tap RCAS sharp=0.75) -> crisp 1280x720
+    //   - Native 1280x720 auto-bypass on Bink opening movies & World Map
+    //   - Zero frame-generation lag (kFramesInFlight=2, vsync=0, 60 Hz physics/UI/input)
     if (!cfg.has_fps)           cfg.render_fps_limit = 60;
-    if (!cfg.has_scene_size)    cfg.scene_size = "";
+    if (!cfg.has_scene_size)    cfg.scene_size = "960x540";
+    if (!cfg.has_fsr)           cfg.fsr = true;
+    if (!cfg.has_fsr_sharpness) cfg.fsr_sharpness = 0.75;
     if (!cfg.has_shadows)       cfg.shadows = false;
     if (!cfg.has_env_map_rate)  cfg.env_map_rate = 0.0625;
-    if (!cfg.has_lod_scale)     cfg.lod_distance_scale = 8.0;
+    if (!cfg.has_lod_scale)     cfg.lod_distance_scale = 6.0;
     if (!cfg.has_sec_lod_scale) cfg.secondary_lod_scale = 4.0;
-    if (!cfg.has_small_cull_px) cfg.small_cull_px = 34.0;
+    if (!cfg.has_small_cull_px) cfg.small_cull_px = 28.0;
     if (!cfg.has_ai_phys)       cfg.ai_physics_interval = 1;
     if (!cfg.has_ui_int)        cfg.ui_update_interval = 1;
     if (!cfg.has_audio_int)     cfg.audio_update_interval = 3;
     if (!cfg.has_fmod_reverb)   cfg.fmod_reverb = false;
     if (!cfg.has_fxaa)          cfg.fxaa = false;
-    if (!cfg.has_aniso)         cfg.max_anisotropy = 1;
-    if (!cfg.has_max_tex_size)  cfg.max_tex_size = 512;
+    if (!cfg.has_aniso)         cfg.max_anisotropy = 2;
+    if (!cfg.has_max_tex_size)  cfg.max_tex_size = 0;
     if (!cfg.has_vsync)         cfg.vsync = false;
   }
 }
@@ -427,6 +439,8 @@ bool LoadSwitchConfigFile(const char* path, SwitchConfig& cfg) {
     else if (k == "preset") cfg.preset = v;
     else if (k == "render_fps_limit") { cfg.render_fps_limit = std::atoi(v.c_str()); cfg.has_fps = true; }
     else if (k == "scene_size") { cfg.scene_size = (v == "720p" || v == "native") ? "" : v; cfg.has_scene_size = true; }
+    else if (k == "fsr") { cfg.fsr = bval; cfg.has_fsr = true; }
+    else if (k == "fsr_sharpness") { cfg.fsr_sharpness = std::clamp(std::atof(v.c_str()), 0.0, 1.0); cfg.has_fsr_sharpness = true; }
     else if (k == "shadows") { cfg.shadows = bval; cfg.has_shadows = true; }
     else if (k == "env_map_rate") { cfg.env_map_rate = std::atof(v.c_str()); cfg.has_env_map_rate = true; }
     else if (k == "lod_distance_scale") { cfg.lod_distance_scale = std::atof(v.c_str()); cfg.has_lod_scale = true; }
@@ -564,7 +578,7 @@ int main(int argc, char** argv) {
     LogLine(tbuf);
     std::abort();
   });
-  LogLine("boot.start build=FH1-Switch-v0.9.5-pass34b-60fps");
+  LogLine("boot.start build=FH1-Switch-v0.9.5-pass35-60fps-fsr");
   {
     const auto ep = fh1::switch_mem::GetEarlyOwnProcProbe();
     char ebuf[192];
@@ -760,10 +774,10 @@ int main(int argc, char** argv) {
 
   const Handle own_proc = static_cast<Handle>(fh1::switch_mem::AcquireOwnProcessHandle());
   {
-    char buf[416];
+    char buf[448];
     std::snprintf(buf, sizeof(buf),
                   "env.check own_proc_handle=0x%X title_takeover=%s nso=%d preset=%s "
-                  "gpu_backend=%s fps_limit=%d scene=%s shadows=%d fxaa=%d "
+                  "gpu_backend=%s fps_limit=%d scene=%s fsr=%d(%.2f) shadows=%d fxaa=%d "
                   "aniso=%d mtex=%d lod=%.2f slod=%.2f scpx=%.1f env=%.4f reverb=%d dubo=%d tc=%d "
                   "sbl=%d svel=%d rec_thread=%d vsync=%d game_root=%s",
                   static_cast<unsigned>(own_proc),
@@ -773,6 +787,8 @@ int main(int argc, char** argv) {
                   cfg.gpu_backend.c_str(),
                   cfg.render_fps_limit,
                   cfg.scene_size.empty() ? "1280x720" : cfg.scene_size.c_str(),
+                  cfg.fsr ? 1 : 0,
+                  cfg.fsr_sharpness,
                   cfg.shadows ? 1 : 0,
                   cfg.fxaa ? 1 : 0,
                   cfg.max_anisotropy,
@@ -839,6 +855,8 @@ int main(int argc, char** argv) {
   rex::cvar::SetFlagByName("gpu_backend", cfg.gpu_backend);
   rex::cvar::SetFlagByName("vsync", cfg.vsync ? "true" : "false");
   rex::cvar::SetFlagByName("deko3d_fxaa", cfg.fxaa ? "true" : "false");
+  rex::cvar::SetFlagByName("deko3d_fsr", cfg.fsr ? "true" : "false");
+  rex::cvar::SetFlagByName("deko3d_fsr_sharpness", std::to_string(cfg.fsr_sharpness));
   rex::cvar::SetFlagByName("deko3d_max_anisotropy", std::to_string(cfg.max_anisotropy));
   rex::cvar::SetFlagByName("deko3d_max_tex_size", std::to_string(cfg.max_tex_size));
   rex::cvar::SetFlagByName("deko3d_direct_ubo", cfg.direct_ubo ? "true" : "false");
@@ -1191,6 +1209,7 @@ int main(int argc, char** argv) {
   int live_fps = cfg.render_fps_limit;
   bool live_shadows = cfg.shadows;
   bool live_fxaa = cfg.fxaa;
+  bool live_fsr = cfg.fsr;
   bool last_docked = is_docked;
 
   while (appletMainLoop() && !app_context.quit_requested()) {
@@ -1207,29 +1226,28 @@ int main(int argc, char** argv) {
                          : "applet.mode_changed mode=handheld");
       apply_gpu_boost_profile("mode_change", cur_docked);
       if (cfg.auto_preset && !cfg.has_lod_scale) {
-        const char* lod_str = cur_docked ? "3.0" : "8.0";
+        const char* lod_str = cur_docked ? "5.0" : "6.0";
         rex::cvar::SetFlagByName("pinyon_shift_lod_distance_scale", lod_str);
-        LogLine(cur_docked ? "applet.auto_lod scale=3.0" : "applet.auto_lod scale=8.0");
+        LogLine(cur_docked ? "applet.auto_lod scale=5.0" : "applet.auto_lod scale=6.0");
       }
       if (cfg.auto_preset && !cfg.has_sec_lod_scale) {
-        const char* slod_str = cur_docked ? "2.5" : "4.0";
+        const char* slod_str = cur_docked ? "3.5" : "4.0";
         rex::cvar::SetFlagByName("pinyon_shift_switch_secondary_lod_scale", slod_str);
-        LogLine(cur_docked ? "applet.auto_slod scale=2.5" : "applet.auto_slod scale=4.0");
+        LogLine(cur_docked ? "applet.auto_slod scale=3.5" : "applet.auto_slod scale=4.0");
       }
       if (cfg.auto_preset && !cfg.has_small_cull_px) {
-        const char* scpx_str = cur_docked ? "6.0" : "20.0";
+        const char* scpx_str = cur_docked ? "20.0" : "28.0";
         rex::cvar::SetFlagByName("pinyon_shift_switch_small_cull_px", scpx_str);
-        LogLine(cur_docked ? "applet.auto_scpx px=6.0" : "applet.auto_scpx px=20.0");
+        LogLine(cur_docked ? "applet.auto_scpx px=20.0" : "applet.auto_scpx px=28.0");
       }
       if (cfg.auto_preset && !cfg.has_aniso) {
-        const char* aniso_str = cur_docked ? "4" : "1";
+        const char* aniso_str = cur_docked ? "4" : "2";
         rex::cvar::SetFlagByName("deko3d_max_anisotropy", aniso_str);
-        LogLine(cur_docked ? "applet.auto_aniso max=4" : "applet.auto_aniso max=1");
+        LogLine(cur_docked ? "applet.auto_aniso max=4" : "applet.auto_aniso max=2");
       }
       if (cfg.auto_preset && !cfg.has_max_tex_size) {
-        const char* mtex_str = cur_docked ? "0" : "512";
-        rex::cvar::SetFlagByName("deko3d_max_tex_size", mtex_str);
-        LogLine(cur_docked ? "applet.auto_mtex max=0" : "applet.auto_mtex max=512");
+        rex::cvar::SetFlagByName("deko3d_max_tex_size", "0");
+        LogLine("applet.auto_mtex max=0");
       }
     }
 
@@ -1251,9 +1269,15 @@ int main(int argc, char** argv) {
         pinyon_shift::hud::Toggle();
         LogLine("hotkey.hud_toggled");
       } else if (down & HidNpadButton_Right) {
-        live_fxaa = !live_fxaa;
-        rex::cvar::SetFlagByName("deko3d_fxaa", live_fxaa ? "true" : "false");
-        LogLine(live_fxaa ? "hotkey.fxaa enabled=1" : "hotkey.fxaa enabled=0");
+        if (!cfg.scene_size.empty()) {
+          live_fsr = !live_fsr;
+          rex::cvar::SetFlagByName("deko3d_fsr", live_fsr ? "true" : "false");
+          LogLine(live_fsr ? "hotkey.fsr enabled=1" : "hotkey.fsr enabled=0");
+        } else {
+          live_fxaa = !live_fxaa;
+          rex::cvar::SetFlagByName("deko3d_fxaa", live_fxaa ? "true" : "false");
+          LogLine(live_fxaa ? "hotkey.fxaa enabled=1" : "hotkey.fxaa enabled=0");
+        }
       }
     }
 

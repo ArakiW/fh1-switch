@@ -711,7 +711,13 @@ Deko3dRtCache::RtSurface* Deko3dRtCache::FindParentResolvedTarget(
   uint32_t best_y = 0;
   for (auto& [k, surf] : resolved_targets_) {
     if (k.format != dk_format || k.guest_base > dest_base) continue;
-    if (band_w > surf.width) continue;
+    // Predicated tiling bands always share the exact active width of their
+    // parent target (prevents a 960px/256px target from falsely stitching into
+    // a stale 1280px/640px surface from an earlier pass or menu!). When
+    // untile_band == 0, only wide sub-frame horizontal strips (<512 px tall)
+    // can stitch into a parent target.
+    if (surf.width != band_w) continue;
+    if (untile_band == 0 && (band_w < 640u || band_h >= 512u)) continue;
     const uint32_t off = dest_base - k.guest_base;
     if (off == 0) {
       if (untile_band > 0 && untile_band + band_h <= 2048u) {
@@ -748,7 +754,11 @@ Deko3dRtCache::RtSurface* Deko3dRtCache::FindParentResolvedTarget(
     }
   }
   if (best) {
-    const uint32_t need_h = std::max(best_y + band_h, min_full_height);
+    uint32_t need_h = std::max(best_y + band_h, min_full_height);
+    if (min_full_height > 0 && need_h > min_full_height &&
+        need_h <= AlignUpU32(min_full_height, 16u)) {
+      need_h = min_full_height;
+    }
     if (best->height < need_h) {
       if (!GrowResolvedSurface(cmdbuf, *best, need_h, /*preserve_existing=*/true)) {
         return nullptr;
@@ -1342,23 +1352,77 @@ bool Deko3dRtCache::PerformCopyResolve(DkCmdBuf cmdbuf, const RegisterFile& regs
       const uint32_t expect_off = (untile_band / 32u) * macro_bytes;
       if (dest_base >= expect_off) {
         const uint32_t p_base = (dest_base - expect_off) & ~0xFFFu;
-        auto pit = resolved_targets_.find(ResolvedKey{p_base, pitch_w_chk, dst_fmt_early});
+        auto pit = resolved_targets_.find(ResolvedKey{p_base, width, dst_fmt_early});
         if (pit == resolved_targets_.end() && pitch_w_chk != width) {
-          pit = resolved_targets_.find(ResolvedKey{p_base, width, dst_fmt_early});
+          pit = resolved_targets_.find(ResolvedKey{p_base, pitch_w_chk, dst_fmt_early});
         }
-        // Pass 24: Skip Tile 1/2 band resolves ONLY when Tile 0 actually expanded
-        // and resolved all rows covering `untile_band + height` on THIS frame!
-        // Checking only `pit->second.height` caused a stale lower-screen seam
-        // (y~454) whenever a frame had a 0-draw/unexpanded Tile 0 (e.g. 1280x512).
+        // Pass 24/35: Skip Tile 1/2 band resolves ONLY when Tile 0 actually
+        // expanded and resolved all rows covering `untile_band + height` on
+        // THIS frame! Align `last_full_untile_height` up to 8 px (Xenos resolve
+        // granularity: e.g. 540->544 for 384+160, 630->632 for 448+184) so
+        // sub-720p Tile 2 bands skip cleanly instead of clobbering the bottom!
         if (pit != resolved_targets_.end() &&
             frame_number != 0 &&
             pit->second.last_full_untile_frame == frame_number &&
-            pit->second.last_full_untile_height >= untile_band + height) {
+            AlignUpU32(pit->second.last_full_untile_height, 8u) >= untile_band + height) {
           ++untile_resolves_skipped_;
           return true;
         }
       }
     }
+  }
+
+  reg::RB_COLOR_INFO src_color_info{};
+  if (!is_depth) {
+    src_color_info = regs.Get<reg::RB_COLOR_INFO>(kColorInfoRegs[copy_ctrl.copy_src_select]);
+  }
+
+  // Detect FH1's screen shadow-mask resolve (EDRAM tile 720, pitch 16, k_8_8_8_8)
+  // BEFORE clamping Xenos 8/16-px resolve-height padding (e.g. 544->540,
+  // 632/640->630), and register the true active scene height so shadows-off
+  // lit-mask & shadow-cascade skip fire cleanly at 540p, 630p, AND 720p!
+  const uint32_t exp_scene_w = fh1_scene_width ? fh1_scene_width : 1280u;
+  const uint32_t exp_scene_h_min = fh1_scene_height ? fh1_scene_height : 720u;
+  const uint32_t exp_scene_h_max =
+      fh1_scene_height ? AlignUpU32(fh1_scene_height, 16u) : 720u;
+  const uint32_t pitch_tiles = (surface_info.surface_pitch + 79u) / 80u;
+  if (!is_depth && dest_base != 0 &&
+      surface_info.msaa_samples == xenos::MsaaSamples::k1X &&
+      (pitch_tiles == 16u || surface_info.surface_pitch == exp_scene_w) &&
+      src_color_info.color_base == 720u &&
+      CanonicalColorStorageFormat(src_color_info.color_format) ==
+          xenos::ColorRenderTargetFormat::k_8_8_8_8 &&
+      src_off_x == 0 && src_off_y == 0 &&
+      width == exp_scene_w &&
+      height >= exp_scene_h_min && height <= exp_scene_h_max &&
+      !clear_color) {
+    const uint32_t mask_bytes = width * height * 4u;
+    const uint32_t sm_fetch_h = fh1_scene_height ? fh1_scene_height : height;
+    texture_cache_->NoteFh1ShadowMaskResolved(dest_base, width, sm_fetch_h);
+    if (out_shadow_mask_base) *out_shadow_mask_base = dest_base;
+    if (out_shadow_mask_len) *out_shadow_mask_len = mask_bytes;
+    if (!shadow_mask_logged_) {
+      shadow_mask_logged_ = true;
+      char smbuf[128];
+      std::snprintf(smbuf, sizeof(smbuf),
+                    "[deko3d-trace] shadow_mask.detected base=0x%08X len=%u (%ux%u fetch=%ux%u)",
+                    dest_base, mask_bytes, width, height, width, sm_fetch_h);
+      fh1_switch_boot_log_line(smbuf);
+    }
+  }
+
+  // Pass 35: Clamp Xenos 8/16-px resolve-rect height padding on sub-720p full-
+  // scene resolves (960x544 -> 960x540, 1120x632/640 -> 1120x630) so:
+  //   1) Normalized UV [0..1] sampling matches FETCH.size_2d with zero Y stretch,
+  //   2) EDRAM src_rt (960x540 / 1120x630) matches dst_surf 1:1 -> O(1) ZC swap!
+  // Native 1280x720 Bink movies and MapRender (width==1280 != fh1_scene_width)
+  // are completely untouched.
+  if (fh1_scene_width != 0 && fh1_scene_height != 0 &&
+      untile_band == 0 && src_off_x == 0 && src_off_y == 0 &&
+      width == fh1_scene_width &&
+      height > fh1_scene_height &&
+      height <= AlignUpU32(fh1_scene_height, 16u)) {
+    height = fh1_scene_height;
   }
 
   // Always match EDRAM surfaces using surface_info.surface_pitch (same key as
@@ -1373,7 +1437,6 @@ bool Deko3dRtCache::PerformCopyResolve(DkCmdBuf cmdbuf, const RegisterFile& regs
       static_cast<uint32_t>(std::max<int32_t>(0, src_off_y)) + untile_band + height);
 
   RtSurface* src_rt = nullptr;
-  reg::RB_COLOR_INFO src_color_info{};
   if (is_depth) {
     const auto depth_info = regs.Get<reg::RB_DEPTH_INFO>();
     if (last_depth_rt_ &&
@@ -1387,7 +1450,6 @@ bool Deko3dRtCache::PerformCopyResolve(DkCmdBuf cmdbuf, const RegisterFile& regs
     }
   } else {
     const uint32_t src_sel = copy_ctrl.copy_src_select;
-    src_color_info = regs.Get<reg::RB_COLOR_INFO>(kColorInfoRegs[src_sel]);
     const uint8_t canon_fmt =
         static_cast<uint8_t>(CanonicalColorStorageFormat(src_color_info.color_format));
     RtSurface* cand = last_color_rts_[src_sel];
@@ -1417,18 +1479,10 @@ bool Deko3dRtCache::PerformCopyResolve(DkCmdBuf cmdbuf, const RegisterFile& regs
       CanonicalColorStorageFormat(src_color_info.color_format) ==
           xenos::ColorRenderTargetFormat::k_2_10_10_10_FLOAT &&
       copy_dest_info.copy_dest_format == xenos::ColorFormat::k_2_10_10_10) {
-    const uint32_t b_pitch_w =
-        (dest_pitch.copy_dest_pitch > 0 && dest_pitch.copy_dest_pitch <= 2560u)
-            ? static_cast<uint32_t>(dest_pitch.copy_dest_pitch)
-            : width;
-    const uint32_t b_pitch_h =
-        (dest_pitch.copy_dest_height > 0 && dest_pitch.copy_dest_height <= 2048u)
-            ? static_cast<uint32_t>(dest_pitch.copy_dest_height)
-            : height;
     const uint32_t b_dst_x = static_cast<uint32_t>(std::max<int32_t>(0, src_off_x));
     const uint32_t b_dst_y = static_cast<uint32_t>(std::max<int32_t>(0, src_off_y));
-    const uint32_t b_full_w = std::max(b_dst_x + width, b_pitch_w);
-    const uint32_t b_full_h = std::max(b_dst_y + height, b_pitch_h);
+    const uint32_t b_full_w = b_dst_x + width;
+    const uint32_t b_full_h = b_dst_y + height;
     RtSurface* b_dst =
         GetOrCreateResolvedTarget(cmdbuf, dest_base, b_full_w, b_full_h, dst_fmt_early, false);
     if (b_dst) {
@@ -1497,28 +1551,20 @@ bool Deko3dRtCache::PerformCopyResolve(DkCmdBuf cmdbuf, const RegisterFile& regs
     return true;
   }
 
-  // Pass 31: Dead Motion-Blur Velocity Resolve Elision (when disable_motion_blur=true
-  // and IssueDraw skipped FH1's 640x360 velocity producer 0xE68FE55ECD482EC5 or
-  // dilator 0xECE830AC0333767F resolving to 0x1CA95000 k_8_8_8_8 eb=0).
-  // Clears dst_surf once on first frame and skips both 640x360 resolves thereafter.
+  // Pass 31/35: Dead Motion-Blur Velocity Resolve Elision (when disable_motion_blur=true
+  // and IssueDraw skipped FH1's half-res velocity producer 0xE68FE55ECD482EC5 or
+  // dilator 0xECE830AC0333767F resolving to 0x1CA95000 k_8_8_8_8 eb=0 — 640x360
+  // at 720p, 576x320 at 630p, 480x288 at 540p).
   if (skip_dead_velocity && !is_depth && do_copy_early &&
-      eb == 0 && width == 640u && height == 360u &&
+      eb == 0 && width <= 640u && height <= 360u &&
       src_color_info.color_base == 0u &&
       CanonicalColorStorageFormat(src_color_info.color_format) ==
           xenos::ColorRenderTargetFormat::k_8_8_8_8 &&
       copy_dest_info.copy_dest_format == xenos::ColorFormat::k_8_8_8_8) {
-    const uint32_t v_pitch_w =
-        (dest_pitch.copy_dest_pitch > 0 && dest_pitch.copy_dest_pitch <= 2560u)
-            ? static_cast<uint32_t>(dest_pitch.copy_dest_pitch)
-            : width;
-    const uint32_t v_pitch_h =
-        (dest_pitch.copy_dest_height > 0 && dest_pitch.copy_dest_height <= 2048u)
-            ? static_cast<uint32_t>(dest_pitch.copy_dest_height)
-            : height;
     const uint32_t v_dst_x = static_cast<uint32_t>(std::max<int32_t>(0, src_off_x));
     const uint32_t v_dst_y = static_cast<uint32_t>(std::max<int32_t>(0, src_off_y));
-    const uint32_t v_full_w = std::max(v_dst_x + width, v_pitch_w);
-    const uint32_t v_full_h = std::max(v_dst_y + height, v_pitch_h);
+    const uint32_t v_full_w = v_dst_x + width;
+    const uint32_t v_full_h = v_dst_y + height;
     RtSurface* v_dst =
         GetOrCreateResolvedTarget(cmdbuf, dest_base, v_full_w, v_full_h, dst_fmt_early, false);
     if (v_dst) {
@@ -1647,34 +1693,6 @@ bool Deko3dRtCache::PerformCopyResolve(DkCmdBuf cmdbuf, const RegisterFile& regs
     }
   }
 
-  // Detect FH1's screen shadow-mask resolve (EDRAM tile 720, pitch 16, k_8_8_8_8).
-  const uint32_t exp_scene_w = fh1_scene_width ? fh1_scene_width : 1280u;
-  const uint32_t exp_scene_h =
-      fh1_scene_width ? ((fh1_scene_height + 15u) & ~15u) : 720u;
-  const uint32_t pitch_tiles = (surface_info.surface_pitch + 79u) / 80u;
-  if (!is_depth && dest_base != 0 &&
-      surface_info.msaa_samples == xenos::MsaaSamples::k1X &&
-      pitch_tiles == 16u &&
-      src_color_info.color_base == 720u &&
-      CanonicalColorStorageFormat(src_color_info.color_format) ==
-          xenos::ColorRenderTargetFormat::k_8_8_8_8 &&
-      src_off_x == 0 && src_off_y == 0 &&
-      width == exp_scene_w && height == exp_scene_h &&
-      !clear_color) {
-    const uint32_t mask_bytes = width * height * 4u;
-    texture_cache_->NoteFh1ShadowMaskResolved(dest_base, width, height);
-    if (out_shadow_mask_base) *out_shadow_mask_base = dest_base;
-    if (out_shadow_mask_len) *out_shadow_mask_len = mask_bytes;
-    if (!shadow_mask_logged_) {
-      shadow_mask_logged_ = true;
-      char smbuf[128];
-      std::snprintf(smbuf, sizeof(smbuf),
-                    "[deko3d-trace] shadow_mask.detected base=0x%08X len=%u (%ux%u)",
-                    dest_base, mask_bytes, width, height);
-      fh1_switch_boot_log_line(smbuf);
-    }
-  }
-
   RtSurface* dst_surf = nullptr;
   DkImageFormat dst_fmt = MapResolveDestFormat(
       copy_dest_info.copy_dest_format, copy_dest_info.copy_dest_number, is_depth);
@@ -1689,14 +1707,14 @@ bool Deko3dRtCache::PerformCopyResolve(DkCmdBuf cmdbuf, const RegisterFile& regs
     const uint32_t pitch_w = (dest_pitch.copy_dest_pitch > 0 && dest_pitch.copy_dest_pitch <= 2560u)
                                  ? static_cast<uint32_t>(dest_pitch.copy_dest_pitch)
                                  : width;
-    const uint32_t pitch_h = (dest_pitch.copy_dest_height > 0 && dest_pitch.copy_dest_height <= 2048u)
-                                 ? static_cast<uint32_t>(dest_pitch.copy_dest_height)
-                                 : height;
     dest_pitch_w = pitch_w;
     // Check if this resolve writes a horizontal band (Tile 1/2) into an already
-    // allocated parent resolved texture (Xbox 360 predicated tiling!). If Tile 0
-    // only declared its band height (e.g. 256), FindParentResolvedTarget grows
-    // the parent texture seamlessly to full screen height while preserving Tile 0!
+    // allocated parent resolved texture (Xbox 360 predicated tiling!). Note:
+    // guest RAM band byte offsets ALWAYS use `pitch_w` (copy_dest_pitch, e.g.
+    // 1280 even at 960x540/1120x630!), whereas the host DkImage dimensions use
+    // the exact active resolved size (`dst_x + width`, `dst_y + height`) so
+    // normalized shader UVs [0..1] and FETCH.size_2d match 1:1 with zero black
+    // margins or UV squishing!
     const uint32_t min_tile_h = (untile_tiling && width >= 640u) ? full_untile_h : 0u;
     dst_surf = FindParentResolvedTarget(cmdbuf, dest_base, width, height, pitch_w, dst_fmt,
                                         guest_bpp, untile_band, min_tile_h, &parent_base, &dst_y);
@@ -1707,8 +1725,15 @@ bool Deko3dRtCache::PerformCopyResolve(DkCmdBuf cmdbuf, const RegisterFile& regs
     } else {
       dst_x = static_cast<uint32_t>(std::max<int32_t>(0, src_off_x));
       dst_y = static_cast<uint32_t>(std::max<int32_t>(0, src_off_y));
-      const uint32_t full_w = std::max(dst_x + width, pitch_w);
-      uint32_t full_h = std::max(dst_y + height, pitch_h);
+      uint32_t full_w = dst_x + width;
+      uint32_t full_h = dst_y + height;
+      // Preserve FH1's 4-quadrant 1024x1024 depth shadow-cascade atlas
+      // (0x1D6C5000: four 512x512 quadrants at (0,0),(512,0),(0,512),(512,512)
+      // sharing copy_dest_pitch=1024) as ONE unified 1024x1024 R32F surface!
+      if (is_depth && pitch_w == 1024u && width == 512u && height == 512u) {
+        full_w = 1024u;
+        full_h = 1024u;
+      }
       if (untile_tiling && tiling_pass == 0 && width >= 640u && height < full_untile_h) {
         full_h = std::max(full_h, full_untile_h);
       }

@@ -45,6 +45,8 @@ bool Deko3dShaderPack::Initialize(Deko3dSlabPool* slab_pool, const char* dkpk_pa
   // and Test Xenos shaders.
   const bool ok_swap_vs = UploadRawDksh(kBuiltinSwapVsDksh, sizeof(kBuiltinSwapVsDksh), &swap_vs_);
   const bool ok_swap_ps = UploadRawDksh(kBuiltinSwapPsDksh, sizeof(kBuiltinSwapPsDksh), &swap_ps_);
+  const bool ok_fsr_easu = UploadRawDksh(kBuiltinFsrEasuPsDksh, sizeof(kBuiltinFsrEasuPsDksh), &fsr_easu_ps_);
+  const bool ok_fsr_rcas = UploadRawDksh(kBuiltinFsrRcasPsDksh, sizeof(kBuiltinFsrRcasPsDksh), &fsr_rcas_ps_);
   const bool ok_rc_col = UploadRawDksh(kBuiltinResolveCopyColorPsDksh,
                                        sizeof(kBuiltinResolveCopyColorPsDksh),
                                        &resolve_copy_color_ps_);
@@ -87,7 +89,7 @@ bool Deko3dShaderPack::Initialize(Deko3dSlabPool* slab_pool, const char* dkpk_pa
   const bool ok_d_ubo4 = UploadRawDksh(kBuiltinDiagUbo4VsDksh, sizeof(kBuiltinDiagUbo4VsDksh), &diag_ubo4_vs_);
   const bool ok_d_ss0  = UploadRawDksh(kBuiltinDiagSsboC0VsDksh, sizeof(kBuiltinDiagSsboC0VsDksh), &diag_ssbo_c0_vs_);
   const bool ok_d_ss1  = UploadRawDksh(kBuiltinDiagSsboDynVsDksh, sizeof(kBuiltinDiagSsboDynVsDksh), &diag_ssbo_dyn_vs_);
-  builtin_ready_ = ok_swap_vs && ok_swap_ps && ok_rc_col && ok_rc_dep &&
+  builtin_ready_ = ok_swap_vs && ok_swap_ps && ok_fsr_easu && ok_fsr_rcas && ok_rc_col && ok_rc_dep &&
                    ok_rect_gs0 && ok_rect_gs1 && ok_rect_gs2 && ok_rect_gs4 &&
                    ok_rect_gs8 && ok_rect_gs &&
                    ok_pt_gs0 && ok_pt_gs1 && ok_pt_gs4 && ok_pt_gs &&

@@ -22,7 +22,7 @@
             <Language>AmericanEnglish</Language>
             <IconPath>@FH1_ICON_BMP@</IconPath>
         </Icon>
-        <DisplayVersion>0.9.5-p34b</DisplayVersion>
+        <DisplayVersion>0.9.5-p35</DisplayVersion>
         <StartupUserAccount>None</StartupUserAccount>
         <UserAccountSwitchLock>Disable</UserAccountSwitchLock>
         <Screenshot>Allow</Screenshot>

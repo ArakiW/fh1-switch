@@ -220,6 +220,137 @@ void main() {
 }
 """,
     ),
+    # Pass 35: AMD FidelityFX FSR 1.0 EASU (12-tap edge-adaptive spatial upscaler)
+    # + swap_rb + 256x1 hardware Gamma LUT. Adapted from FsrEasuF in
+    # GPUOpen-Effects/FidelityFX-FSR (Copyright (c) 2021 Advanced Micro Devices, Inc., MIT).
+    "kBuiltinFsrEasuPsDksh": (
+        "frag",
+        """#version 460
+layout(binding = 0, std140) uniform FsrEasuParams {
+  ivec4 sizes;    // xy = active srcSize, zw = outSize (1280, 720)
+  vec4  options;  // x = gamma_lut_enable, y = flip_y, z = swap_rb, w = unused
+} u_easu;
+layout(binding = 0) uniform sampler2DArray u_frontbuf;
+layout(binding = 1) uniform sampler2D u_gamma_lut;
+layout(location = 0) in vec2 v_uv;
+layout(location = 0) out vec4 o_color;
+
+vec3 sampleAt(ivec2 p) {
+  return texelFetch(u_frontbuf, ivec3(clamp(p, ivec2(0), u_easu.sizes.xy - 1), 0), 0).rgb;
+}
+float luma(vec3 x) { return dot(x, vec3(0.5, 1.0, 0.5)); }
+void edge(inout vec2 dir, inout float len, float w,
+          float u, float l, float c, float r, float d) {
+  vec2 ab = vec2(r, d) - vec2(l, u);
+  vec2 diff = max(abs(vec2(r, d) - c), abs(vec2(l, u) - c));
+  vec2 norm = min(abs(ab) / max(diff, vec2(1e-6)), vec2(1.0));
+  dir += ab * w;
+  len += dot(norm, norm) * w;
+}
+void tap(inout vec4 accum, vec2 delta, vec3 c, vec2 dir,
+         vec2 extent, float lob, float limit) {
+  vec2 t = vec2(dot(delta, dir), dot(delta, vec2(-dir.y, dir.x))) * extent;
+  float d = min(dot(t, t), limit);
+  vec2 weight = vec2(0.4, lob) * d - 1.0;
+  weight *= weight;
+  accum += vec4(c, 1.0) * ((1.5625 * weight.x - 0.5625) * weight.y);
+}
+void main() {
+  vec2 uv_norm = v_uv;
+  if (u_easu.options.y > 0.5) uv_norm.y = 1.0 - uv_norm.y;
+  vec2 uv = uv_norm * vec2(u_easu.sizes.xy) - 0.5;
+  ivec2 p = ivec2(floor(uv));
+  vec2 sub = fract(uv);
+  vec3 f = sampleAt(p);
+  vec3 g = sampleAt(p + ivec2(1, 0));
+  vec3 j = sampleAt(p + ivec2(0, 1));
+  vec3 k = sampleAt(p + ivec2(1, 1));
+  vec3 lo = min(min(f, g), min(j, k));
+  vec3 hi = max(max(f, g), max(j, k));
+  vec3 rgb;
+  if (all(lessThan(hi - lo, vec3(0.5 / 255.0)))) {
+    rgb = f;
+  } else {
+    vec3 b = sampleAt(p + ivec2(0, -1)), c = sampleAt(p + ivec2(1, -1));
+    vec3 e = sampleAt(p + ivec2(-1, 0)), h = sampleAt(p + ivec2(2, 0));
+    vec3 i = sampleAt(p + ivec2(-1, 1)), l = sampleAt(p + ivec2(2, 1));
+    vec3 n = sampleAt(p + ivec2(0, 2)),  o = sampleAt(p + ivec2(1, 2));
+    vec2 dir = vec2(0.0);
+    float len = 0.0;
+    vec4 w = vec4(1.0 - sub.x, sub.x, 1.0 - sub.x, sub.x) *
+             vec4(1.0 - sub.y, 1.0 - sub.y, sub.y, sub.y);
+    edge(dir, len, w.x, luma(b), luma(e), luma(f), luma(g), luma(j));
+    edge(dir, len, w.y, luma(c), luma(f), luma(g), luma(h), luma(k));
+    edge(dir, len, w.z, luma(f), luma(i), luma(j), luma(k), luma(n));
+    edge(dir, len, w.w, luma(g), luma(j), luma(k), luma(l), luma(o));
+    float m = dot(dir, dir);
+    dir = (m < 1.0 / 32768.0) ? vec2(1.0, 0.0) : dir * inversesqrt(m);
+    len *= 0.25 * len;
+    vec2 extent = vec2(1.0 + (1.0 / max(abs(dir.x), abs(dir.y)) - 1.0) * len,
+                       1.0 - 0.5 * len);
+    float lob = 0.5 - 0.29 * len;
+    float limit = 1.0 / lob;
+    vec4 accum = vec4(0.0);
+    tap(accum, vec2( 0.0, -1.0) - sub, b, dir, extent, lob, limit);
+    tap(accum, vec2( 1.0, -1.0) - sub, c, dir, extent, lob, limit);
+    tap(accum, vec2(-1.0,  0.0) - sub, e, dir, extent, lob, limit);
+    tap(accum, vec2( 0.0,  0.0) - sub, f, dir, extent, lob, limit);
+    tap(accum, vec2( 1.0,  0.0) - sub, g, dir, extent, lob, limit);
+    tap(accum, vec2( 2.0,  0.0) - sub, h, dir, extent, lob, limit);
+    tap(accum, vec2(-1.0,  1.0) - sub, i, dir, extent, lob, limit);
+    tap(accum, vec2( 0.0,  1.0) - sub, j, dir, extent, lob, limit);
+    tap(accum, vec2( 1.0,  1.0) - sub, k, dir, extent, lob, limit);
+    tap(accum, vec2( 2.0,  1.0) - sub, l, dir, extent, lob, limit);
+    tap(accum, vec2( 0.0,  2.0) - sub, n, dir, extent, lob, limit);
+    tap(accum, vec2( 1.0,  2.0) - sub, o, dir, extent, lob, limit);
+    rgb = clamp(accum.rgb / max(accum.a, 1e-6), lo, hi);
+  }
+  if (u_easu.options.z > 0.5) {
+    rgb = rgb.bgr;
+  }
+  if (u_easu.options.x > 0.5) {
+    vec3 u = clamp(rgb, 0.0, 1.0) * (255.0 / 256.0) + (0.5 / 256.0);
+    rgb.r = textureLod(u_gamma_lut, vec2(u.r, 0.5), 0.0).r;
+    rgb.g = textureLod(u_gamma_lut, vec2(u.g, 0.5), 0.0).g;
+    rgb.b = textureLod(u_gamma_lut, vec2(u.b, 0.5), 0.0).b;
+  }
+  o_color = vec4(rgb, 1.0);
+}
+""",
+    ),
+    # Pass 35: AMD FidelityFX FSR 1.0 RCAS (5-tap contrast-adaptive sharpening).
+    # Adapted from FsrRcasF in GPUOpen-Effects/FidelityFX-FSR
+    # (Copyright (c) 2021 Advanced Micro Devices, Inc., MIT).
+    "kBuiltinFsrRcasPsDksh": (
+        "frag",
+        """#version 460
+layout(binding = 0, std140) uniform FsrRcasParams {
+  ivec4 sizes;    // xy = outSize (1280, 720), zw = unused
+  vec4  options;  // x = sharpness [0..1], yzw = unused
+} u_rcas;
+layout(binding = 0) uniform sampler2D u_easu_out;
+layout(location = 0) in vec2 v_uv;
+layout(location = 0) out vec4 o_color;
+
+vec3 sampleAt(ivec2 p) {
+  return texelFetch(u_easu_out, clamp(p, ivec2(0), u_rcas.sizes.xy - 1), 0).rgb;
+}
+void main() {
+  ivec2 p = clamp(ivec2(floor(v_uv * vec2(u_rcas.sizes.xy))), ivec2(0), u_rcas.sizes.xy - 1);
+  vec3 c = sampleAt(p);
+  vec3 a = sampleAt(p + ivec2( 0, -1));
+  vec3 b = sampleAt(p + ivec2(-1,  0));
+  vec3 d = sampleAt(p + ivec2( 1,  0));
+  vec3 e = sampleAt(p + ivec2( 0,  1));
+  vec3 mn = min(min(a, b), min(d, e));
+  vec3 mx = max(max(a, b), max(d, e));
+  vec3 t = max(-min(mn, c) / max(4.0 * mx, vec3(1e-6)),
+               (max(mx, c) - 1.0) / max(4.0 - 4.0 * mn, vec3(1e-6)));
+  float lob = clamp(max(t.r, max(t.g, t.b)), -0.1875, 0.0) * u_rcas.options.x;
+  o_color = vec4(clamp((c + lob * (a + b + d + e)) / (1.0 + 4.0 * lob), 0.0, 1.0), 1.0);
+}
+""",
+    ),
     "kBuiltinResolveCopyColorPsDksh": (
         "frag",
         """#version 460

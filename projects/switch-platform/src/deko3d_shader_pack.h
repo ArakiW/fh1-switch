@@ -47,9 +47,11 @@ class Deko3dShaderPack {
   // upload its .dksh into the GPU shader code heap.
   const LoadedDkShader* FindOrUpload(uint8_t stage, uint64_t ucode_hash);
 
-  // Built-in Swap Blit + 256-entry Gamma LUT shaders.
+  // Built-in Swap Blit + 256-entry Gamma LUT + AMD MIT FSR 1.0 (EASU/RCAS) shaders.
   const DkShader* swap_vs() const { return builtin_ready_ ? &swap_vs_ : nullptr; }
   const DkShader* swap_ps() const { return builtin_ready_ ? &swap_ps_ : nullptr; }
+  const DkShader* fsr_easu_ps() const { return builtin_ready_ ? &fsr_easu_ps_ : nullptr; }
+  const DkShader* fsr_rcas_ps() const { return builtin_ready_ ? &fsr_rcas_ps_ : nullptr; }
 
   // Built-in 3D-engine EDRAM Resolve Copy shaders (color & depth).
   const DkShader* resolve_copy_color_ps() const {
@@ -106,6 +108,8 @@ class Deko3dShaderPack {
   bool builtin_ready_ = false;
   DkShader swap_vs_{};
   DkShader swap_ps_{};
+  DkShader fsr_easu_ps_{};
+  DkShader fsr_rcas_ps_{};
   DkShader resolve_copy_color_ps_{};
   DkShader resolve_copy_depth_ps_{};
   DkShader rect_list_gs_0_{};

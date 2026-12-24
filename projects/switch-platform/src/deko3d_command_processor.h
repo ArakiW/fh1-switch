@@ -197,6 +197,12 @@ class Deko3dCommandProcessor final : public rex::graphics::CommandProcessor {
   uint64_t velocity_draws_skipped() const { return velocity_draws_skipped_local_; }
   uint64_t swap_fb_miss_count() const { return swap_fb_miss_count_; }
   uint32_t gamma_lut_upload_count() const { return gamma_lut_uploads_; }
+  bool last_swap_used_fsr() const { return last_swap_used_fsr_; }
+  uint32_t last_swap_active_w() const { return last_swap_active_w_; }
+  uint32_t last_swap_active_h() const { return last_swap_active_h_; }
+  bool has_fsr_easu_targets() const {
+    return fsr_easu_allocs_[0].valid() && fsr_easu_desc_ids_[0] != UINT32_MAX;
+  }
   uint32_t gamma_lut_white_frames() const { return gamma_lut_white_frames_; }
   uint8_t gamma_lut_min_rgb() const { return gamma_lut_min_rgb_; }
   uint8_t gamma_lut_max_rgb() const { return gamma_lut_max_rgb_; }
@@ -744,6 +750,14 @@ class Deko3dCommandProcessor final : public rex::graphics::CommandProcessor {
   DkSwapchain swapchain_{};
   DkImage offscreen_present_{};
   ImageSlabAlloc offscreen_present_alloc_{};
+  // Pass 35: AMD MIT FSR 1.0 intermediate 1280x720 RGBA8 EASU targets (one per
+  // in-flight frame, uncompressed ROP layout, immutable 2D descriptors for RCAS).
+  std::array<DkImage, kFramesInFlight> fsr_easu_images_{};
+  std::array<ImageSlabAlloc, kFramesInFlight> fsr_easu_allocs_{};
+  std::array<uint32_t, kFramesInFlight> fsr_easu_desc_ids_{UINT32_MAX, UINT32_MAX};
+  bool last_swap_used_fsr_ = false;
+  uint32_t last_swap_active_w_ = 0;
+  uint32_t last_swap_active_h_ = 0;
   bool vsync_enabled_ = true;
 
   mutable std::recursive_mutex gamma_lut_mutex_;

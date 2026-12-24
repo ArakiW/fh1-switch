@@ -2091,7 +2091,9 @@ DkResHandle Deko3dTextureCache::RequestCombinedHandle(
       (shadow_mask_other_resolved_frame_ == 0 ||
        shadow_mask_other_resolved_frame_ + 1ULL < frame_index_) &&
       fetch.format == xenos::TextureFormat::k_8_8_8_8 &&
-      (w_m1 + 1u) == shadow_mask_w_ && (h_m1 + 1u) == shadow_mask_h_) {
+      (w_m1 + 1u) == shadow_mask_w_ &&
+      (h_m1 + 1u) >= shadow_mask_h_ &&
+      (h_m1 + 1u) <= ((shadow_mask_h_ + 15u) & ~15u)) {
     bool use_lit_mask = fh1_shadows_off_;
     if (!use_lit_mask && memory_) {
       if (const auto* w = memory_->TranslatePhysical<const uint32_t*>(guest_addr)) {

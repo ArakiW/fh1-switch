@@ -77,10 +77,26 @@ def run_checked(cmd: list, env: dict, label: str, cwd: pathlib.Path = None) -> N
     print(f"OK   [{label}]")
 
 
+_DIR_HEADER_MTIME: dict[pathlib.Path, float] = {}
+
+
+def _newest_header_mtime(folder: pathlib.Path) -> float:
+    mt = _DIR_HEADER_MTIME.get(folder)
+    if mt is None:
+        mt = max((h.stat().st_mtime for h in folder.glob("*.h")), default=0.0)
+        _DIR_HEADER_MTIME[folder] = mt
+    return mt
+
+
 def needs_rebuild(src: pathlib.Path, obj: pathlib.Path, force: bool = False) -> bool:
     if force or not obj.exists():
         return True
-    return src.stat().st_mtime > obj.stat().st_mtime
+    obj_mt = obj.stat().st_mtime
+    if src.stat().st_mtime > obj_mt:
+        return True
+    # Recompile sibling translation units whenever a local header changes to
+    # prevent silent struct-layout ABI drift across incremental builds.
+    return _newest_header_mtime(src.parent) > obj_mt
 
 
 def compile_batch(jobs: list, env: dict, force: bool = False) -> None:

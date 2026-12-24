@@ -4446,6 +4446,275 @@ class TestCommandProcessorHarness {
       Check("RT.12", ok_mid_crc && ok_pr, msg12);
     }
 
+    // [RT.13] Pass 35 AMD MIT FSR 1.0 (12-tap EASU + 5-tap RCAS) Real-GPU Pixel
+    // Verification + FETCH_00 Active-Rect Clamping + Native 720p Auto-Bypass:
+    //   1. Verifies fsr_easu_ps / fsr_rcas_ps / fsr_easu_images_ ready.
+    //   2. Uploads a 960x540 sharp vertical step frontbuffer (left=red 224,32,32;
+    //      right=cyan 32,224,224), calls IssueSwap(addr, 1280, 720) with FETCH_00
+    //      set to 960x540 -> verifies active rect clamps to 960x540, 2-pass EASU+RCAS
+    //      runs cleanly, left/right regions & step edge read back accurately.
+    //   3. Calls IssueSwap on a native 1280x720 resolved surface -> verifies
+    //      native 720p automatically bypasses EASU (zero overhead on Bink/MapRender).
+    {
+      constexpr uint32_t kFsrFbAddr = 0x001E0000u;
+      constexpr uint32_t kHdrPxAddr = 0x02E00000u;
+      constexpr uint32_t kW = 960u;
+      constexpr uint32_t kH = 540u;
+      const uint32_t px_left =
+          __builtin_bswap32(224u | (32u << 8) | (32u << 16) | (0xFFu << 24));
+      const uint32_t px_right =
+          __builtin_bswap32(32u | (224u << 8) | (224u << 16) | (0xFFu << 24));
+      for (uint32_t y = 0; y < kH; ++y) {
+        uint8_t* row = phys_ram.data() + kFsrFbAddr + y * kW * 4u;
+        for (uint32_t x = 0; x < kW; ++x) {
+          const uint32_t px = (x < kW / 2u) ? px_left : px_right;
+          std::memcpy(row + x * 4u, &px, 4u);
+        }
+      }
+
+      xenos::xe_gpu_texture_fetch_t tf_fsr{};
+      tf_fsr.type = xenos::FetchConstantType::kTexture;
+      tf_fsr.dimension = xenos::DataDimension::k2DOrStacked;
+      tf_fsr.format = xenos::TextureFormat::k_8_8_8_8;
+      tf_fsr.endianness = xenos::Endian::k8in32;
+      tf_fsr.tiled = 0u;
+      tf_fsr.pitch = kW / 32u;  // 30 * 32 = 960
+      tf_fsr.base_address = kFsrFbAddr >> 12;
+      tf_fsr.size_2d.width = kW - 1u;
+      tf_fsr.size_2d.height = kH - 1u;
+      tf_fsr.swizzle = xenos::XE_GPU_TEXTURE_SWIZZLE_RGBA;
+
+      const uint32_t tf_words[6] = {
+          tf_fsr.dword_0, tf_fsr.dword_1, tf_fsr.dword_2,
+          tf_fsr.dword_3, tf_fsr.dword_4, tf_fsr.dword_5,
+      };
+      dcp->TestWriteRegistersHostFast(XE_GPU_REG_SHADER_CONSTANT_FETCH_00_0, tf_words, 6u);
+      dcp->TestResetGammaRampState();
+      rex::cvar::SetFlagByName("deko3d_fsr", "true");
+      rex::cvar::SetFlagByName("deko3d_fsr_sharpness", "0.75");
+
+      const bool ok_sh = (dcp->shader_pack().fsr_easu_ps() != nullptr) &&
+                         (dcp->shader_pack().fsr_rcas_ps() != nullptr) &&
+                         dcp->has_fsr_easu_targets();
+
+      // IssueSwap passes 1280x720 packet size while FETCH_00 declares 960x540!
+      dcp->IssueSwap(kFsrFbAddr, 1280, 720);
+      const uint32_t fsr_w = dcp->last_swap_active_w();
+      const uint32_t fsr_h = dcp->last_swap_active_h();
+      const bool ok_fsr_used = dcp->last_swap_used_fsr() &&
+                               (fsr_w == kW) && (fsr_h == kH);
+
+      uint8_t p_left[4] = {}, p_right[4] = {}, p_el[4] = {}, p_er[4] = {};
+      const bool rb_ok = dcp->ReadbackPresentedPixel(320, 360, p_left) &&
+                         dcp->ReadbackPresentedPixel(960, 360, p_right) &&
+                         dcp->ReadbackPresentedPixel(639, 360, p_el) &&
+                         dcp->ReadbackPresentedPixel(640, 360, p_er);
+      const int edge_contrast = int(p_el[0]) - int(p_er[0]);
+      const bool ok_px = rb_ok &&
+                         p_left[0] >= 215 && p_left[1] <= 40 && p_left[2] <= 40 &&
+                         p_right[0] <= 40 && p_right[1] >= 215 && p_right[2] >= 215 &&
+                         edge_contrast >= 140;
+
+      // Clear FETCH_00 and verify native 1280x720 auto-bypasses EASU.
+      const uint32_t zero_words[6] = {0, 0, 0, 0, 0, 0};
+      dcp->TestWriteRegistersHostFast(XE_GPU_REG_SHADER_CONSTANT_FETCH_00_0, zero_words, 6u);
+      dcp->IssueSwap(kHdrPxAddr, 1280, 720);
+      const bool ok_bypass = (!dcp->last_swap_used_fsr()) &&
+                             (dcp->last_swap_active_w() == 1280u) &&
+                             (dcp->last_swap_active_h() == 720u);
+      const bool ok_clean = !dcp->IsQueueInErrorState() && dcp->DebugCallbackErrorCount() == 0u;
+
+      char msg13[288];
+      std::snprintf(msg13, sizeof(msg13),
+                    "sh=%d used=%d(%ux%u) L=(%u,%u,%u) R=(%u,%u,%u) edge_dR=%d bypass720=%d qerr=%d dbg=%u",
+                    ok_sh ? 1 : 0, ok_fsr_used ? 1 : 0, fsr_w, fsr_h,
+                    p_left[0], p_left[1], p_left[2],
+                    p_right[0], p_right[1], p_right[2],
+                    edge_contrast, ok_bypass ? 1 : 0,
+                    dcp->IsQueueInErrorState() ? 1 : 0, dcp->DebugCallbackErrorCount());
+      Check("RT.13", ok_sh && ok_fsr_used && ok_px && ok_bypass && ok_clean, msg13);
+    }
+
+    // [RT.14] Pass 35 Sub-720p (960x540) Pitched Resolve + 3-Tile Untile Skip +
+    // Zero-Copy Swap + TextureCache Lookup + FSR 1.0 End-to-End Verification:
+    //   Reproduces PinyonShiftScreenTextureMade exact layout:
+    //     - fh1_scene_size = 960x540 (bands 0..192, 192..384, 384..544)
+    //     - copy_dest_pitch = 1280 (720p memory stride in guest RAM!)
+    //     - Verifies Tile 0 expands to 960x540, Tile 1 (y=192,h=192) & Tile 2
+    //       (y=384,h=160 -> 384+160=544 <= AlignUp(540,8)) BOTH skip cleanly!
+    //     - Verifies resolved target is exact 960x540 (NOT 1280x544!), so
+    //       RequestCombinedHandle(960x540) hits GPU resolved_surfaces_ instead
+    //       of falling back to black guest RAM, AND 960x544 LDR frontbuffer
+    //       resolve clamps to 960x540 -> O(1) zero-copy swap + FSR 1.0 upscale!
+    {
+      constexpr uint32_t kSubSceneDest = 0x03200000u;
+      constexpr uint32_t kSubLdrDest   = 0x03600000u;
+      constexpr uint32_t kStride1280   = 1280u * 4u;
+      dcp->set_fh1_scene_size(960u, 540u);
+      dcp->ResetFrameForBenchmark();
+      const auto c_before = dcp->counters();
+
+      std::vector<uint32_t> s_pm4;
+      auto sbe = [&](uint32_t v) { s_pm4.push_back(__builtin_bswap32(v)); };
+      auto sreg = [&](uint32_t reg_idx, uint32_t val) {
+        sbe((0u << 30) | (0u << 16) | (reg_idx & 0x7FFFu));
+        sbe(val);
+      };
+      auto sflt = [&](uint32_t reg_idx, float f) {
+        uint32_t bits = 0;
+        std::memcpy(&bits, &f, 4);
+        sreg(reg_idx, bits);
+      };
+      auto sbin = [&](uint32_t lo) {
+        sbe((3u << 30) | (0u << 16) | (static_cast<uint32_t>(xenos::PM4_SET_BIN_SELECT_LO) << 8));
+        sbe(lo);
+      };
+      auto sdraw = [&](xenos::PrimitiveType pt) {
+        reg::VGT_DRAW_INITIATOR di{};
+        di.prim_type = pt;
+        di.source_select = xenos::SourceSelect::kAutoIndex;
+        di.num_indices = 3u;
+        sbe((3u << 30) | ((2u - 1u) << 16) | (0x22u << 8));
+        sbe(0u);
+        sbe(di.value);
+      };
+
+      // Configure 960-pitch surface (540p scene) with green full-screen draw in Tile 0.
+      reg::RB_SURFACE_INFO si540{};
+      si540.surface_pitch = 960;
+      si540.msaa_samples = xenos::MsaaSamples::k1X;
+      sreg(XE_GPU_REG_RB_SURFACE_INFO, si540.value);
+      sreg(XE_GPU_REG_RB_COLOR_INFO, ci.value);
+      sreg(XE_GPU_REG_RB_MODECONTROL, mc.value);
+      sreg(XE_GPU_REG_RB_COLOR_MASK, 0xFu);
+      sreg(XE_GPU_REG_RB_COLORCONTROL, 0u);
+      sreg(XE_GPU_REG_SHADER_CONSTANT_FETCH_00_0,
+           kVbGuestAddr | static_cast<uint32_t>(xenos::FetchConstantType::kVertex));
+      sreg(XE_GPU_REG_SHADER_CONSTANT_FETCH_00_1, 24u << 2);
+      sflt(XE_GPU_REG_SHADER_CONSTANT_000_X, 0.1f);
+      sflt(XE_GPU_REG_SHADER_CONSTANT_000_Y, 2.0f);
+      sflt(XE_GPU_REG_SHADER_CONSTANT_000_Z, 0.2f);
+      sflt(XE_GPU_REG_SHADER_CONSTANT_000_W, 1.0f);
+      sflt(XE_GPU_REG_SHADER_CONSTANT_256_W, 0.0f);
+
+      reg::PA_SC_WINDOW_SCISSOR_TL ztl{};
+      ztl.tl_x = 0; ztl.tl_y = 0;
+      reg::PA_SC_WINDOW_SCISSOR_BR br192{}; br192.br_x = 960; br192.br_y = 192;
+      reg::PA_SC_WINDOW_SCISSOR_BR br160{}; br160.br_x = 960; br160.br_y = 160;
+      reg::PA_SC_WINDOW_SCISSOR_BR br540{}; br540.br_x = 960; br540.br_y = 540;
+      reg::PA_SC_WINDOW_SCISSOR_BR br544{}; br544.br_x = 960; br544.br_y = 544;
+      reg::PA_SC_WINDOW_OFFSET swo{};
+
+      reg::RB_COPY_CONTROL cc540{};
+      cc540.copy_src_select = 0;
+      cc540.copy_command = xenos::CopyCommand::kRaw;
+      cc540.color_clear_enable = 1;
+      reg::RB_COPY_DEST_INFO cdi540{};
+      cdi540.copy_dest_format = xenos::ColorFormat::k_8_8_8_8;
+      cdi540.copy_dest_swap = 0;
+      reg::RB_COPY_DEST_PITCH cdp1280{};
+      cdp1280.copy_dest_pitch = 1280;  // 720p memory stride!
+      cdp1280.copy_dest_height = 544;  // Xenos 8-px padded height!
+      sreg(XE_GPU_REG_RB_COPY_CONTROL, cc540.value);
+      sreg(XE_GPU_REG_RB_COPY_DEST_INFO, cdi540.value);
+      sreg(XE_GPU_REG_RB_COPY_DEST_PITCH, cdp1280.value);
+      sreg(XE_GPU_REG_RB_COLOR_CLEAR, 0xFF000000u);
+
+      // Tile 0 (0..192): draws full 960x540 green, expands resolve to 960x540!
+      sbin(0x3u);
+      swo.window_y_offset = 0;
+      sreg(XE_GPU_REG_PA_SC_WINDOW_OFFSET, swo.value);
+      sreg(XE_GPU_REG_PA_SC_WINDOW_SCISSOR_TL, ztl.value);
+      sreg(XE_GPU_REG_PA_SC_WINDOW_SCISSOR_BR, br192.value);
+      sreg(XE_GPU_REG_RB_MODECONTROL, mc.value);
+      sdraw(xenos::PrimitiveType::kTriangleList);
+      sreg(XE_GPU_REG_RB_COPY_DEST_BASE, kSubSceneDest);
+      sreg(XE_GPU_REG_RB_MODECONTROL, mc_copy.value);
+      sdraw(xenos::PrimitiveType::kRectangleList);
+
+      // Tile 1 (y=-192, h=192): skipped!
+      sbin(0xCu);
+      swo.window_y_offset = -192;
+      sreg(XE_GPU_REG_PA_SC_WINDOW_OFFSET, swo.value);
+      sreg(XE_GPU_REG_PA_SC_WINDOW_SCISSOR_BR, br192.value);
+      sreg(XE_GPU_REG_RB_COPY_DEST_BASE, kSubSceneDest + 192u * kStride1280);
+      sdraw(xenos::PrimitiveType::kRectangleList);
+
+      // Tile 2 (y=-384, h=160 -> 384+160=544): MUST ALSO skip cleanly (NO clear wipe!)
+      sbin(0x30u);
+      swo.window_y_offset = -384;
+      sreg(XE_GPU_REG_PA_SC_WINDOW_OFFSET, swo.value);
+      sreg(XE_GPU_REG_PA_SC_WINDOW_SCISSOR_BR, br160.value);
+      sreg(XE_GPU_REG_RB_COPY_DEST_BASE, kSubSceneDest + 384u * kStride1280);
+      sdraw(xenos::PrimitiveType::kRectangleList);
+
+      // Non-tiled LDR pass at 960x540 resolving 960x544 (8-px padded) with pitch=1280:
+      // must clamp to 960x540 and trigger O(1) zero-copy resolve swap!
+      sbin(0xFFFFFFFFu);
+      swo.window_y_offset = 0;
+      sreg(XE_GPU_REG_PA_SC_WINDOW_OFFSET, swo.value);
+      sreg(XE_GPU_REG_PA_SC_WINDOW_SCISSOR_BR, br540.value);
+      sreg(XE_GPU_REG_RB_MODECONTROL, mc.value);
+      sdraw(xenos::PrimitiveType::kTriangleList);
+      sreg(XE_GPU_REG_PA_SC_WINDOW_SCISSOR_BR, br544.value);
+      sreg(XE_GPU_REG_RB_COPY_DEST_BASE, kSubLdrDest);
+      sreg(XE_GPU_REG_RB_MODECONTROL, mc_copy.value);
+      sdraw(xenos::PrimitiveType::kRectangleList);
+
+      // Restore 1280x720 surface pitch and set FETCH_00 to 960x540 for Swap.
+      {
+        xenos::xe_gpu_texture_fetch_t tf540{};
+        tf540.type = xenos::FetchConstantType::kTexture;
+        tf540.dimension = xenos::DataDimension::k2DOrStacked;
+        tf540.format = xenos::TextureFormat::k_8_8_8_8;
+        tf540.pitch = 1280u / 32u;
+        tf540.base_address = kSubLdrDest >> 12;
+        tf540.size_2d.width = 960u - 1u;
+        tf540.size_2d.height = 540u - 1u;
+        tf540.swizzle = xenos::XE_GPU_TEXTURE_SWIZZLE_RGBA;
+        sreg(XE_GPU_REG_SHADER_CONSTANT_FETCH_00_0, tf540.dword_0);
+        sreg(XE_GPU_REG_SHADER_CONSTANT_FETCH_00_1, tf540.dword_1);
+        sreg(XE_GPU_REG_SHADER_CONSTANT_FETCH_00_2, tf540.dword_2);
+        sreg(XE_GPU_REG_SHADER_CONSTANT_FETCH_00_3, tf540.dword_3);
+        sreg(XE_GPU_REG_SHADER_CONSTANT_FETCH_00_4, tf540.dword_4);
+        sreg(XE_GPU_REG_SHADER_CONSTANT_FETCH_00_5, tf540.dword_5);
+      }
+      dcp->ExecuteHostPackets(s_pm4.data(), static_cast<uint32_t>(s_pm4.size()));
+      const auto c_after = dcp->counters();
+
+      uint32_t id_sc = UINT32_MAX, w_sc = 0, h_sc = 0;
+      const bool has_sc = dcp->texture_cache().FindResolvedSurface(kSubSceneDest, &id_sc, &w_sc, &h_sc);
+      uint32_t id_ld = UINT32_MAX, w_ld = 0, h_ld = 0;
+      const bool has_ld = dcp->texture_cache().FindResolvedSurface(kSubLdrDest, &id_ld, &w_ld, &h_ld);
+
+      // Verify FSR 1.0 upscales the 960x540 green surface (including bottom band!) cleanly.
+      dcp->IssueSwap(kSubLdrDest, 960, 540);
+      uint8_t px_top[4] = {}, px_bot[4] = {};
+      const bool rb14 = dcp->ReadbackPresentedPixel(640, 200, px_top) &&
+                        dcp->ReadbackPresentedPixel(640, 620, px_bot);
+      const bool ok_res_dims = has_sc && w_sc == 960u && h_sc == 540u &&
+                               has_ld && w_ld == 960u && h_ld == 540u;
+      const bool ok_ut_skip =
+          (c_after.untile_resolves_skipped >= c_before.untile_resolves_skipped + 2ULL) &&
+          (c_after.band_resolves_stitched == c_before.band_resolves_stitched);
+      const bool ok_zc = (c_after.zero_copy_resolves >= c_before.zero_copy_resolves + 2ULL);
+      const bool ok_px14 = rb14 && dcp->last_swap_used_fsr() &&
+                           px_top[1] >= 180 && px_top[0] <= 60 &&
+                           px_bot[1] >= 180 && px_bot[0] <= 60;
+
+      dcp->set_fh1_scene_size(0u, 0u);
+      char msg14[288];
+      std::snprintf(msg14, sizeof(msg14),
+                    "sc=%d(%ux%u) ld=%d(%ux%u) ut_skip=+%llu st=+%llu zc=+%llu fsr=%d top=(%u,%u,%u) bot=(%u,%u,%u)",
+                    has_sc ? 1 : 0, w_sc, h_sc, has_ld ? 1 : 0, w_ld, h_ld,
+                    static_cast<unsigned long long>(c_after.untile_resolves_skipped - c_before.untile_resolves_skipped),
+                    static_cast<unsigned long long>(c_after.band_resolves_stitched - c_before.band_resolves_stitched),
+                    static_cast<unsigned long long>(c_after.zero_copy_resolves - c_before.zero_copy_resolves),
+                    dcp->last_swap_used_fsr() ? 1 : 0,
+                    px_top[0], px_top[1], px_top[2], px_bot[0], px_bot[1], px_bot[2]);
+      Check("RT.14", ok_res_dims && ok_ut_skip && ok_zc && ok_px14, msg14);
+    }
+
     dcp->ShutdownStandaloneForTest();
   }
 };
